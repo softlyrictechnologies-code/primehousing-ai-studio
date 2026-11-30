@@ -74,6 +74,14 @@ service cloud.firestore {
       return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
     }
 
+    function isValidOptionalEmail(data, field) {
+      return !(field in data) || (
+        data[field] is string
+        && data[field].size() <= 254
+        && (data[field] == '' || data[field].matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$'))
+      );
+    }
+
     function isProjectLockedToSuperAdmin(projData) {
       let perms = projData.get('editPermissions', {});
       return perms is map && perms.get('accessMode', '') == 'super_admin_only';
@@ -162,7 +170,7 @@ service cloud.firestore {
         && request.resource.data.name.size() > 0
         && request.resource.data.name.size() <= 120
         && isValidTenDigitPhone(request.resource.data.phone)
-        && isValidOptionalString(request.resource.data, 'email', 254)
+        && isValidOptionalEmail(request.resource.data, 'email')
         && isValidOptionalString(request.resource.data, 'address', 300)
         && request.resource.data.message is string
         && request.resource.data.message.size() > 0
@@ -174,6 +182,11 @@ service cloud.firestore {
         && isValidOptionalString(request.resource.data, 'projectSlug', 160)
         && isValidOptionalString(request.resource.data, 'enquiryCategory', 120)
         && isValidOptionalString(request.resource.data, 'source', 80)
+        && (!('projectId' in request.resource.data) || request.resource.data.projectId == '' || request.resource.data.get('projectName', '').size() > 0)
+        && (request.resource.data.get('source', '') != 'project-detail' || (
+          request.resource.data.get('projectName', '').size() > 0
+          && request.resource.data.get('enquiryCategory', '').size() > 0
+        ))
         && request.resource.data.status == 'new'
         && request.resource.data.createdAt == request.time;
       allow read, update: if isStaff();
@@ -189,7 +202,7 @@ service cloud.firestore {
         && request.resource.data.name.size() > 0
         && request.resource.data.name.size() <= 120
         && isValidTenDigitPhone(request.resource.data.phone)
-        && isValidOptionalString(request.resource.data, 'email', 254)
+        && isValidOptionalEmail(request.resource.data, 'email')
         && isValidOptionalString(request.resource.data, 'subject', 200)
         && request.resource.data.message is string
         && request.resource.data.message.size() > 0
@@ -215,7 +228,7 @@ service cloud.firestore {
         && request.resource.data.sellerName.size() > 0
         && request.resource.data.sellerName.size() <= 120
         && isValidTenDigitPhone(request.resource.data.sellerPhone)
-        && isValidOptionalString(request.resource.data, 'sellerEmail', 254)
+        && isValidOptionalEmail(request.resource.data, 'sellerEmail')
         && request.resource.data.location is string
         && request.resource.data.location.size() > 0
         && request.resource.data.location.size() <= 160

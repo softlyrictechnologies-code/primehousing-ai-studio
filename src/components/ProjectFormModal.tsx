@@ -28,6 +28,12 @@ import type {
 import { createEmptyNearbyPlaces, createEmptyProject } from '../data/initialProjects';
 import { slugifyProjectName } from '../services/projectService';
 import { deleteStorageFile, uploadProjectAsset } from '../services/storageService';
+import {
+  applyAmenityTitleChange,
+  getAmenityDisplayAsset,
+  normalizeProjectAmenity,
+  revertAmenityToAutoImage,
+} from '../utils/amenityImageResolver';
 import { PROJECT_ICON_OPTIONS, ProjectIcon } from './ProjectIcon';
 
 type TabKey =
@@ -629,11 +635,14 @@ export function ProjectFormModal({
     const finalSlug = slugifyProjectName(form.slug || form.seo.slug || form.name) || projectStorageId;
     const statusToSave = nextStatus || form.status || 'draft';
 
+    const normalizedAmenities = form.amenities.map((am, idx) => normalizeProjectAmenity(am, idx));
+
     const payload: Project = {
       ...form,
       id: projectStorageId,
       slug: finalSlug,
       status: statusToSave,
+      amenities: normalizedAmenities,
       seo: {
         ...form.seo,
         slug: finalSlug,
@@ -657,6 +666,7 @@ export function ProjectFormModal({
       ...form,
       id: projectStorageId,
       slug: finalSlug,
+      amenities: form.amenities.map((am, idx) => normalizeProjectAmenity(am, idx)),
     };
   };
 
@@ -1316,12 +1326,12 @@ export function ProjectFormModal({
                 <button
                   type="button"
                   onClick={() => {
-                    const am: ProjectAmenity = {
+                    const am = normalizeProjectAmenity({
                       id: makeId('am'),
                       name: '',
                       description: '',
                       icon: 'Trees',
-                    };
+                    });
                     setForm({ ...form, amenities: [...form.amenities, am] });
                   }}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-[#9B0B5E] hover:bg-[#7A084A] rounded-lg"
@@ -1331,7 +1341,10 @@ export function ProjectFormModal({
                 </button>
               </div>
 
-              {form.amenities.map((am, idx) => (
+              {form.amenities.map((am, idx) => {
+                const displayAsset = getAmenityDisplayAsset(am);
+                const isCustom = displayAsset.source === 'custom';
+                return (
                 <div key={am.id} className="p-4 rounded-xl bg-[#FAF8F9] border border-[#EAE1E6] space-y-3">
                   <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
                     <div className="sm:col-span-3 flex items-center gap-2">
@@ -1358,10 +1371,10 @@ export function ProjectFormModal({
                         value={am.name}
                         onChange={(e) => {
                           const copy = [...form.amenities];
-                          copy[idx] = { ...am, name: e.target.value };
+                          copy[idx] = applyAmenityTitleChange(am, e.target.value);
                           setForm({ ...form, amenities: copy });
                         }}
-                        placeholder="Amenity name"
+                        placeholder="Amenity name (e.g., 24x7 Security, Street Lights)"
                         className="w-full px-3 py-1.5 text-xs bg-white border border-[#D7C8D1] rounded-lg"
                       />
                     </div>
@@ -1371,7 +1384,7 @@ export function ProjectFormModal({
                         value={am.description}
                         onChange={(e) => {
                           const copy = [...form.amenities];
-                          copy[idx] = { ...am, description: e.target.value };
+                          copy[idx] = applyAmenityTitleChange(am, am.name, e.target.value);
                           setForm({ ...form, amenities: copy });
                         }}
                         placeholder="Amenity description"
@@ -1405,55 +1418,69 @@ export function ProjectFormModal({
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-3">
-                    {am.imageUrl && (
-                      <img
-                        src={am.imageUrl}
-                        alt={am.name}
-                        className="w-12 h-12 rounded-lg object-cover border border-[#EAE1E6] bg-white"
-                      />
-                    )}
-                    <label className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-[#9B0B5E] bg-[#F7E8F1] hover:bg-[#EED4E3] rounded-lg cursor-pointer">
-                      <ImagePlus className="w-3.5 h-3.5" />
-                      <span>{am.imageUrl ? 'Replace Amenity Image' : 'Upload Optional Image'}</span>
-                      <input
-                        type="file"
-                        accept="image/jpeg,image/png,image/webp"
-                        className="hidden"
-                        onChange={(e) => {
-                          const file = e.target.files?.[0];
-                          e.target.value = '';
-                          if (!file) return;
-                          runAssetUpload(`amenity-${am.id}`, 'amenities', 'image', file, (res) => {
-                            setForm((prev) => {
-                              const copy = [...prev.amenities];
-                              copy[idx] = {
-                                ...copy[idx],
-                                imageUrl: res.downloadUrl,
-                                storagePath: res.storagePath,
-                              };
-                              return { ...prev, amenities: copy };
-                            });
-                          });
-                        }}
-                      />
-                    </label>
-                    {am.imageUrl && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const copy = [...form.amenities];
-                          copy[idx] = { ...am, imageUrl: '', storagePath: '' };
-                          setForm({ ...form, amenities: copy });
-                        }}
-                        className="text-xs text-red-700 hover:underline"
-                      >
-                        Remove image
-                      </button>
-                    )}
+                  <div className="flex flex-wrap items-center gap-3 pt-1">
+                    <img
+                      src={displayAsset.imageUrl}
+                      alt={displayAsset.altText}
+                      className="w-20 aspect-[4/3] rounded-lg object-cover border border-[#EAE1E6] bg-white shrink-0"
+                    />
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <p className="text-[11px] font-medium text-[#1C1F1E]">
+                        {isCustom
+                          ? 'Custom Uploaded Image'
+                          : `Auto-matched: ${displayAsset.categoryLabel}`}
+                      </p>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <label className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-[#9B0B5E] bg-[#F7E8F1] hover:bg-[#EED4E3] rounded-lg cursor-pointer">
+                          <ImagePlus className="w-3.5 h-3.5" />
+                          <span>{isCustom ? 'Replace Custom Image' : 'Upload Custom Image'}</span>
+                          <input
+                            type="file"
+                            accept="image/jpeg,image/png,image/webp"
+                            className="hidden"
+                            onChange={(e) => {
+                              const file = e.target.files?.[0];
+                              e.target.value = '';
+                              if (!file) return;
+                              runAssetUpload(`amenity-${am.id}`, 'amenities', 'image', file, (res) => {
+                                setForm((prev) => {
+                                  const copy = [...prev.amenities];
+                                  const target = copy[idx];
+                                  if (!target) return prev;
+                                  const matched = getAmenityDisplayAsset(target);
+                                  copy[idx] = {
+                                    ...target,
+                                    imageUrl: res.downloadUrl,
+                                    storagePath: res.storagePath,
+                                    imageCategory: matched.category,
+                                    imageSource: 'custom',
+                                  };
+                                  return { ...prev, amenities: copy };
+                                });
+                              });
+                            }}
+                          />
+                        </label>
+                        {isCustom && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const copy = [...form.amenities];
+                              copy[idx] = revertAmenityToAutoImage(am);
+                              setForm({ ...form, amenities: copy });
+                            }}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-[#3D4340] bg-white border border-[#D7C8D1] hover:bg-[#FAF8F9] rounded-lg"
+                          >
+                            <RefreshCw className="w-3 h-3" />
+                            <span>Use Auto Image</span>
+                          </button>
+                        )}
+                      </div>
+                    </div>
                   </div>
                 </div>
-              ))}
+                );
+              })}
               </div>
 
               <div className="pt-6 border-t border-[#EAE1E6] space-y-4">

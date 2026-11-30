@@ -281,7 +281,7 @@ export function SubmitLandPage() {
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   required
-                  placeholder="+1 (555) 000-0000"
+                  placeholder="+91 XXXXX XXXXX"
                   className="w-full px-3.5 py-2.5 text-sm border border-[#D7C8D1] rounded-lg focus:outline-none focus:border-[#9B0B5E]"
                 />
               </div>

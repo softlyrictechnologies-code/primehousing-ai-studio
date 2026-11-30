@@ -20,6 +20,7 @@ export async function createInquiry({
 }) {
   const cleanName = String(name || '').trim().slice(0, 120);
   const cleanPhone = normalizePhone(phone);
+  const cleanEmail = String(email || '').trim().slice(0, 254);
   const cleanMessage = String(message || '').trim().slice(0, 2000);
 
   if (!cleanName) {
@@ -28,24 +29,32 @@ export async function createInquiry({
   if (!/^[0-9]{10}$/.test(cleanPhone)) {
     throw new Error('Please provide a valid 10-digit mobile number.');
   }
+  if (cleanEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+    throw new Error('Please provide a valid email address or leave blank.');
+  }
   if (!cleanMessage) {
     throw new Error('Please enter an enquiry message.');
   }
 
   try {
+    const cleanProjectName = String(projectName || '').trim().slice(0, 200);
+    const cleanProjectId = String(projectId || '').trim().slice(0, 120);
+    const cleanSource = String(source || 'website').trim().slice(0, 80);
+    const cleanCategory = String(enquiryCategory || '').trim().slice(0, 120);
+
     const payload = {
       name: cleanName,
       phone: cleanPhone,
-      email: String(email || '').trim().slice(0, 254),
+      email: cleanEmail,
       address: String(address || '').trim().slice(0, 300),
       message: cleanMessage,
       propertyId: String(propertyId || '').trim().slice(0, 120),
-      propertyTitle: String(propertyTitle || projectName || '').trim().slice(0, 200),
-      projectId: String(projectId || '').trim().slice(0, 120),
-      projectName: String(projectName || '').trim().slice(0, 200),
+      propertyTitle: String(propertyTitle || cleanProjectName || '').trim().slice(0, 200),
+      projectId: cleanProjectId,
+      projectName: cleanProjectName,
       projectSlug: String(projectSlug || '').trim().slice(0, 160),
-      enquiryCategory: String(enquiryCategory || '').trim().slice(0, 120),
-      source: String(source || 'website').trim().slice(0, 80),
+      enquiryCategory: cleanCategory || (cleanSource === 'project-detail' ? 'General Enquiry' : ''),
+      source: cleanSource,
       status: 'new',
       createdAt: serverTimestamp(),
     };

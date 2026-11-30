@@ -21,6 +21,7 @@ import {
   slugifyProjectName,
 } from '../../services/projectService';
 import { deleteStorageFile } from '../../services/storageService';
+import { normalizeProjectAmenity } from '../../utils/amenityImageResolver';
 import { logAdminAction } from './adminLogService';
 
 function notifyProjectsUpdated() {
@@ -106,7 +107,9 @@ function sanitizeProjectPayload(input, docId) {
     overviewParagraphs: Array.isArray(input.overviewParagraphs) ? input.overviewParagraphs : [],
     whyChooseItems: Array.isArray(input.whyChooseItems) ? input.whyChooseItems : [],
     highlights: Array.isArray(input.highlights) ? input.highlights : [],
-    amenities: Array.isArray(input.amenities) ? input.amenities : [],
+    amenities: Array.isArray(input.amenities)
+      ? input.amenities.map((am, idx) => normalizeProjectAmenity(am, idx))
+      : [],
     locationAdvantages: Array.isArray(input.locationAdvantages) ? input.locationAdvantages : [],
     nearbyPlaces: input.nearbyPlaces || {},
     images: {
@@ -192,7 +195,12 @@ export async function getAllProjectsAdmin() {
       (p) => p.slug.toLowerCase() === INITIAL_THANGARAJ_CITY_PROJECT.slug
     );
     if (!hasSlug) {
-      byId.set(INITIAL_THANGARAJ_CITY_PROJECT.id, INITIAL_THANGARAJ_CITY_PROJECT);
+      byId.set(INITIAL_THANGARAJ_CITY_PROJECT.id, {
+        ...INITIAL_THANGARAJ_CITY_PROJECT,
+        amenities: INITIAL_THANGARAJ_CITY_PROJECT.amenities.map((am, idx) =>
+          normalizeProjectAmenity(am, idx)
+        ),
+      });
     }
   }
 

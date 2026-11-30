@@ -21,9 +21,16 @@ import {
   Route,
   X,
 } from 'lucide-react';
-import type { Project, ProjectDocumentAsset, ProjectImageAsset, WebsiteContent } from '../types/realEstate';
+import type {
+  Project,
+  ProjectAmenity,
+  ProjectDocumentAsset,
+  ProjectImageAsset,
+  WebsiteContent,
+} from '../types/realEstate';
 import { createInquiry } from '../services/inquiryService';
 import { isValidEmail, isValidPhone } from '../utils/formatters';
+import { getAmenityDisplayAsset } from '../utils/amenityImageResolver';
 import { ProjectIcon } from './ProjectIcon';
 
 const ENQUIRY_TYPES = [
@@ -66,6 +73,69 @@ function splitHeadlineAccent(text: string): { lead: string; accent: string } {
   };
 }
 
+function AmenityImageCard({ amenity }: { amenity: ProjectAmenity }) {
+  const asset = getAmenityDisplayAsset(amenity);
+  const [fallbackLevel, setFallbackLevel] = useState<0 | 1 | 2>(0);
+  const [trackedPrimaryUrl, setTrackedPrimaryUrl] = useState(asset.imageUrl);
+
+  if (trackedPrimaryUrl !== asset.imageUrl) {
+    setTrackedPrimaryUrl(asset.imageUrl);
+    setFallbackLevel(0);
+  }
+
+  const activeSrc =
+    fallbackLevel === 0
+      ? asset.imageUrl
+      : fallbackLevel === 1 && asset.fallbackImageUrl !== asset.imageUrl
+      ? asset.fallbackImageUrl
+      : '';
+
+  return (
+    <article className="group relative aspect-[4/3] overflow-hidden bg-[#240A1B] border border-[#EAE1E6] hover:border-[#9B0B5E]/70 hover:shadow-xl transition-all duration-300 hover:-translate-y-1">
+      {activeSrc ? (
+        <img
+          src={activeSrc}
+          alt={asset.altText}
+          loading="lazy"
+          decoding="async"
+          referrerPolicy="no-referrer"
+          onError={() => setFallbackLevel((prev) => (prev === 0 ? 1 : 2))}
+          className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+        />
+      ) : (
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-br from-[#38122B] via-[#240A1B] to-[#160510] flex items-center justify-center"
+        >
+          <ProjectIcon name={amenity.icon} className="w-12 h-12 text-[#F3C98B]/30" />
+        </div>
+      )}
+
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 bg-gradient-to-t from-[#160510]/95 via-[#240A1B]/55 to-[#240A1B]/15 transition-opacity duration-300 group-hover:opacity-95"
+      />
+
+      <div className="relative z-10 h-full p-5 sm:p-6 flex flex-col justify-between">
+        <div className="w-10 h-10 bg-white/10 backdrop-blur-[2px] border border-white/20 text-[#F3C98B] grid place-items-center transition-colors duration-300 group-hover:bg-[#9B0B5E] group-hover:border-[#9B0B5E] group-hover:text-white">
+          <ProjectIcon name={amenity.icon} className="w-4 h-4" />
+        </div>
+
+        <div>
+          <h3 style={HEADING_FONT} className="text-[17px] sm:text-[18px] font-bold text-white leading-snug">
+            {amenity.name}
+          </h3>
+          {amenity.description && (
+            <p className="text-[12.5px] text-[#EDE3E9] leading-[1.6] mt-1.5 line-clamp-2">
+              {amenity.description}
+            </p>
+          )}
+        </div>
+      </div>
+    </article>
+  );
+}
+
 export function ProjectDetailsTemplate({
   project,
   siteContent,
@@ -76,6 +146,7 @@ export function ProjectDetailsTemplate({
 
   // Project Enquiry Form State
   const nameInputRef = useRef<HTMLInputElement>(null);
+  const submitLockRef = useRef(false);
   const [fullName, setFullName] = useState('');
   const [mobileNumber, setMobileNumber] = useState('');
   const [emailAddress, setEmailAddress] = useState('');
@@ -251,7 +322,7 @@ export function ProjectDetailsTemplate({
 
   const handleEnquirySubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (submitting) return;
+    if (submitLockRef.current || submitting) return;
     setFormError('');
 
     if (isPreview) {
@@ -275,6 +346,7 @@ export function ProjectDetailsTemplate({
       return;
     }
 
+    submitLockRef.current = true;
     setSubmitting(true);
     try {
       const saved = await createInquiry({
@@ -299,6 +371,7 @@ export function ProjectDetailsTemplate({
         err instanceof Error ? err.message : 'Unable to submit enquiry. Please try again.'
       );
     } finally {
+      submitLockRef.current = false;
       setSubmitting(false);
     }
   };
@@ -697,31 +770,9 @@ export function ProjectDetailsTemplate({
               Explore the essential amenities and layout facilities of {project.name}.
             </p>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-10">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 mt-10">
               {project.amenities.map((am) => (
-                <article
-                  key={am.id}
-                  className="bg-white p-7 border border-[#EAE1E6] hover:border-[#9B0B5E] hover:shadow-lg transition-all hover:-translate-y-1"
-                >
-                  {am.imageUrl ? (
-                    <img
-                      src={am.imageUrl}
-                      alt={am.name}
-                      referrerPolicy="no-referrer"
-                      className="w-12 h-12 rounded-full object-cover border border-[#EAE1E6] mb-5"
-                    />
-                  ) : (
-                    <div className="w-[50px] h-[50px] rounded-full bg-[#F7E8F1] text-[#9B0B5E] grid place-items-center mb-5">
-                      <ProjectIcon name={am.icon} className="w-5 h-5" />
-                    </div>
-                  )}
-                  <h3 style={HEADING_FONT} className="text-[16px] font-bold text-[#240A1B] mb-2">
-                    {am.name}
-                  </h3>
-                  {am.description && (
-                    <p className="text-[12px] text-[#63555D] leading-[1.7]">{am.description}</p>
-                  )}
-                </article>
+                <AmenityImageCard key={am.id} amenity={am} />
               ))}
             </div>
           </div>

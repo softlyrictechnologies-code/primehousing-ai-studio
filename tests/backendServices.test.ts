@@ -523,6 +523,9 @@ describe('Backend & Firebase Service Audit Suite', () => {
       await expect(
         createInquiry({ name: 'Arjun', phone: '9042461234', message: '   ' })
       ).rejects.toThrow('enquiry message');
+      await expect(
+        createInquiry({ name: 'Arjun', phone: '9042461234', email: 'bad-email', message: 'Hello' })
+      ).rejects.toThrow('valid email address');
 
       state.hooks.permissionDeniedCollections.add('inquiries');
       await expect(
@@ -926,19 +929,50 @@ describe('Backend & Firebase Service Audit Suite', () => {
       await deletePropertyAdmin(draft.id);
       expect(state.docs.has(`properties/${draft.id}`)).toBe(false);
 
-      // Projects CRUD & fallback
+      // Projects CRUD, amenity auto-matching/custom override persistence, & fallback
+      state.hooks.deletedStoragePaths.length = 0;
       const savedProj = await saveProjectAdmin({
         name: 'Emerald Enclave',
         location: 'Chengalpattu',
         status: 'draft',
+        amenities: [
+          { id: 'am-auto', name: '24×7 Security', description: 'CCTV & Gate', icon: 'ShieldCheck' },
+          {
+            id: 'am-custom',
+            name: 'Club House',
+            description: 'Indoor Lounge',
+            icon: 'Building2',
+            imageUrl: 'https://firebasestorage.googleapis.com/v0/b/prime/o/projects%2Femerald%2Fclub.jpg?alt=media',
+            storagePath: 'projects/emerald/club.jpg',
+            imageSource: 'custom',
+          },
+        ],
       });
       expect(savedProj.slug).toBe('emerald-enclave');
+      expect(savedProj.amenities[0].imageCategory).toBe('security');
+      expect(savedProj.amenities[0].imageSource).toBe('auto');
+      expect(savedProj.amenities[0].imageUrl).toBeTruthy();
+      expect(savedProj.amenities[1].imageSource).toBe('custom');
+      expect(savedProj.amenities[1].storagePath).toBe('projects/emerald/club.jpg');
+
+      const mappedLegacy = mapProjectDoc({
+        id: 'legacy-proj',
+        data: () => ({
+          name: 'Legacy Layout',
+          status: 'published',
+          amenities: [{ id: 'leg-1', name: 'Street Lights', description: '', icon: 'Lightbulb' }],
+        }),
+      });
+      expect(mappedLegacy.amenities[0].imageCategory).toBe('lighting');
+      expect(mappedLegacy.amenities[0].imageUrl).toBeTruthy();
+
       await updateProjectStatusAdmin(savedProj, 'published');
       expect(state.docs.get(`projects/${savedProj.id}`)?.published).toBe(true);
       await updateProjectPermissionsAdmin(savedProj, { accessMode: 'super_admin_only' });
       expect((await getAllProjectsAdmin()).some((p) => p.id === savedProj.id)).toBe(true);
       await deleteProjectAdmin(savedProj);
       expect(state.docs.has(`projects/${savedProj.id}`)).toBe(false);
+      expect(state.hooks.deletedStoragePaths).toEqual(['projects/emerald/club.jpg']);
     });
 
     it('manages seller submission review, draft conversion, users, admins registry, and dashboard stats', async () => {

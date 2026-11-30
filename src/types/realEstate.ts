@@ -209,6 +209,8 @@ export interface ProjectAmenity {
   icon: string;
   imageUrl?: string;
   storagePath?: string;
+  imageCategory?: string;
+  imageSource?: 'auto' | 'custom';
 }
 
 export interface ProjectLocationAdvantage {

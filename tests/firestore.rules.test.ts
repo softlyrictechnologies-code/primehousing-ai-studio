@@ -232,17 +232,91 @@ describe('Firestore Security Rules & RBAC', () => {
 
   it('validates strict schemas for public inquiry, contact, and seller submission creation', async () => {
     const anonDb = testEnv.unauthenticatedContext().firestore();
+    const supportDb = testEnv.authenticatedContext('support-uid').firestore();
+    const adminDb = testEnv.authenticatedContext('admin-uid').firestore();
+    const editorDb = testEnv.authenticatedContext('editor-uid').firestore();
+    const userADb = testEnv.authenticatedContext('user-a').firestore();
 
     await assertSucceeds(anonDb.collection('inquiries').add(validInquiryPayload()));
+
+    // THANGARAJ CITY project-detail public inquiry flow
+    await assertSucceeds(
+      anonDb.collection('inquiries').add(
+        validInquiryPayload({
+          propertyId: '',
+          propertyTitle: 'THANGARAJ CITY — Plot Availability',
+          projectId: 'thangaraj-city',
+          projectName: 'THANGARAJ CITY',
+          projectSlug: 'thangaraj-city',
+          enquiryCategory: 'Plot Availability',
+          message: '[Plot Availability] Looking for a corner plot on SH-58.',
+          source: 'project-detail',
+          email: '',
+        })
+      )
+    );
+    await assertSucceeds(
+      anonDb.collection('inquiries').add(
+        validInquiryPayload({
+          propertyId: '',
+          propertyTitle: 'THANGARAJ CITY — Site Visit',
+          projectId: 'thangaraj-city',
+          projectName: 'THANGARAJ CITY',
+          projectSlug: 'thangaraj-city',
+          enquiryCategory: 'Site Visit',
+          email: 'visitor@example.com',
+          message: '[Site Visit] Schedule visit this weekend.',
+          source: 'project-detail',
+        })
+      )
+    );
+
+    // Invalid project-detail / inquiry payloads must fail
     await assertFails(anonDb.collection('inquiries').add(validInquiryPayload({ phone: '12345' })));
+    await assertFails(anonDb.collection('inquiries').add(validInquiryPayload({ email: 'not-an-email' })));
     await assertFails(anonDb.collection('inquiries').add(validInquiryPayload({ status: 'closed' })));
     await assertFails(anonDb.collection('inquiries').add(validInquiryPayload({ extraAdminFlag: true })));
+    await assertFails(
+      anonDb.collection('inquiries').add(
+        validInquiryPayload({
+          projectId: 'thangaraj-city',
+          projectName: '',
+          enquiryCategory: 'Plot Availability',
+          source: 'project-detail',
+        })
+      )
+    );
+    await assertFails(
+      anonDb.collection('inquiries').add(
+        validInquiryPayload({
+          projectId: 'thangaraj-city',
+          projectName: 'THANGARAJ CITY',
+          enquiryCategory: '',
+          source: 'project-detail',
+        })
+      )
+    );
+
+    // Private read and role-based delete enforcement on inquiries
+    await assertFails(anonDb.collection('inquiries').get());
+    await assertFails(anonDb.doc('inquiries/inq-1').get());
+    await assertFails(userADb.doc('inquiries/inq-1').get());
+    await assertSucceeds(supportDb.doc('inquiries/inq-1').get());
+    await assertSucceeds(adminDb.collection('inquiries').get());
+    await assertFails(anonDb.doc('inquiries/inq-1').delete());
+    await assertFails(userADb.doc('inquiries/inq-1').delete());
+    await assertFails(supportDb.doc('inquiries/inq-1').delete());
+    await assertFails(editorDb.doc('inquiries/inq-1').delete());
 
     await assertSucceeds(anonDb.collection('contactMessages').add(validContactPayload()));
+    await assertFails(anonDb.collection('contactMessages').add(validContactPayload({ email: 'bad-email' })));
     await assertFails(anonDb.collection('contactMessages').add(validContactPayload({ message: '' })));
     await assertFails(anonDb.collection('contactMessages').add(validContactPayload({ role: 'admin' })));
 
     await assertSucceeds(anonDb.collection('sellerSubmissions').add(validSellerSubmissionPayload()));
+    await assertFails(
+      anonDb.collection('sellerSubmissions').add(validSellerSubmissionPayload({ sellerEmail: 'bad-email' }))
+    );
     await assertFails(
       anonDb.collection('sellerSubmissions').add(validSellerSubmissionPayload({ consentToContact: false }))
     );

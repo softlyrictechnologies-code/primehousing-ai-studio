@@ -2,6 +2,7 @@ import { collection, doc, getDoc, getDocs, query, where } from 'firebase/firesto
 import { db } from '../firebase';
 import { INITIAL_THANGARAJ_CITY_PROJECT, createEmptyNearbyPlaces } from '../data/initialProjects';
 import { formatFirebaseError, toIsoString } from './firebaseUtils';
+import { normalizeProjectAmenity } from '../utils/amenityImageResolver';
 
 export const PROJECTS_COLLECTION = 'projects';
 export const FALLBACK_PROPERTIES_COLLECTION = 'properties';
@@ -207,7 +208,9 @@ export function mapProjectDoc(docSnap) {
     overviewParagraphs: Array.isArray(data.overviewParagraphs) ? data.overviewParagraphs : [],
     whyChooseItems: Array.isArray(data.whyChooseItems) ? data.whyChooseItems : [],
     highlights: Array.isArray(data.highlights) ? data.highlights : [],
-    amenities: Array.isArray(data.amenities) ? data.amenities : [],
+    amenities: Array.isArray(data.amenities)
+      ? data.amenities.map((am, idx) => normalizeProjectAmenity(am, idx))
+      : [],
     locationAdvantages: Array.isArray(data.locationAdvantages) ? data.locationAdvantages : [],
     nearbyPlaces: {
       schools: Array.isArray(nearbyObj.schools) ? nearbyObj.schools : emptyNearby.schools,
@@ -326,7 +329,12 @@ export async function getPublishedProjects() {
 
   const managed = await isProjectsCatalogManaged();
   if (!managed && !bySlug.has(INITIAL_THANGARAJ_CITY_PROJECT.slug.toLowerCase())) {
-    bySlug.set(INITIAL_THANGARAJ_CITY_PROJECT.slug.toLowerCase(), INITIAL_THANGARAJ_CITY_PROJECT);
+    bySlug.set(INITIAL_THANGARAJ_CITY_PROJECT.slug.toLowerCase(), {
+      ...INITIAL_THANGARAJ_CITY_PROJECT,
+      amenities: INITIAL_THANGARAJ_CITY_PROJECT.amenities.map((am, idx) =>
+        normalizeProjectAmenity(am, idx)
+      ),
+    });
   }
 
   return Array.from(bySlug.values()).sort((a, b) => {
