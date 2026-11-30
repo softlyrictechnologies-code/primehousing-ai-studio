@@ -249,10 +249,10 @@ export function AdminContentPage() {
   return (
     <div className="max-w-4xl space-y-6">
       <div>
-        <h1 className="font-display text-2xl sm:text-3xl font-medium text-[#1C1F1E]">
+        <h1 className="font-display text-2xl sm:text-3xl font-medium text-[#181826]">
           Website Content Management
         </h1>
-        <p className="text-xs text-[#646B67] mt-1">
+        <p className="text-xs text-[#626078] mt-1">
           Update homepage introductions, company contact details, popular locations, and featured listings.
         </p>
       </div>
@@ -264,13 +264,13 @@ export function AdminContentPage() {
       )}
 
       <form onSubmit={handleSave} noValidate className="space-y-6">
-        <section className="bg-white border border-[#EAE1E6] rounded-xl p-6 space-y-4">
-          <h2 className="text-base font-semibold text-[#1C1F1E] pb-2 border-b border-[#EAE1E6]">
+        <section className="bg-white border border-[#E5E3EC] rounded-xl p-6 space-y-4">
+          <h2 className="text-base font-semibold text-[#181826] pb-2 border-b border-[#E5E3EC]">
             Company Identity &amp; Homepage Hero
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label htmlFor="wc-company-name" className="block text-xs font-medium text-[#3D4340] mb-1">
+              <label htmlFor="wc-company-name" className="block text-xs font-medium text-[#3E3D52] mb-1">
                 Company Name <span className="text-red-600">*</span>
               </label>
               <input
@@ -289,7 +289,7 @@ export function AdminContentPage() {
                 className={`w-full px-3 py-2 text-sm border rounded-lg focus:outline-none ${
                   fieldErrors.companyName
                     ? 'border-red-500 focus:border-red-600'
-                    : 'border-[#D7C8D1] focus:border-[#9B0B5E]'
+                    : 'border-[#D2CEDE] focus:border-[#5B105C]'
                 }`}
               />
               {fieldErrors.companyName && (
@@ -299,7 +299,7 @@ export function AdminContentPage() {
               )}
             </div>
             <div>
-              <label htmlFor="wc-tagline" className="block text-xs font-medium text-[#3D4340] mb-1">
+              <label htmlFor="wc-tagline" className="block text-xs font-medium text-[#3E3D52] mb-1">
                 Tagline
               </label>
               <input
@@ -317,7 +317,7 @@ export function AdminContentPage() {
                 className={`w-full px-3 py-2 text-sm border rounded-lg focus:outline-none ${
                   fieldErrors.tagline
                     ? 'border-red-500 focus:border-red-600'
-                    : 'border-[#D7C8D1] focus:border-[#9B0B5E]'
+                    : 'border-[#D2CEDE] focus:border-[#5B105C]'
                 }`}
               />
               {fieldErrors.tagline && (
@@ -327,7 +327,7 @@ export function AdminContentPage() {
           </div>
 
           <div>
-            <label htmlFor="wc-hero-headline" className="block text-xs font-medium text-[#3D4340] mb-1">
+            <label htmlFor="wc-hero-headline" className="block text-xs font-medium text-[#3E3D52] mb-1">
               Hero Headline
             </label>
             <input
@@ -345,7 +345,7 @@ export function AdminContentPage() {
               className={`w-full px-3 py-2 text-sm border rounded-lg focus:outline-none ${
                 fieldErrors.heroHeadline
                   ? 'border-red-500 focus:border-red-600'
-                  : 'border-[#D7C8D1] focus:border-[#9B0B5E]'
+                  : 'border-[#D2CEDE] focus:border-[#5B105C]'
               }`}
             />
             {fieldErrors.heroHeadline && (
@@ -354,7 +354,7 @@ export function AdminContentPage() {
           </div>
 
           <div>
-            <label htmlFor="wc-hero-sub" className="block text-xs font-medium text-[#3D4340] mb-1">
+            <label htmlFor="wc-hero-sub" className="block text-xs font-medium text-[#3E3D52] mb-1">
               Hero Subheadline / Introduction
             </label>
             <textarea
@@ -372,7 +372,7 @@ export function AdminContentPage() {
               className={`w-full px-3 py-2 text-sm border rounded-lg focus:outline-none ${
                 fieldErrors.heroSubheadline
                   ? 'border-red-500 focus:border-red-600'
-                  : 'border-[#D7C8D1] focus:border-[#9B0B5E]'
+                  : 'border-[#D2CEDE] focus:border-[#5B105C]'
               }`}
             />
             {fieldErrors.heroSubheadline && (
@@ -381,12 +381,12 @@ export function AdminContentPage() {
           </div>
         </section>
 
-        <section className="bg-white border border-[#EAE1E6] rounded-xl p-6 space-y-4">
-          <h2 className="text-base font-semibold text-[#1C1F1E] pb-2 border-b border-[#EAE1E6]">
+        <section className="bg-white border border-[#E5E3EC] rounded-xl p-6 space-y-4">
+          <h2 className="text-base font-semibold text-[#181826] pb-2 border-b border-[#E5E3EC]">
             About Us &amp; Contact Information
           </h2>
           <div>
-            <label htmlFor="wc-about-intro" className="block text-xs font-medium text-[#3D4340] mb-1">
+            <label htmlFor="wc-about-intro" className="block text-xs font-medium text-[#3E3D52] mb-1">
               About Introduction
             </label>
             <textarea
@@ -404,7 +404,7 @@ export function AdminContentPage() {
               className={`w-full px-3 py-2 text-sm border rounded-lg focus:outline-none ${
                 fieldErrors.aboutIntro
                   ? 'border-red-500 focus:border-red-600'
-                  : 'border-[#D7C8D1] focus:border-[#9B0B5E]'
+                  : 'border-[#D2CEDE] focus:border-[#5B105C]'
               }`}
             />
             {fieldErrors.aboutIntro && (
@@ -412,7 +412,7 @@ export function AdminContentPage() {
             )}
           </div>
           <div>
-            <label htmlFor="wc-about-bg" className="block text-xs font-medium text-[#3D4340] mb-1">
+            <label htmlFor="wc-about-bg" className="block text-xs font-medium text-[#3E3D52] mb-1">
               Company Background
             </label>
             <textarea
@@ -430,7 +430,7 @@ export function AdminContentPage() {
               className={`w-full px-3 py-2 text-sm border rounded-lg focus:outline-none ${
                 fieldErrors.aboutBackground
                   ? 'border-red-500 focus:border-red-600'
-                  : 'border-[#D7C8D1] focus:border-[#9B0B5E]'
+                  : 'border-[#D2CEDE] focus:border-[#5B105C]'
               }`}
             />
             {fieldErrors.aboutBackground && (
@@ -440,7 +440,7 @@ export function AdminContentPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label htmlFor="wc-contact-phone" className="block text-xs font-medium text-[#3D4340] mb-1">
+              <label htmlFor="wc-contact-phone" className="block text-xs font-medium text-[#3E3D52] mb-1">
                 Contact Phone
               </label>
               <input
@@ -460,7 +460,7 @@ export function AdminContentPage() {
                 className={`w-full px-3 py-2 text-sm border rounded-lg focus:outline-none ${
                   fieldErrors.contactPhone
                     ? 'border-red-500 focus:border-red-600'
-                    : 'border-[#D7C8D1] focus:border-[#9B0B5E]'
+                    : 'border-[#D2CEDE] focus:border-[#5B105C]'
                 }`}
               />
               {fieldErrors.contactPhone && (
@@ -468,7 +468,7 @@ export function AdminContentPage() {
               )}
             </div>
             <div>
-              <label htmlFor="wc-contact-email" className="block text-xs font-medium text-[#3D4340] mb-1">
+              <label htmlFor="wc-contact-email" className="block text-xs font-medium text-[#3E3D52] mb-1">
                 Contact Email
               </label>
               <input
@@ -489,7 +489,7 @@ export function AdminContentPage() {
                 className={`w-full px-3 py-2 text-sm border rounded-lg focus:outline-none ${
                   fieldErrors.contactEmail
                     ? 'border-red-500 focus:border-red-600'
-                    : 'border-[#D7C8D1] focus:border-[#9B0B5E]'
+                    : 'border-[#D2CEDE] focus:border-[#5B105C]'
                 }`}
               />
               {fieldErrors.contactEmail && (
@@ -499,7 +499,7 @@ export function AdminContentPage() {
               )}
             </div>
             <div>
-              <label htmlFor="wc-contact-address" className="block text-xs font-medium text-[#3D4340] mb-1">
+              <label htmlFor="wc-contact-address" className="block text-xs font-medium text-[#3E3D52] mb-1">
                 Office Address
               </label>
               <input
@@ -517,7 +517,7 @@ export function AdminContentPage() {
                 className={`w-full px-3 py-2 text-sm border rounded-lg focus:outline-none ${
                   fieldErrors.contactAddress
                     ? 'border-red-500 focus:border-red-600'
-                    : 'border-[#D7C8D1] focus:border-[#9B0B5E]'
+                    : 'border-[#D2CEDE] focus:border-[#5B105C]'
                 }`}
               />
               {fieldErrors.contactAddress && (
@@ -525,7 +525,7 @@ export function AdminContentPage() {
               )}
             </div>
             <div>
-              <label htmlFor="wc-office-hours" className="block text-xs font-medium text-[#3D4340] mb-1">
+              <label htmlFor="wc-office-hours" className="block text-xs font-medium text-[#3E3D52] mb-1">
                 Office Hours
               </label>
               <input
@@ -543,7 +543,7 @@ export function AdminContentPage() {
                 className={`w-full px-3 py-2 text-sm border rounded-lg focus:outline-none ${
                   fieldErrors.officeHours
                     ? 'border-red-500 focus:border-red-600'
-                    : 'border-[#D7C8D1] focus:border-[#9B0B5E]'
+                    : 'border-[#D2CEDE] focus:border-[#5B105C]'
                 }`}
               />
               {fieldErrors.officeHours && (
@@ -553,13 +553,13 @@ export function AdminContentPage() {
           </div>
         </section>
 
-        <section className="bg-white border border-[#EAE1E6] rounded-xl p-6 space-y-5">
-          <h2 className="text-base font-semibold text-[#1C1F1E] pb-2 border-b border-[#EAE1E6]">
+        <section className="bg-white border border-[#E5E3EC] rounded-xl p-6 space-y-5">
+          <h2 className="text-base font-semibold text-[#181826] pb-2 border-b border-[#E5E3EC]">
             Homepage Highlights
           </h2>
 
           <div>
-            <p className="text-xs font-medium text-[#3D4340] mb-2">Popular Locations Shown on Homepage</p>
+            <p className="text-xs font-medium text-[#3E3D52] mb-2">Popular Locations Shown on Homepage</p>
             <div className="flex flex-wrap gap-2">
               {locations.map((loc) => {
                 const checked = content.popularLocationNames.includes(loc.name);
@@ -570,8 +570,8 @@ export function AdminContentPage() {
                     onClick={() => togglePopularLocation(loc.name)}
                     className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors ${
                       checked
-                        ? 'bg-[#9B0B5E] text-white border-[#9B0B5E]'
-                        : 'bg-[#FAF8F9] text-[#3D4340] border-[#EAE1E6]'
+                        ? 'bg-[#5B105C] text-white border-[#5B105C]'
+                        : 'bg-[#F7F6FA] text-[#3E3D52] border-[#E5E3EC]'
                     }`}
                   >
                     {loc.name}
@@ -582,7 +582,7 @@ export function AdminContentPage() {
           </div>
 
           <div>
-            <p className="text-xs font-medium text-[#3D4340] mb-2">
+            <p className="text-xs font-medium text-[#3E3D52] mb-2">
               Featured Published Properties
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -591,15 +591,15 @@ export function AdminContentPage() {
                 return (
                   <label
                     key={prop.id}
-                    className="flex items-center gap-2.5 p-2.5 rounded-lg border border-[#EAE1E6] text-xs cursor-pointer hover:bg-[#FAF8F9]"
+                    className="flex items-center gap-2.5 p-2.5 rounded-lg border border-[#E5E3EC] text-xs cursor-pointer hover:bg-[#F7F6FA]"
                   >
                     <input
                       type="checkbox"
                       checked={checked}
                       onChange={() => toggleFeaturedProperty(prop.id)}
-                      className="w-4 h-4 accent-[#9B0B5E]"
+                      className="w-4 h-4 accent-[#5B105C]"
                     />
-                    <span className="truncate font-medium text-[#1C1F1E]">{prop.title}</span>
+                    <span className="truncate font-medium text-[#181826]">{prop.title}</span>
                   </label>
                 );
               })}
@@ -611,12 +611,12 @@ export function AdminContentPage() {
           <button
             type="submit"
             disabled={saving || !canMutate}
-            className="px-6 py-2.5 text-sm font-medium text-white bg-[#9B0B5E] hover:bg-[#7A084A] disabled:opacity-45 disabled:cursor-not-allowed rounded-lg transition-colors"
+            className="px-6 py-2.5 text-sm font-medium text-white bg-[#5B105C] hover:bg-[#460B47] disabled:opacity-45 disabled:cursor-not-allowed rounded-lg transition-colors"
           >
             {saving ? 'Saving Changes...' : 'Save Website Content'}
           </button>
           {savedNotice && (
-            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#9B0B5E]">
+            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#5B105C]">
               <CheckCircle2 className="w-4 h-4" />
               <span>Website content updated</span>
             </span>

@@ -2,6 +2,7 @@ import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
 import { db } from '../firebase';
 import { formatFirebaseError } from './firebaseUtils';
 import { validateEmail, validateIndianMobile, validateTextLength } from '../utils/validation';
+import { buildSubmissionFingerprint, runWithSubmissionIdempotency } from '../utils/submissionIdempotency';
 
 const CONTACT_MESSAGES_COLLECTION = 'contactMessages';
 
@@ -34,23 +35,34 @@ export async function createContactMessage({
   const cleanPhone = phoneCheck.normalized;
   const cleanEmail = emailCheck.normalized || '';
   const cleanMessage = messageCheck.normalized;
+  const cleanSubject = String(subject || 'General Contact Enquiry').trim().slice(0, 200);
+
+  const fingerprint = buildSubmissionFingerprint('contactMessage', {
+    name: cleanName,
+    phone: cleanPhone,
+    email: cleanEmail,
+    subject: cleanSubject,
+    message: cleanMessage,
+  });
 
   try {
     const payload = {
       name: cleanName,
       email: cleanEmail,
       phone: cleanPhone,
-      subject: String(subject || 'General Contact Enquiry').trim().slice(0, 200),
+      subject: cleanSubject,
       message: cleanMessage,
       status: 'new',
       source: String(source || 'contact-page').trim().slice(0, 80),
       createdAt: serverTimestamp(),
     };
-    const docRef = await addDoc(collection(db, CONTACT_MESSAGES_COLLECTION), payload);
-    return {
-      id: docRef.id,
-      enquiryRef: docRef.id.slice(0, 10).toUpperCase(),
-    };
+    return await runWithSubmissionIdempotency(fingerprint, async () => {
+      const docRef = await addDoc(collection(db, CONTACT_MESSAGES_COLLECTION), payload);
+      return {
+        id: docRef.id,
+        enquiryRef: docRef.id.slice(0, 10).toUpperCase(),
+      };
+    });
   } catch (error) {
     throw formatFirebaseError(error, 'createContactMessage', CONTACT_MESSAGES_COLLECTION);
   }

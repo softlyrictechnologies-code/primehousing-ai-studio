@@ -387,19 +387,19 @@ export function SubmitLandPage() {
   if (submittedRef) {
     return (
       <div className="max-w-2xl mx-auto px-4 py-16 lg:py-24">
-        <div className="bg-white border border-[#EAE1E6] rounded-xl p-8 sm:p-10 text-center space-y-4">
-          <CheckCircle2 className="w-12 h-12 text-[#9B0B5E] mx-auto" />
-          <h1 className="font-display text-3xl font-medium text-[#1C1F1E]">
+        <div className="bg-white border border-[#E5E3EC] rounded-xl p-8 sm:p-10 text-center space-y-4">
+          <CheckCircle2 className="w-12 h-12 text-[#5B105C] mx-auto" />
+          <h1 className="font-display text-3xl font-medium text-[#181826]">
             Submission Received for Review
           </h1>
-          <p className="text-sm text-[#3D4340] leading-relaxed max-w-lg mx-auto">
+          <p className="text-sm text-[#3E3D52] leading-relaxed max-w-lg mx-auto">
             Thank you, {ownerName}. Your land details have been securely logged as{' '}
-            <span className="font-medium text-[#1C1F1E]">Pending Verification</span>. Our team will verify ownership documentation and road access before publishing any listing.
+            <span className="font-medium text-[#181826]">Pending Verification</span>. Our team will verify ownership documentation and road access before publishing any listing.
           </p>
           <div className="pt-4 flex flex-wrap justify-center gap-3">
             <Link
               to="/properties"
-              className="px-5 py-2.5 text-sm font-medium text-white bg-[#9B0B5E] hover:bg-[#7A084A] rounded-lg"
+              className="px-5 py-2.5 text-sm font-semibold btn-brand-gradient rounded-lg"
             >
               Browse Properties
             </Link>
@@ -424,7 +424,7 @@ export function SubmitLandPage() {
                 setFieldErrors({});
                 setError('');
               }}
-              className="px-5 py-2.5 text-sm font-medium text-[#1C1F1E] bg-[#FAF8F9] hover:bg-[#EAE1E6] rounded-lg"
+              className="px-5 py-2.5 text-sm font-medium text-[#181826] bg-[#F7F6FA] hover:bg-[#E5E3EC] rounded-lg"
             >
               Submit Another Property
             </button>
@@ -437,11 +437,11 @@ export function SubmitLandPage() {
   return (
     <div className="max-w-[1040px] mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
       <div className="mb-8 max-w-2xl">
-        <p className="text-xs font-medium text-[#9B0B5E] mb-1.5">Resale Plots</p>
-        <h1 className="font-display text-3xl sm:text-4xl font-medium text-[#1C1F1E] tracking-tight">
+        <p className="text-xs font-medium text-[#5B105C] mb-1.5">Resale Plots</p>
+        <h1 className="font-display text-3xl sm:text-4xl font-medium text-[#181826] tracking-tight">
           Resale Plots or Land
         </h1>
-        <p className="text-sm text-[#646B67] mt-2 leading-relaxed">
+        <p className="text-sm text-[#626078] mt-2 leading-relaxed">
           Provide accurate parcel details below. All submissions are stored privately for administrator verification and are never published automatically.
         </p>
       </div>
@@ -450,7 +450,7 @@ export function SubmitLandPage() {
         <form
           onSubmit={handleSubmit}
           noValidate
-          className="lg:col-span-8 bg-white border border-[#EAE1E6] rounded-xl p-6 sm:p-8 space-y-6"
+          className="lg:col-span-8 bg-white border border-[#E5E3EC] rounded-xl p-6 sm:p-8 space-y-6"
         >
           {error && (
             <div
@@ -463,11 +463,11 @@ export function SubmitLandPage() {
 
           {/* Section 1: Owner Contact */}
           <div className="space-y-4">
-            <h2 className="text-base font-semibold text-[#1C1F1E] pb-2 border-b border-[#EAE1E6]">
+            <h2 className="text-base font-semibold text-[#181826] pb-2 border-b border-[#E5E3EC]">
               01. Landowner Contact Information
             </h2>
             <div>
-              <label htmlFor="sell-owner-name" className="block text-xs font-medium text-[#3D4340] mb-1">
+              <label htmlFor="sell-owner-name" className="block text-xs font-medium text-[#3E3D52] mb-1">
                 Landowner Full Name <span className="text-red-600">*</span>
               </label>
               <input
@@ -485,7 +485,7 @@ export function SubmitLandPage() {
                 className={`w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none ${
                   fieldErrors.ownerName
                     ? 'border-red-500 focus:border-red-600'
-                    : 'border-[#D7C8D1] focus:border-[#9B0B5E]'
+                    : 'border-[#D2CEDE] focus:border-[#5B105C]'
                 }`}
               />
               {fieldErrors.ownerName && (
@@ -497,7 +497,7 @@ export function SubmitLandPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label htmlFor="sell-phone" className="block text-xs font-medium text-[#3D4340] mb-1">
+                <label htmlFor="sell-phone" className="block text-xs font-medium text-[#3E3D52] mb-1">
                   Mobile Number <span className="text-red-600">*</span>
                 </label>
                 <input
@@ -516,7 +516,7 @@ export function SubmitLandPage() {
                   className={`w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none ${
                     fieldErrors.phone
                       ? 'border-red-500 focus:border-red-600'
-                      : 'border-[#D7C8D1] focus:border-[#9B0B5E]'
+                      : 'border-[#D2CEDE] focus:border-[#5B105C]'
                   }`}
                 />
                 {fieldErrors.phone && (
@@ -526,7 +526,7 @@ export function SubmitLandPage() {
                 )}
               </div>
               <div>
-                <label htmlFor="sell-email" className="block text-xs font-medium text-[#3D4340] mb-1">
+                <label htmlFor="sell-email" className="block text-xs font-medium text-[#3E3D52] mb-1">
                   Email Address (Optional)
                 </label>
                 <input
@@ -545,7 +545,7 @@ export function SubmitLandPage() {
                   className={`w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none ${
                     fieldErrors.email
                       ? 'border-red-500 focus:border-red-600'
-                      : 'border-[#D7C8D1] focus:border-[#9B0B5E]'
+                      : 'border-[#D2CEDE] focus:border-[#5B105C]'
                   }`}
                 />
                 {fieldErrors.email && (
@@ -559,13 +559,13 @@ export function SubmitLandPage() {
 
           {/* Section 2: Property Specs */}
           <div className="space-y-4">
-            <h2 className="text-base font-semibold text-[#1C1F1E] pb-2 border-b border-[#EAE1E6]">
+            <h2 className="text-base font-semibold text-[#181826] pb-2 border-b border-[#E5E3EC]">
               02. Location &amp; Parcel Specifications
             </h2>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label htmlFor="sell-location" className="block text-xs font-medium text-[#3D4340] mb-1">
+                <label htmlFor="sell-location" className="block text-xs font-medium text-[#3E3D52] mb-1">
                   Primary Location <span className="text-red-600">*</span>
                 </label>
                 <select
@@ -579,7 +579,7 @@ export function SubmitLandPage() {
                   className={`w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none ${
                     fieldErrors.location
                       ? 'border-red-500 focus:border-red-600'
-                      : 'border-[#D7C8D1] focus:border-[#9B0B5E]'
+                      : 'border-[#D2CEDE] focus:border-[#5B105C]'
                   }`}
                 >
                   {locations.map((loc) => (
@@ -596,7 +596,7 @@ export function SubmitLandPage() {
                 )}
               </div>
               <div>
-                <label htmlFor="sell-district" className="block text-xs font-medium text-[#3D4340] mb-1">
+                <label htmlFor="sell-district" className="block text-xs font-medium text-[#3E3D52] mb-1">
                   District / Town / Village <span className="text-red-600">*</span>
                 </label>
                 <input
@@ -615,7 +615,7 @@ export function SubmitLandPage() {
                   className={`w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none ${
                     fieldErrors.districtTownVillage
                       ? 'border-red-500 focus:border-red-600'
-                      : 'border-[#D7C8D1] focus:border-[#9B0B5E]'
+                      : 'border-[#D2CEDE] focus:border-[#5B105C]'
                   }`}
                 />
                 {fieldErrors.districtTownVillage && (
@@ -628,7 +628,7 @@ export function SubmitLandPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
-                <label htmlFor="sell-type" className="block text-xs font-medium text-[#3D4340] mb-1">
+                <label htmlFor="sell-type" className="block text-xs font-medium text-[#3E3D52] mb-1">
                   Property Type <span className="text-red-600">*</span>
                 </label>
                 <select
@@ -642,7 +642,7 @@ export function SubmitLandPage() {
                   className={`w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none ${
                     fieldErrors.propertyType
                       ? 'border-red-500 focus:border-red-600'
-                      : 'border-[#D7C8D1] focus:border-[#9B0B5E]'
+                      : 'border-[#D2CEDE] focus:border-[#5B105C]'
                   }`}
                 >
                   {categories.map((cat) => (
@@ -659,7 +659,7 @@ export function SubmitLandPage() {
               </div>
 
               <div>
-                <label htmlFor="sell-area" className="block text-xs font-medium text-[#3D4340] mb-1">
+                <label htmlFor="sell-area" className="block text-xs font-medium text-[#3E3D52] mb-1">
                   Land Area <span className="text-red-600">*</span>
                 </label>
                 <div className="flex gap-2">
@@ -679,14 +679,14 @@ export function SubmitLandPage() {
                     className={`w-full px-3 py-2.5 text-sm border rounded-lg focus:outline-none ${
                       fieldErrors.area
                         ? 'border-red-500 focus:border-red-600'
-                        : 'border-[#D7C8D1] focus:border-[#9B0B5E]'
+                        : 'border-[#D2CEDE] focus:border-[#5B105C]'
                     }`}
                   />
                   <select
                     aria-label="Land area unit"
                     value={areaUnit}
                     onChange={(e) => setAreaUnit(e.target.value as AreaUnit)}
-                    className="px-2.5 py-2.5 text-sm border border-[#D7C8D1] rounded-lg focus:outline-none focus:border-[#9B0B5E]"
+                    className="px-2.5 py-2.5 text-sm border border-[#D2CEDE] rounded-lg focus:outline-none focus:border-[#5B105C]"
                   >
                     <option value="Acres">Acres</option>
                     <option value="Perches">Perches</option>
@@ -702,7 +702,7 @@ export function SubmitLandPage() {
               </div>
 
               <div>
-                <label htmlFor="sell-price" className="block text-xs font-medium text-[#3D4340] mb-1">
+                <label htmlFor="sell-price" className="block text-xs font-medium text-[#3E3D52] mb-1">
                   Expected Price (₹) <span className="text-red-600">*</span>
                 </label>
                 <input
@@ -721,7 +721,7 @@ export function SubmitLandPage() {
                   className={`w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none ${
                     fieldErrors.expectedPrice
                       ? 'border-red-500 focus:border-red-600'
-                      : 'border-[#D7C8D1] focus:border-[#9B0B5E]'
+                      : 'border-[#D2CEDE] focus:border-[#5B105C]'
                   }`}
                 />
                 {fieldErrors.expectedPrice && (
@@ -735,12 +735,12 @@ export function SubmitLandPage() {
 
           {/* Section 3: Description & Documentation */}
           <div className="space-y-4">
-            <h2 className="text-base font-semibold text-[#1C1F1E] pb-2 border-b border-[#EAE1E6]">
+            <h2 className="text-base font-semibold text-[#181826] pb-2 border-b border-[#E5E3EC]">
               03. Property Description &amp; Documentation
             </h2>
 
             <div>
-              <label htmlFor="sell-description" className="block text-xs font-medium text-[#3D4340] mb-1">
+              <label htmlFor="sell-description" className="block text-xs font-medium text-[#3E3D52] mb-1">
                 Property Description <span className="text-red-600">*</span>
               </label>
               <textarea
@@ -757,7 +757,7 @@ export function SubmitLandPage() {
                 className={`w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none ${
                   fieldErrors.description
                     ? 'border-red-500 focus:border-red-600'
-                    : 'border-[#D7C8D1] focus:border-[#9B0B5E]'
+                    : 'border-[#D2CEDE] focus:border-[#5B105C]'
                 }`}
               />
               {fieldErrors.description && (
@@ -769,7 +769,7 @@ export function SubmitLandPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label htmlFor="sell-road" className="block text-xs font-medium text-[#3D4340] mb-1">
+                <label htmlFor="sell-road" className="block text-xs font-medium text-[#3E3D52] mb-1">
                   Road Access Information
                 </label>
                 <input
@@ -786,7 +786,7 @@ export function SubmitLandPage() {
                   className={`w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none ${
                     fieldErrors.roadAccess
                       ? 'border-red-500 focus:border-red-600'
-                      : 'border-[#D7C8D1] focus:border-[#9B0B5E]'
+                      : 'border-[#D2CEDE] focus:border-[#5B105C]'
                   }`}
                 />
                 {fieldErrors.roadAccess && (
@@ -796,7 +796,7 @@ export function SubmitLandPage() {
                 )}
               </div>
               <div>
-                <label htmlFor="sell-approval" className="block text-xs font-medium text-[#3D4340] mb-1">
+                <label htmlFor="sell-approval" className="block text-xs font-medium text-[#3E3D52] mb-1">
                   Approval / Title Details
                 </label>
                 <input
@@ -813,7 +813,7 @@ export function SubmitLandPage() {
                   className={`w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none ${
                     fieldErrors.approvalDetails
                       ? 'border-red-500 focus:border-red-600'
-                      : 'border-[#D7C8D1] focus:border-[#9B0B5E]'
+                      : 'border-[#D2CEDE] focus:border-[#5B105C]'
                   }`}
                 />
                 {fieldErrors.approvalDetails && (
@@ -826,15 +826,15 @@ export function SubmitLandPage() {
 
             {/* Image Upload */}
             <div>
-              <label className="block text-xs font-medium text-[#3D4340] mb-1.5">
+              <label className="block text-xs font-medium text-[#3E3D52] mb-1.5">
                 Property Photos (Optional · JPG, PNG, WebP up to 5 MB each, max 6)
               </label>
-              <label className="flex flex-col items-center justify-center p-6 border-2 border-dashed border-[#D7C8D1] hover:border-[#9B0B5E] rounded-xl bg-[#FAF8F9] cursor-pointer transition-colors">
-                <ImagePlus className="w-6 h-6 text-[#9B0B5E] mb-2" />
-                <span className="text-xs font-medium text-[#1C1F1E]">
+              <label className="flex flex-col items-center justify-center p-6 border-2 border-dashed border-[#D2CEDE] hover:border-[#5B105C] rounded-xl bg-[#F7F6FA] cursor-pointer transition-colors">
+                <ImagePlus className="w-6 h-6 text-[#5B105C] mb-2" />
+                <span className="text-xs font-medium text-[#181826]">
                   Click to upload property photographs
                 </span>
-                <span className="text-xs text-[#646B67] mt-0.5">
+                <span className="text-xs text-[#626078] mt-0.5">
                   Photos help our verification team assess access and terrain
                 </span>
                 <input
@@ -856,7 +856,7 @@ export function SubmitLandPage() {
                   {selectedImages.map((item, idx) => (
                     <div
                       key={item.previewUrl}
-                      className="relative aspect-square rounded-lg overflow-hidden border border-[#EAE1E6] group"
+                      className="relative aspect-square rounded-lg overflow-hidden border border-[#E5E3EC] group"
                     >
                       <img
                         src={item.previewUrl}
@@ -878,7 +878,7 @@ export function SubmitLandPage() {
             </div>
 
             <div>
-              <label htmlFor="sell-notes" className="block text-xs font-medium text-[#3D4340] mb-1">
+              <label htmlFor="sell-notes" className="block text-xs font-medium text-[#3E3D52] mb-1">
                 Additional Notes
               </label>
               <textarea
@@ -895,7 +895,7 @@ export function SubmitLandPage() {
                 className={`w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none ${
                   fieldErrors.additionalNotes
                     ? 'border-red-500 focus:border-red-600'
-                    : 'border-[#D7C8D1] focus:border-[#9B0B5E]'
+                    : 'border-[#D2CEDE] focus:border-[#5B105C]'
                 }`}
               />
               {fieldErrors.additionalNotes && (
@@ -909,7 +909,7 @@ export function SubmitLandPage() {
           {/* Consent & Submit */}
           <div className="pt-2 space-y-4">
             <div>
-              <label className="flex items-start gap-3 text-xs text-[#3D4340] cursor-pointer">
+              <label className="flex items-start gap-3 text-xs text-[#3E3D52] cursor-pointer">
                 <input
                   id="sell-consent"
                   ref={consentRef}
@@ -919,7 +919,7 @@ export function SubmitLandPage() {
                   onBlur={(e) => handleFieldBlur('consentGiven', e.target.checked)}
                   aria-invalid={Boolean(fieldErrors.consentGiven)}
                   aria-describedby={fieldErrors.consentGiven ? 'sell-consent-error' : undefined}
-                  className="mt-0.5 w-4 h-4 accent-[#9B0B5E]"
+                  className="mt-0.5 w-4 h-4 accent-[#5B105C]"
                 />
                 <span>
                   I confirm that I am authorized to submit this property and consent to PRIME HOUSING contacting me to verify ownership documentation and listing terms.{' '}
@@ -936,7 +936,7 @@ export function SubmitLandPage() {
             <button
               type="submit"
               disabled={submitting}
-              className="w-full sm:w-auto px-7 py-3 text-sm font-medium text-white bg-[#9B0B5E] hover:bg-[#7A084A] disabled:opacity-60 rounded-lg transition-colors"
+              className="w-full sm:w-auto px-7 py-3 text-sm font-semibold btn-brand-gradient disabled:opacity-60 rounded-lg"
             >
               {submitting ? 'Submitting Property...' : 'Submit Property for Verification'}
             </button>
@@ -945,20 +945,20 @@ export function SubmitLandPage() {
 
         {/* Verification Process Sidebar */}
         <aside className="lg:col-span-4 space-y-4">
-          <div className="bg-white border border-[#EAE1E6] rounded-xl p-6 space-y-4">
-            <div className="flex items-center gap-2.5 text-[#9B0B5E]">
+          <div className="bg-white border border-[#E5E3EC] rounded-xl p-6 space-y-4">
+            <div className="flex items-center gap-2.5 text-[#5B105C]">
               <ShieldCheck className="w-5 h-5" />
-              <h2 className="text-base font-semibold text-[#1C1F1E]">Verification Protocol</h2>
+              <h2 className="text-base font-semibold text-[#181826]">Verification Protocol</h2>
             </div>
-            <ol className="space-y-3 text-xs text-[#3D4340] leading-relaxed">
+            <ol className="space-y-3 text-xs text-[#3E3D52] leading-relaxed">
               <li>
-                <span className="font-semibold text-[#1C1F1E]">1. Private Intake:</span> Your personal phone and email remain hidden from public visitors.
+                <span className="font-semibold text-[#181826]">1. Private Intake:</span> Your personal phone and email remain hidden from public visitors.
               </li>
               <li>
-                <span className="font-semibold text-[#1C1F1E]">2. Document Check:</span> An administrator reviews your deed summary, access width, and survey details.
+                <span className="font-semibold text-[#181826]">2. Document Check:</span> An administrator reviews your deed summary, access width, and survey details.
               </li>
               <li>
-                <span className="font-semibold text-[#1C1F1E]">3. Curated Publication:</span> Only verified listings approved by our desk appear on the public catalogue.
+                <span className="font-semibold text-[#181826]">3. Curated Publication:</span> Only verified listings approved by our desk appear on the public catalogue.
               </li>
             </ol>
           </div>

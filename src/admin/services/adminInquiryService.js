@@ -224,10 +224,39 @@ export async function addLocationAdmin(payload) {
   if (!typeCheck.valid) throw new Error(typeCheck.error);
 
   try {
+    const norm = (v) => String(v || '').trim().toLowerCase().replace(/\s+/g, ' ');
     const slug = nameCheck.normalized
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/(^-|-$)/g, '');
+
+    const existingSnap = await getDocs(collection(db, LOCATIONS_COLLECTION));
+    const duplicate = existingSnap.docs.find((docSnap) => {
+      const d = docSnap.data() || {};
+      const sameComposite =
+        norm(d.name) === norm(nameCheck.normalized) &&
+        norm(d.district || d.name) === norm(districtCheck.normalized) &&
+        norm(d.type || 'District') === norm(typeCheck.normalized);
+      const sameSlug = d.slug && norm(d.slug) === norm(slug) && norm(d.district || d.name) === norm(districtCheck.normalized);
+      return sameComposite || sameSlug;
+    });
+    if (duplicate) {
+      throw new Error(
+        `Duplicate location detected: "${nameCheck.normalized}" (${districtCheck.normalized}) already exists.`
+      );
+    }
+
+    const districtSlug = districtCheck.normalized
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/(^-|-$)/g, '');
+    const candidateDocId =
+      slug && !existingSnap.docs.some((d) => d.id === slug)
+        ? slug
+        : slug && districtSlug && !existingSnap.docs.some((d) => d.id === `${slug}-${districtSlug}`)
+          ? `${slug}-${districtSlug}`
+          : '';
+
     const docPayload = {
       name: nameCheck.normalized,
       slug,
@@ -238,7 +267,26 @@ export async function addLocationAdmin(payload) {
       active: payload.active !== false,
       createdAt: serverTimestamp(),
     };
-    const ref = await addDoc(collection(db, LOCATIONS_COLLECTION), docPayload);
+    const ref = candidateDocId
+      ? doc(db, LOCATIONS_COLLECTION, candidateDocId)
+      : doc(collection(db, LOCATIONS_COLLECTION));
+    if (candidateDocId) {
+      const idCheck = await getDoc(ref);
+      if (idCheck.exists()) {
+        throw new Error(`Location record "${candidateDocId}" already exists.`);
+      }
+      await setDoc(ref, docPayload);
+    } else {
+      const created = await addDoc(collection(db, LOCATIONS_COLLECTION), docPayload);
+      await logAdminAction({
+        action: 'CREATE_LOCATION',
+        target: LOCATIONS_COLLECTION,
+        targetId: created.id,
+        details: { summary: `${docPayload.name} (${docPayload.district})` },
+      });
+      return { id: created.id, ...docPayload };
+    }
+
     await logAdminAction({
       action: 'CREATE_LOCATION',
       target: LOCATIONS_COLLECTION,
@@ -247,6 +295,9 @@ export async function addLocationAdmin(payload) {
     });
     return { id: ref.id, ...docPayload };
   } catch (error) {
+    if (error instanceof Error && (error.message.includes('Duplicate location') || error.message.includes('already exists'))) {
+      throw error;
+    }
     throw formatFirebaseError(error, 'addLocationAdmin', LOCATIONS_COLLECTION);
   }
 }
@@ -324,8 +375,16 @@ export async function addCategoryAdmin(payload) {
 
   try {
     const existing = await getAllCategoriesAdmin();
+    const normName = nameCheck.normalized.trim().toLowerCase().replace(/\s+/g, ' ');
+    if (existing.some((cat) => String(cat?.name || '').trim().toLowerCase().replace(/\s+/g, ' ') === normName)) {
+      throw new Error(`Duplicate property category "${nameCheck.normalized}" already exists.`);
+    }
+    const slug = nameCheck.normalized
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/(^-|-$)/g, '');
     const newItem = {
-      id: `cat-${Date.now()}`,
+      id: slug ? `cat-${slug}` : `cat-${Date.now()}`,
       name: nameCheck.normalized,
       description: descCheck.normalized || '',
       active: payload.active !== false,
@@ -334,6 +393,9 @@ export async function addCategoryAdmin(payload) {
     await saveCategoriesList(next, 'ADD_CATEGORY', `Added category ${newItem.name}`);
     return newItem;
   } catch (error) {
+    if (error instanceof Error && error.message.includes('Duplicate property category')) {
+      throw error;
+    }
     throw formatFirebaseError(error, 'addCategoryAdmin', WEBSITE_CONTENT_COLLECTION);
   }
 }

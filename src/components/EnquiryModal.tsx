@@ -134,16 +134,16 @@ export function EnquiryModal({ property, onClose }: EnquiryModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1D0816]/60 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#13264F]/60 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
       aria-labelledby="enquiry-modal-title"
     >
-      <div className="w-full max-w-lg bg-white border border-[#EAE1E6] rounded-xl shadow-xl overflow-hidden">
-        <div className="flex items-start justify-between gap-4 px-6 py-4 border-b border-[#EAE1E6]">
+      <div className="w-full max-w-lg bg-white border border-[#E5E3EC] rounded-xl shadow-xl overflow-hidden">
+        <div className="flex items-start justify-between gap-4 px-6 py-4 border-b border-[#E5E3EC]">
           <div>
-            <p className="text-xs font-mono text-[#646B67]">{property.propertyRef}</p>
-            <h2 id="enquiry-modal-title" className="font-display text-xl font-medium text-[#1C1F1E]">
+            <p className="text-xs font-mono text-[#626078]">{property.propertyRef}</p>
+            <h2 id="enquiry-modal-title" className="font-display text-xl font-medium text-[#181826]">
               Enquire About Property
             </h2>
           </div>
@@ -151,7 +151,7 @@ export function EnquiryModal({ property, onClose }: EnquiryModalProps) {
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="p-1.5 rounded-lg text-[#646B67] hover:bg-[#FAF8F9] hover:text-[#1C1F1E]"
+            className="p-1.5 rounded-lg text-[#626078] hover:bg-[#F7F6FA] hover:text-[#181826]"
           >
             <X className="w-5 h-5" />
           </button>
@@ -160,19 +160,19 @@ export function EnquiryModal({ property, onClose }: EnquiryModalProps) {
         <div className="p-6">
           {submittedRef ? (
             <div className="text-center py-4 space-y-3">
-              <CheckCircle2 className="w-11 h-11 text-[#9B0B5E] mx-auto" />
-              <h3 className="font-display text-xl font-medium text-[#1C1F1E]">
+              <CheckCircle2 className="w-11 h-11 text-[#5B105C] mx-auto" />
+              <h3 className="font-display text-xl font-medium text-[#181826]">
                 Enquiry Received
               </h3>
-              <p className="text-sm text-[#3D4340]">
+              <p className="text-sm text-[#3E3D52]">
                 Thank you, {buyerName}. Our advisory team has logged your enquiry for{' '}
-                <span className="font-medium text-[#1C1F1E]">{property.title}</span>.
+                <span className="font-medium text-[#181826]">{property.title}</span>.
               </p>
               <div className="pt-3">
                 <button
                   type="button"
                   onClick={onClose}
-                  className="px-5 py-2.5 text-sm font-medium text-white bg-[#9B0B5E] hover:bg-[#7A084A] rounded-lg transition-colors"
+                  className="px-5 py-2.5 text-sm font-semibold btn-brand-gradient rounded-lg"
                 >
                   Done
                 </button>
@@ -180,12 +180,12 @@ export function EnquiryModal({ property, onClose }: EnquiryModalProps) {
             </div>
           ) : (
             <form onSubmit={handleSubmit} noValidate className="space-y-4">
-              <div className="p-3.5 rounded-lg bg-[#FAF8F9] border border-[#EAE1E6] flex items-center justify-between gap-4">
+              <div className="p-3.5 rounded-lg bg-[#F7F6FA] border border-[#E5E3EC] flex items-center justify-between gap-4">
                 <div className="min-w-0">
-                  <p className="text-sm font-medium text-[#1C1F1E] truncate">{property.title}</p>
-                  <p className="text-xs text-[#646B67] truncate">{property.location}</p>
+                  <p className="text-sm font-medium text-[#181826] truncate">{property.title}</p>
+                  <p className="text-xs text-[#626078] truncate">{property.location}</p>
                 </div>
-                <span className="text-sm font-semibold text-[#9B0B5E] tabular-nums shrink-0">
+                <span className="text-sm font-semibold text-[#5B105C] tabular-nums shrink-0">
                   {formatCurrency(property.price)}
                 </span>
               </div>
@@ -200,7 +200,7 @@ export function EnquiryModal({ property, onClose }: EnquiryModalProps) {
               )}
 
               <div>
-                <label htmlFor="modal-enq-name" className="block text-xs font-medium text-[#3D4340] mb-1">
+                <label htmlFor="modal-enq-name" className="block text-xs font-medium text-[#3E3D52] mb-1">
                   Full Name <span className="text-red-600">*</span>
                 </label>
                 <input
@@ -218,7 +218,7 @@ export function EnquiryModal({ property, onClose }: EnquiryModalProps) {
                   className={`w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none ${
                     fieldErrors.buyerName
                       ? 'border-red-500 focus:border-red-600'
-                      : 'border-[#D7C8D1] focus:border-[#9B0B5E]'
+                      : 'border-[#D2CEDE] focus:border-[#5B105C]'
                   }`}
                 />
                 {fieldErrors.buyerName && (
@@ -230,7 +230,7 @@ export function EnquiryModal({ property, onClose }: EnquiryModalProps) {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
-                  <label htmlFor="modal-enq-phone" className="block text-xs font-medium text-[#3D4340] mb-1">
+                  <label htmlFor="modal-enq-phone" className="block text-xs font-medium text-[#3E3D52] mb-1">
                     Mobile Number <span className="text-red-600">*</span>
                   </label>
                   <input
@@ -249,7 +249,7 @@ export function EnquiryModal({ property, onClose }: EnquiryModalProps) {
                     className={`w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none ${
                       fieldErrors.phone
                         ? 'border-red-500 focus:border-red-600'
-                        : 'border-[#D7C8D1] focus:border-[#9B0B5E]'
+                        : 'border-[#D2CEDE] focus:border-[#5B105C]'
                     }`}
                   />
                   {fieldErrors.phone && (
@@ -259,7 +259,7 @@ export function EnquiryModal({ property, onClose }: EnquiryModalProps) {
                   )}
                 </div>
                 <div>
-                  <label htmlFor="modal-enq-email" className="block text-xs font-medium text-[#3D4340] mb-1">
+                  <label htmlFor="modal-enq-email" className="block text-xs font-medium text-[#3E3D52] mb-1">
                     Email Address (Optional)
                   </label>
                   <input
@@ -278,7 +278,7 @@ export function EnquiryModal({ property, onClose }: EnquiryModalProps) {
                     className={`w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none ${
                       fieldErrors.email
                         ? 'border-red-500 focus:border-red-600'
-                        : 'border-[#D7C8D1] focus:border-[#9B0B5E]'
+                        : 'border-[#D2CEDE] focus:border-[#5B105C]'
                     }`}
                   />
                   {fieldErrors.email && (
@@ -290,7 +290,7 @@ export function EnquiryModal({ property, onClose }: EnquiryModalProps) {
               </div>
 
               <div>
-                <label htmlFor="modal-enq-message" className="block text-xs font-medium text-[#3D4340] mb-1">
+                <label htmlFor="modal-enq-message" className="block text-xs font-medium text-[#3E3D52] mb-1">
                   Message <span className="text-red-600">*</span>
                 </label>
                 <textarea
@@ -307,7 +307,7 @@ export function EnquiryModal({ property, onClose }: EnquiryModalProps) {
                   className={`w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none ${
                     fieldErrors.message
                       ? 'border-red-500 focus:border-red-600'
-                      : 'border-[#D7C8D1] focus:border-[#9B0B5E]'
+                      : 'border-[#D2CEDE] focus:border-[#5B105C]'
                   }`}
                 />
                 {fieldErrors.message && (
@@ -321,14 +321,14 @@ export function EnquiryModal({ property, onClose }: EnquiryModalProps) {
                 <button
                   type="button"
                   onClick={onClose}
-                  className="px-4 py-2 text-sm font-medium text-[#3D4340] hover:bg-[#FAF8F9] rounded-lg transition-colors"
+                  className="px-4 py-2 text-sm font-medium text-[#3E3D52] hover:bg-[#F7F6FA] rounded-lg transition-colors"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-5 py-2 text-sm font-medium text-white bg-[#9B0B5E] hover:bg-[#7A084A] disabled:opacity-60 rounded-lg transition-colors"
+                  className="px-5 py-2 text-sm font-semibold btn-brand-gradient disabled:opacity-60 rounded-lg"
                 >
                   {submitting ? 'Submitting...' : 'Send Enquiry'}
                 </button>

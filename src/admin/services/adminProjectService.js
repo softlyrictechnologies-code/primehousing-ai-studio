@@ -227,14 +227,39 @@ export async function saveProjectAdmin(projectInput, previousProject = null) {
       throw new Error('Project Name is required.');
     }
 
-    // Ensure unique slug across existing projects (excluding current id)
+    // Ensure unique ID, slug, and (name + location) across existing projects
     const existingList = await getAllProjectsAdmin();
+    const norm = (v) => String(v || '').trim().toLowerCase().replace(/\s+/g, ' ');
+    if (!previousProject) {
+      const idCollision = existingList.find((p) => p.id === desiredId && !p.isInitialSeed);
+      if (idCollision) {
+        throw new Error(
+          `Duplicate project ID/slug detected: "${idCollision.name}" already uses "${desiredId}". Edit the existing project or choose a distinct name/slug.`
+        );
+      }
+    }
+
     const duplicateSlug = existingList.find(
-      (p) => p.id !== desiredId && p.slug.toLowerCase() === cleanPayload.slug.toLowerCase()
+      (p) => p.id !== desiredId && !p.isInitialSeed && norm(p.slug) === norm(cleanPayload.slug)
     );
     if (duplicateSlug) {
-      cleanPayload.slug = `${cleanPayload.slug}-${Date.now().toString().slice(-4)}`;
-      cleanPayload.seo.slug = cleanPayload.slug;
+      throw new Error(
+        `Duplicate project slug "${cleanPayload.slug}" is already used by "${duplicateSlug.name}".`
+      );
+    }
+
+    const duplicateNameLocation = existingList.find(
+      (p) =>
+        p.id !== desiredId &&
+        !p.isInitialSeed &&
+        cleanPayload.location &&
+        norm(p.name) === norm(cleanPayload.name) &&
+        norm(p.location) === norm(cleanPayload.location)
+    );
+    if (duplicateNameLocation) {
+      throw new Error(
+        `Duplicate project detected: "${cleanPayload.name}" in "${cleanPayload.location}" already exists.`
+      );
     }
 
     const firestorePayload = {

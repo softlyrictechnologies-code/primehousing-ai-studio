@@ -190,10 +190,10 @@ export function AdminLocationsPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="font-display text-2xl sm:text-3xl font-medium text-[#1C1F1E]">
+        <h1 className="font-display text-2xl sm:text-3xl font-medium text-[#181826]">
           Locations &amp; Property Categories
         </h1>
-        <p className="text-xs text-[#646B67] mt-1">
+        <p className="text-xs text-[#626078] mt-1">
           Standardized options managed here automatically populate property forms and public search filters.
         </p>
       </div>
@@ -206,8 +206,8 @@ export function AdminLocationsPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
         {/* Locations Management */}
-        <section className="bg-white border border-[#EAE1E6] rounded-xl p-6 space-y-5">
-          <h2 className="text-base font-semibold text-[#1C1F1E]">Approved Locations</h2>
+        <section className="bg-white border border-[#E5E3EC] rounded-xl p-6 space-y-5">
+          <h2 className="text-base font-semibold text-[#181826]">Approved Locations</h2>
 
           <form onSubmit={handleAddLocation} noValidate className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 items-start">
             <div>
@@ -228,7 +228,7 @@ export function AdminLocationsPage() {
                 className={`w-full px-3 py-2 text-xs border rounded-lg focus:outline-none ${
                   locErrors.locName
                     ? 'border-red-500 focus:border-red-600'
-                    : 'border-[#D7C8D1] focus:border-[#9B0B5E]'
+                    : 'border-[#D2CEDE] focus:border-[#5B105C]'
                 }`}
               />
               {locErrors.locName && (
@@ -259,7 +259,7 @@ export function AdminLocationsPage() {
                 className={`w-full px-3 py-2 text-xs border rounded-lg focus:outline-none ${
                   locErrors.locDistrict
                     ? 'border-red-500 focus:border-red-600'
-                    : 'border-[#D7C8D1] focus:border-[#9B0B5E]'
+                    : 'border-[#D2CEDE] focus:border-[#5B105C]'
                 }`}
               />
               {locErrors.locDistrict && (
@@ -275,7 +275,7 @@ export function AdminLocationsPage() {
                   value={locType}
                   aria-label="Location type"
                   onChange={(e) => setLocType(e.target.value as LocationOption['type'])}
-                  className="px-2 py-2 text-xs border border-[#D7C8D1] rounded-lg flex-1"
+                  className="px-2 py-2 text-xs border border-[#D2CEDE] rounded-lg flex-1"
                 >
                   <option value="District">District</option>
                   <option value="Town">Town</option>
@@ -285,7 +285,7 @@ export function AdminLocationsPage() {
                   type="submit"
                   disabled={!canMutate || savingLoc}
                   aria-label="Add location"
-                  className="inline-flex items-center justify-center px-3 py-2 text-xs font-medium text-white bg-[#9B0B5E] hover:bg-[#7A084A] disabled:opacity-45 disabled:cursor-not-allowed rounded-lg"
+                  className="inline-flex items-center justify-center px-3 py-2 text-xs font-medium text-white bg-[#5B105C] hover:bg-[#460B47] disabled:opacity-45 disabled:cursor-not-allowed rounded-lg"
                 >
                   <Plus className="w-4 h-4" />
                 </button>
@@ -296,12 +296,12 @@ export function AdminLocationsPage() {
             </div>
           </form>
 
-          <div className="divide-y divide-[#EAE1E6] border-t border-[#EAE1E6]">
+          <div className="divide-y divide-[#E5E3EC] border-t border-[#E5E3EC]">
             {locations.map((loc) => (
               <div key={loc.id} className="py-3 flex items-center justify-between gap-3 text-xs">
                 <div>
-                  <p className="font-medium text-[#1C1F1E]">{loc.name}</p>
-                  <p className="text-[#646B67]">
+                  <p className="font-medium text-[#181826]">{loc.name}</p>
+                  <p className="text-[#626078]">
                     {loc.type} · {loc.district}
                   </p>
                 </div>
@@ -320,8 +320,8 @@ export function AdminLocationsPage() {
                     }}
                     className={`px-2.5 py-1 rounded-md text-[11px] font-medium disabled:opacity-45 disabled:cursor-not-allowed ${
                       loc.active
-                        ? 'bg-[#F7E8F1] text-[#9B0B5E]'
-                        : 'bg-[#FAF8F9] text-[#646B67]'
+                        ? 'bg-[#F3EDF7] text-[#5B105C]'
+                        : 'bg-[#F7F6FA] text-[#626078]'
                     }`}
                   >
                     {loc.active ? 'Active' : 'Inactive'}
@@ -330,7 +330,7 @@ export function AdminLocationsPage() {
                     type="button"
                     disabled={!canDelete}
                     onClick={() => setDeleteLocTarget(loc)}
-                    className="p-1.5 text-[#646B67] hover:text-red-700 disabled:opacity-40 disabled:cursor-not-allowed"
+                    className="p-1.5 text-[#626078] hover:text-red-700 disabled:opacity-40 disabled:cursor-not-allowed"
                     aria-label={`Delete ${loc.name}`}
                   >
                     <Trash2 className="w-3.5 h-3.5" />
@@ -342,8 +342,8 @@ export function AdminLocationsPage() {
         </section>
 
         {/* Categories Management */}
-        <section className="bg-white border border-[#EAE1E6] rounded-xl p-6 space-y-5">
-          <h2 className="text-base font-semibold text-[#1C1F1E]">Property Categories</h2>
+        <section className="bg-white border border-[#E5E3EC] rounded-xl p-6 space-y-5">
+          <h2 className="text-base font-semibold text-[#181826]">Property Categories</h2>
 
           <form onSubmit={handleAddCategory} noValidate className="space-y-2.5">
             <div className="flex gap-2.5 items-start">
@@ -367,7 +367,7 @@ export function AdminLocationsPage() {
                   className={`w-full px-3 py-2 text-xs border rounded-lg focus:outline-none ${
                     catErrors.catName
                       ? 'border-red-500 focus:border-red-600'
-                      : 'border-[#D7C8D1] focus:border-[#9B0B5E]'
+                      : 'border-[#D2CEDE] focus:border-[#5B105C]'
                   }`}
                 />
                 {catErrors.catName && (
@@ -379,7 +379,7 @@ export function AdminLocationsPage() {
               <button
                 type="submit"
                 disabled={!canMutate || savingCat}
-                className="inline-flex items-center gap-1 px-3.5 py-2 text-xs font-medium text-white bg-[#9B0B5E] hover:bg-[#7A084A] disabled:opacity-45 disabled:cursor-not-allowed rounded-lg shrink-0"
+                className="inline-flex items-center gap-1 px-3.5 py-2 text-xs font-medium text-white bg-[#5B105C] hover:bg-[#460B47] disabled:opacity-45 disabled:cursor-not-allowed rounded-lg shrink-0"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>{savingCat ? 'Adding...' : 'Add'}</span>
@@ -405,7 +405,7 @@ export function AdminLocationsPage() {
                 className={`w-full px-3 py-2 text-xs border rounded-lg focus:outline-none ${
                   catErrors.catDesc
                     ? 'border-red-500 focus:border-red-600'
-                    : 'border-[#D7C8D1] focus:border-[#9B0B5E]'
+                    : 'border-[#D2CEDE] focus:border-[#5B105C]'
                 }`}
               />
               {catErrors.catDesc && (
@@ -416,13 +416,13 @@ export function AdminLocationsPage() {
             </div>
           </form>
 
-          <div className="divide-y divide-[#EAE1E6] border-t border-[#EAE1E6]">
+          <div className="divide-y divide-[#E5E3EC] border-t border-[#E5E3EC]">
             {categories.map((cat) => (
               <div key={cat.id} className="py-3 flex items-center justify-between gap-3 text-xs">
                 <div className="min-w-0">
-                  <p className="font-medium text-[#1C1F1E]">{cat.name}</p>
+                  <p className="font-medium text-[#181826]">{cat.name}</p>
                   {cat.description && (
-                    <p className="text-[#646B67] truncate">{cat.description}</p>
+                    <p className="text-[#626078] truncate">{cat.description}</p>
                   )}
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
@@ -440,8 +440,8 @@ export function AdminLocationsPage() {
                     }}
                     className={`px-2.5 py-1 rounded-md text-[11px] font-medium disabled:opacity-45 disabled:cursor-not-allowed ${
                       cat.active
-                        ? 'bg-[#F7E8F1] text-[#9B0B5E]'
-                        : 'bg-[#FAF8F9] text-[#646B67]'
+                        ? 'bg-[#F3EDF7] text-[#5B105C]'
+                        : 'bg-[#F7F6FA] text-[#626078]'
                     }`}
                   >
                     {cat.active ? 'Active' : 'Inactive'}
@@ -450,7 +450,7 @@ export function AdminLocationsPage() {
                     type="button"
                     disabled={!canDelete}
                     onClick={() => setDeleteCatTarget(cat)}
-                    className="p-1.5 text-[#646B67] hover:text-red-700 disabled:opacity-40 disabled:cursor-not-allowed"
+                    className="p-1.5 text-[#626078] hover:text-red-700 disabled:opacity-40 disabled:cursor-not-allowed"
                     aria-label={`Delete ${cat.name}`}
                   >
                     <Trash2 className="w-3.5 h-3.5" />

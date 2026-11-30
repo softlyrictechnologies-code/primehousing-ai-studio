@@ -17,6 +17,8 @@ import { sanitizeMailtoHref, sanitizeTelHref } from '../../utils/urlSecurity';
 import { validateEnum, validateTextLength } from '../../utils/validation';
 
 const STATUS_OPTIONS: EnquiryStatus[] = ['New', 'Contacted', 'Follow-up Required', 'Closed'];
+const PAGE_SIZE = 10;
+type EnquirySortKey = 'date_desc' | 'date_asc' | 'name_asc' | 'status_asc';
 
 export function AdminEnquiriesPage() {
   const { role } = useAdminAuth();
@@ -25,6 +27,8 @@ export function AdminEnquiriesPage() {
   const [enquiries, setEnquiries] = useState<BuyerEnquiry[]>([]);
   const [statusFilter, setStatusFilter] = useState<'all' | EnquiryStatus>('all');
   const [sourceFilter, setSourceFilter] = useState<string>('all');
+  const [sortBy, setSortBy] = useState<EnquirySortKey>('date_desc');
+  const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
   const [selected, setSelected] = useState<BuyerEnquiry | null>(null);
   const [editStatus, setEditStatus] = useState<EnquiryStatus>('New');
@@ -138,34 +142,51 @@ export function AdminEnquiriesPage() {
     ).entries()
   );
 
-  const filtered = enquiries.filter((e) => {
-    if (statusFilter !== 'all' && e.enquiryStatus !== statusFilter) return false;
-    if (sourceFilter === 'projects_only') {
-      if (!(e.projectId || e.projectName || e.enquiryType === 'project')) return false;
-    } else if (sourceFilter !== 'all') {
-      const key = e.projectId || e.projectSlug || e.projectName || '';
-      if (key !== sourceFilter) return false;
-    }
-    if (search.trim()) {
-      const q = search.trim().toLowerCase();
-      return (
-        e.enquiryRef.toLowerCase().includes(q) ||
-        e.buyerName.toLowerCase().includes(q) ||
-        e.propertyTitle.toLowerCase().includes(q) ||
-        (e.projectName || '').toLowerCase().includes(q) ||
-        (e.enquiryCategory || '').toLowerCase().includes(q)
-      );
-    }
-    return true;
-  });
+  useEffect(() => {
+    setPage(1);
+  }, [statusFilter, sourceFilter, search, sortBy]);
+
+  const filtered = enquiries
+    .filter((e) => {
+      if (statusFilter !== 'all' && e.enquiryStatus !== statusFilter) return false;
+      if (sourceFilter === 'projects_only') {
+        if (!(e.projectId || e.projectName || e.enquiryType === 'project')) return false;
+      } else if (sourceFilter !== 'all') {
+        const key = e.projectId || e.projectSlug || e.projectName || '';
+        if (key !== sourceFilter) return false;
+      }
+      if (search.trim()) {
+        const q = search.trim().toLowerCase();
+        return (
+          e.enquiryRef.toLowerCase().includes(q) ||
+          e.buyerName.toLowerCase().includes(q) ||
+          e.propertyTitle.toLowerCase().includes(q) ||
+          (e.projectName || '').toLowerCase().includes(q) ||
+          (e.enquiryCategory || '').toLowerCase().includes(q)
+        );
+      }
+      return true;
+    })
+    .sort((a, b) => {
+      if (sortBy === 'date_asc') {
+        return new Date(a.createdAt || 0).getTime() - new Date(b.createdAt || 0).getTime();
+      }
+      if (sortBy === 'name_asc') return a.buyerName.localeCompare(b.buyerName);
+      if (sortBy === 'status_asc') return a.enquiryStatus.localeCompare(b.enquiryStatus);
+      return new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime();
+    });
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const paginated = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-display text-2xl sm:text-3xl font-medium text-[#1C1F1E]">
+        <h1 className="font-display text-2xl sm:text-3xl font-medium text-[#181826]">
           Buyer &amp; Contact Enquiries
         </h1>
-        <p className="text-xs text-[#646B67] mt-1">
+        <p className="text-xs text-[#626078] mt-1">
           Track buyer questions, log follow-up notes, and update enquiry progress.
         </p>
       </div>
@@ -177,7 +198,7 @@ export function AdminEnquiriesPage() {
       )}
 
       {/* Filters */}
-      <div className="bg-white border border-[#EAE1E6] rounded-xl p-4 flex flex-wrap items-center justify-between gap-4">
+      <div className="bg-white border border-[#E5E3EC] rounded-xl p-4 flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-1.5">
           {(['all', ...STATUS_OPTIONS] as const).map((status) => (
             <button
@@ -186,8 +207,8 @@ export function AdminEnquiriesPage() {
               onClick={() => setStatusFilter(status)}
               className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors ${
                 statusFilter === status
-                  ? 'bg-[#9B0B5E] text-white'
-                  : 'bg-[#FAF8F9] text-[#3D4340] hover:bg-[#EAE1E6]'
+                  ? 'bg-[#5B105C] text-white'
+                  : 'bg-[#F7F6FA] text-[#3E3D52] hover:bg-[#E5E3EC]'
               }`}
             >
               {status === 'all' ? 'All' : status}
@@ -200,7 +221,7 @@ export function AdminEnquiriesPage() {
             value={sourceFilter}
             onChange={(e) => setSourceFilter(e.target.value)}
             aria-label="Filter by source or project"
-            className="px-3 py-2 text-xs border border-[#D7C8D1] rounded-lg bg-[#FAF8F9] text-[#1C1F1E] focus:outline-none focus:border-[#9B0B5E]"
+            className="px-3 py-2 text-xs border border-[#D2CEDE] rounded-lg bg-[#F7F6FA] text-[#181826] focus:outline-none focus:border-[#5B105C]"
           >
             <option value="all">All Sources</option>
             <option value="projects_only">All Project Enquiries</option>
@@ -211,26 +232,38 @@ export function AdminEnquiriesPage() {
             ))}
           </select>
 
+          <select
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value as EnquirySortKey)}
+            aria-label="Sort enquiries"
+            className="px-3 py-2 text-xs border border-[#D2CEDE] rounded-lg bg-[#F7F6FA] text-[#181826] focus:outline-none focus:border-[#5B105C]"
+          >
+            <option value="date_desc">Sort: Newest First</option>
+            <option value="date_asc">Sort: Oldest First</option>
+            <option value="name_asc">Sort: Buyer Name (A–Z)</option>
+            <option value="status_asc">Sort: Status</option>
+          </select>
+
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search ref, buyer, property or project..."
-            className="px-3.5 py-2 text-xs border border-[#D7C8D1] rounded-lg w-full sm:w-64 focus:outline-none focus:border-[#9B0B5E]"
+            className="px-3.5 py-2 text-xs border border-[#D2CEDE] rounded-lg w-full sm:w-64 focus:outline-none focus:border-[#5B105C]"
           />
         </div>
       </div>
 
       {/* Table */}
-      <div className="bg-white border border-[#EAE1E6] rounded-xl overflow-hidden">
+      <div className="bg-white border border-[#E5E3EC] rounded-xl overflow-hidden">
         {filtered.length === 0 ? (
-          <div className="p-10 text-center text-sm text-[#646B67]">
+          <div className="p-10 text-center text-sm text-[#626078]">
             No enquiries match your current filter.
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-[#FAF8F9] text-[#646B67] border-b border-[#EAE1E6]">
+              <thead className="bg-[#F7F6FA] text-[#626078] border-b border-[#E5E3EC]">
                 <tr>
                   <th className="px-4 py-3 font-medium">Enquiry ID</th>
                   <th className="px-4 py-3 font-medium">Buyer</th>
@@ -241,32 +274,32 @@ export function AdminEnquiriesPage() {
                   <th className="px-4 py-3 font-medium text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EAE1E6]">
-                {filtered.map((enq) => (
-                  <tr key={enq.id} className="hover:bg-[#FAF8F9]/60">
-                    <td className="px-4 py-3 font-mono text-[#9B0B5E]">{enq.enquiryRef}</td>
-                    <td className="px-4 py-3 font-medium text-[#1C1F1E]">{enq.buyerName}</td>
-                    <td className="px-4 py-3 text-[#3D4340]">{enq.phone}</td>
-                    <td className="px-4 py-3 text-[#3D4340] max-w-[240px]">
-                      <p className="truncate font-medium text-[#1C1F1E]">
+              <tbody className="divide-y divide-[#E5E3EC]">
+                {paginated.map((enq) => (
+                  <tr key={enq.id} className="hover:bg-[#F7F6FA]/60">
+                    <td className="px-4 py-3 font-mono text-[#5B105C]">{enq.enquiryRef}</td>
+                    <td className="px-4 py-3 font-medium text-[#181826]">{enq.buyerName}</td>
+                    <td className="px-4 py-3 text-[#3E3D52]">{enq.phone}</td>
+                    <td className="px-4 py-3 text-[#3E3D52] max-w-[240px]">
+                      <p className="truncate font-medium text-[#181826]">
                         {enq.projectName || enq.propertyTitle}
                       </p>
                       {(enq.enquiryCategory || enq.enquiryType === 'project') && (
-                        <p className="text-[11px] text-[#9B0B5E] truncate">
+                        <p className="text-[11px] text-[#5B105C] truncate">
                           {enq.enquiryCategory || 'Project Enquiry'}
                         </p>
                       )}
                     </td>
-                    <td className="px-4 py-3 text-[#646B67] tabular-nums">
+                    <td className="px-4 py-3 text-[#626078] tabular-nums">
                       {formatDateTime(enq.createdAt)}
                     </td>
-                    <td className="px-4 py-3 font-medium text-[#1C1F1E]">{enq.enquiryStatus}</td>
+                    <td className="px-4 py-3 font-medium text-[#181826]">{enq.enquiryStatus}</td>
                     <td className="px-4 py-3 text-right">
                       <div className="inline-flex items-center gap-1.5">
                         <button
                           type="button"
                           onClick={() => openEnquiry(enq)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-[#9B0B5E] bg-[#F7E8F1] hover:bg-[#EED4E3] rounded-md"
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-[#5B105C] bg-[#F3EDF7] hover:bg-[#E6DCEF] rounded-md"
                         >
                           <Eye className="w-3.5 h-3.5" />
                           <span>Manage</span>
@@ -276,7 +309,7 @@ export function AdminEnquiriesPage() {
                           disabled={!canDelete}
                           onClick={() => setDeleteTarget(enq)}
                           aria-label={`Delete ${enq.enquiryRef}`}
-                          className="p-1.5 rounded-md text-[#646B67] hover:bg-red-50 hover:text-red-700 disabled:opacity-40 disabled:cursor-not-allowed"
+                          className="p-1.5 rounded-md text-[#626078] hover:bg-red-50 hover:text-red-700 disabled:opacity-40 disabled:cursor-not-allowed"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -286,46 +319,74 @@ export function AdminEnquiriesPage() {
                 ))}
               </tbody>
             </table>
+            {totalPages > 1 && (
+              <div className="px-4 py-3 border-t border-[#E5E3EC] bg-[#F7F6FA] flex items-center justify-between text-xs text-[#626078]">
+                <span>
+                  Showing {(safePage - 1) * PAGE_SIZE + 1}–{Math.min(safePage * PAGE_SIZE, filtered.length)} of {filtered.length} enquiries
+                </span>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={safePage <= 1}
+                    onClick={() => setPage((p) => Math.max(1, p - 1))}
+                    className="px-3 py-1 rounded-md border border-[#D2CEDE] bg-white text-[#181826] disabled:opacity-45"
+                  >
+                    Previous
+                  </button>
+                  <span className="tabular-nums font-medium text-[#181826]">
+                    Page {safePage} / {totalPages}
+                  </span>
+                  <button
+                    type="button"
+                    disabled={safePage >= totalPages}
+                    onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                    className="px-3 py-1 rounded-md border border-[#D2CEDE] bg-white text-[#181826] disabled:opacity-45"
+                  >
+                    Next
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         )}
       </div>
 
       {/* Enquiry Detail & Follow-up Modal */}
       {selected && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1D0816]/60">
-          <div className="w-full max-w-xl bg-white border border-[#EAE1E6] rounded-xl shadow-2xl overflow-hidden">
-            <div className="px-6 py-4 border-b border-[#EAE1E6] flex items-center justify-between">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#13264F]/60">
+          <div className="w-full max-w-xl bg-white border border-[#E5E3EC] rounded-xl shadow-2xl overflow-hidden">
+            <div className="px-6 py-4 border-b border-[#E5E3EC] flex items-center justify-between">
               <div>
-                <p className="text-xs font-mono text-[#9B0B5E]">{selected.enquiryRef}</p>
-                <h2 className="font-display text-xl font-medium text-[#1C1F1E]">
+                <p className="text-xs font-mono text-[#5B105C]">{selected.enquiryRef}</p>
+                <h2 className="font-display text-xl font-medium text-[#181826]">
                   Enquiry from {selected.buyerName}
                 </h2>
               </div>
               <button
                 type="button"
                 onClick={() => setSelected(null)}
-                className="p-1.5 rounded-lg text-[#646B67] hover:bg-[#FAF8F9]"
+                className="p-1.5 rounded-lg text-[#626078] hover:bg-[#F7F6FA]"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             <div className="p-6 space-y-5 text-sm">
-              <div className="p-4 rounded-xl bg-[#FAF8F9] border border-[#EAE1E6] space-y-2">
+              <div className="p-4 rounded-xl bg-[#F7F6FA] border border-[#E5E3EC] space-y-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <span className="font-medium text-[#1C1F1E]">
+                    <span className="font-medium text-[#181826]">
                       {selected.projectName || selected.propertyTitle}
                     </span>
                     {selected.enquiryCategory && (
-                      <p className="text-xs text-[#9B0B5E] mt-0.5">{selected.enquiryCategory}</p>
+                      <p className="text-xs text-[#5B105C] mt-0.5">{selected.enquiryCategory}</p>
                     )}
                   </div>
                   {selected.projectSlug ? (
                     <Link
                       to={`/projects/${selected.projectSlug}`}
                       target="_blank"
-                      className="inline-flex items-center gap-1 text-xs font-medium text-[#9B0B5E] hover:underline"
+                      className="inline-flex items-center gap-1 text-xs font-medium text-[#5B105C] hover:underline"
                     >
                       <span>View Project</span>
                       <ExternalLink className="w-3 h-3" />
@@ -334,7 +395,7 @@ export function AdminEnquiriesPage() {
                     <Link
                       to={`/properties/${selected.propertyId}`}
                       target="_blank"
-                      className="inline-flex items-center gap-1 text-xs font-medium text-[#9B0B5E] hover:underline"
+                      className="inline-flex items-center gap-1 text-xs font-medium text-[#5B105C] hover:underline"
                     >
                       <span>View Property</span>
                       <ExternalLink className="w-3 h-3" />
@@ -345,13 +406,13 @@ export function AdminEnquiriesPage() {
                   {sanitizeTelHref(selected.phone) ? (
                     <a
                       href={sanitizeTelHref(selected.phone)}
-                      className="inline-flex items-center gap-1 text-[#9B0B5E] hover:underline font-medium"
+                      className="inline-flex items-center gap-1 text-[#5B105C] hover:underline font-medium"
                     >
                       <Phone className="w-3.5 h-3.5" />
                       <span>{selected.phone}</span>
                     </a>
                   ) : (
-                    <span className="inline-flex items-center gap-1 text-[#3D4340] font-medium">
+                    <span className="inline-flex items-center gap-1 text-[#3E3D52] font-medium">
                       <Phone className="w-3.5 h-3.5" />
                       <span>{selected.phone}</span>
                     </span>
@@ -360,13 +421,13 @@ export function AdminEnquiriesPage() {
                     (sanitizeMailtoHref(selected.email) ? (
                       <a
                         href={sanitizeMailtoHref(selected.email)}
-                        className="inline-flex items-center gap-1 text-[#9B0B5E] hover:underline font-medium"
+                        className="inline-flex items-center gap-1 text-[#5B105C] hover:underline font-medium"
                       >
                         <Mail className="w-3.5 h-3.5" />
                         <span>{selected.email}</span>
                       </a>
                     ) : (
-                      <span className="inline-flex items-center gap-1 text-[#3D4340] font-medium">
+                      <span className="inline-flex items-center gap-1 text-[#3E3D52] font-medium">
                         <Mail className="w-3.5 h-3.5" />
                         <span>{selected.email}</span>
                       </span>
@@ -375,8 +436,8 @@ export function AdminEnquiriesPage() {
               </div>
 
               <div>
-                <p className="text-xs font-medium text-[#646B67] mb-1">Buyer Message</p>
-                <p className="text-sm text-[#1C1F1E] leading-relaxed bg-[#FAF8F9] p-3.5 rounded-lg">
+                <p className="text-xs font-medium text-[#626078] mb-1">Buyer Message</p>
+                <p className="text-sm text-[#181826] leading-relaxed bg-[#F7F6FA] p-3.5 rounded-lg">
                   {selected.message}
                 </p>
               </div>
@@ -388,7 +449,7 @@ export function AdminEnquiriesPage() {
               )}
 
               <div>
-                <label className="block text-xs font-medium text-[#3D4340] mb-1">
+                <label className="block text-xs font-medium text-[#3E3D52] mb-1">
                   Enquiry Status
                 </label>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -402,8 +463,8 @@ export function AdminEnquiriesPage() {
                       }}
                       className={`px-2.5 py-2 text-xs font-medium rounded-lg border transition-colors ${
                         editStatus === st
-                          ? 'bg-[#9B0B5E] text-white border-[#9B0B5E]'
-                          : 'bg-white text-[#3D4340] border-[#D7C8D1] hover:bg-[#FAF8F9]'
+                          ? 'bg-[#5B105C] text-white border-[#5B105C]'
+                          : 'bg-white text-[#3E3D52] border-[#D2CEDE] hover:bg-[#F7F6FA]'
                       }`}
                     >
                       {st}
@@ -413,7 +474,7 @@ export function AdminEnquiriesPage() {
               </div>
 
               <div>
-                <label htmlFor="admin-followup-notes" className="block text-xs font-medium text-[#3D4340] mb-1">
+                <label htmlFor="admin-followup-notes" className="block text-xs font-medium text-[#3E3D52] mb-1">
                   Follow-up Notes
                 </label>
                 <textarea
@@ -440,7 +501,7 @@ export function AdminEnquiriesPage() {
                   className={`w-full px-3.5 py-2 text-sm border rounded-lg focus:outline-none ${
                     notesError
                       ? 'border-red-500 focus:border-red-600'
-                      : 'border-[#D7C8D1] focus:border-[#9B0B5E]'
+                      : 'border-[#D2CEDE] focus:border-[#5B105C]'
                   }`}
                 />
                 {notesError && (
@@ -454,7 +515,7 @@ export function AdminEnquiriesPage() {
                 <button
                   type="button"
                   onClick={() => setSelected(null)}
-                  className="px-4 py-2 text-xs font-medium text-[#3D4340] hover:bg-[#FAF8F9] rounded-lg"
+                  className="px-4 py-2 text-xs font-medium text-[#3E3D52] hover:bg-[#F7F6FA] rounded-lg"
                 >
                   Cancel
                 </button>
@@ -462,7 +523,7 @@ export function AdminEnquiriesPage() {
                   type="button"
                   disabled={saving}
                   onClick={handleSave}
-                  className="px-5 py-2 text-xs font-medium text-white bg-[#9B0B5E] hover:bg-[#7A084A] disabled:opacity-50 rounded-lg"
+                  className="px-5 py-2 text-xs font-medium text-white bg-[#5B105C] hover:bg-[#460B47] disabled:opacity-50 rounded-lg"
                 >
                   {saving ? 'Saving...' : 'Update Enquiry'}
                 </button>

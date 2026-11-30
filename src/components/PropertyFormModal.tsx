@@ -362,15 +362,15 @@ export function PropertyFormModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1D0816]/65 overflow-y-auto">
-      <div className="w-full max-w-3xl bg-white border border-[#EAE1E6] rounded-xl shadow-2xl overflow-hidden my-8">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#EAE1E6]">
-          <h2 className="font-display text-xl font-medium text-[#1C1F1E]">{heading}</h2>
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#13264F]/65 overflow-y-auto">
+      <div className="w-full max-w-3xl bg-white border border-[#E5E3EC] rounded-xl shadow-2xl overflow-hidden my-8">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-[#E5E3EC]">
+          <h2 className="font-display text-xl font-medium text-[#181826]">{heading}</h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close property modal"
-            className="p-1.5 rounded-lg text-[#646B67] hover:bg-[#FAF8F9]"
+            className="p-1.5 rounded-lg text-[#626078] hover:bg-[#F7F6FA]"
           >
             <X className="w-5 h-5" />
           </button>
@@ -385,7 +385,7 @@ export function PropertyFormModal({
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="sm:col-span-2">
-              <label htmlFor="prop-title" className="block text-xs font-medium text-[#3D4340] mb-1">
+              <label htmlFor="prop-title" className="block text-xs font-medium text-[#3E3D52] mb-1">
                 Property Title <span className="text-red-600">*</span>
               </label>
               <input
@@ -404,7 +404,7 @@ export function PropertyFormModal({
                 className={`w-full px-3 py-2 text-sm border rounded-lg focus:outline-none ${
                   fieldErrors.title
                     ? 'border-red-500 focus:border-red-600'
-                    : 'border-[#D7C8D1] focus:border-[#9B0B5E]'
+                    : 'border-[#D2CEDE] focus:border-[#5B105C]'
                 }`}
               />
               {fieldErrors.title && (
@@ -414,7 +414,7 @@ export function PropertyFormModal({
               )}
             </div>
             <div>
-              <label htmlFor="prop-ref" className="block text-xs font-medium text-[#3D4340] mb-1">
+              <label htmlFor="prop-ref" className="block text-xs font-medium text-[#3E3D52] mb-1">
                 Reference ID <span className="text-red-600">*</span>
               </label>
               <input
@@ -433,7 +433,7 @@ export function PropertyFormModal({
                 className={`w-full px-3 py-2 text-sm font-mono border rounded-lg focus:outline-none ${
                   fieldErrors.propertyRef
                     ? 'border-red-500 focus:border-red-600'
-                    : 'border-[#D7C8D1] focus:border-[#9B0B5E]'
+                    : 'border-[#D2CEDE] focus:border-[#5B105C]'
                 }`}
               />
               {fieldErrors.propertyRef && (
@@ -446,14 +446,14 @@ export function PropertyFormModal({
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
-              <label htmlFor="prop-type" className="block text-xs font-medium text-[#3D4340] mb-1">
+              <label htmlFor="prop-type" className="block text-xs font-medium text-[#3E3D52] mb-1">
                 Property Type
               </label>
               <select
                 id="prop-type"
                 value={propertyType}
                 onChange={(e) => setPropertyType(e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-[#D7C8D1] rounded-lg focus:outline-none focus:border-[#9B0B5E]"
+                className="w-full px-3 py-2 text-sm border border-[#D2CEDE] rounded-lg focus:outline-none focus:border-[#5B105C]"
               >
                 {categories.map((cat) => (
                   <option key={cat.id} value={cat.name}>
@@ -463,7 +463,7 @@ export function PropertyFormModal({
               </select>
             </div>
             <div>
-              <label htmlFor="prop-price" className="block text-xs font-medium text-[#3D4340] mb-1">
+              <label htmlFor="prop-price" className="block text-xs font-medium text-[#3E3D52] mb-1">
                 Asking Price (₹) <span className="text-red-600">*</span>
               </label>
               <input
@@ -484,7 +484,7 @@ export function PropertyFormModal({
                 className={`w-full px-3 py-2 text-sm border rounded-lg focus:outline-none ${
                   fieldErrors.price
                     ? 'border-red-500 focus:border-red-600'
-                    : 'border-[#D7C8D1] focus:border-[#9B0B5E]'
+                    : 'border-[#D2CEDE] focus:border-[#5B105C]'
                 }`}
               />
               {fieldErrors.price && (
@@ -494,7 +494,7 @@ export function PropertyFormModal({
               )}
             </div>
             <div>
-              <label htmlFor="prop-area" className="block text-xs font-medium text-[#3D4340] mb-1">
+              <label htmlFor="prop-area" className="block text-xs font-medium text-[#3E3D52] mb-1">
                 Land Area <span className="text-red-600">*</span>
               </label>
               <div className="flex gap-2">
@@ -516,7 +516,7 @@ export function PropertyFormModal({
                   className={`w-full px-3 py-2 text-sm border rounded-lg focus:outline-none ${
                     fieldErrors.area
                       ? 'border-red-500 focus:border-red-600'
-                      : 'border-[#D7C8D1] focus:border-[#9B0B5E]'
+                      : 'border-[#D2CEDE] focus:border-[#5B105C]'
                   }`}
                 />
                 <select
@@ -528,7 +528,7 @@ export function PropertyFormModal({
                     clearFieldError('areaUnit');
                   }}
                   className={`px-2 py-2 text-sm border rounded-lg ${
-                    fieldErrors.areaUnit ? 'border-red-500' : 'border-[#D7C8D1]'
+                    fieldErrors.areaUnit ? 'border-red-500' : 'border-[#D2CEDE]'
                   }`}
                 >
                   <option value="Acres">Acres</option>
@@ -547,7 +547,7 @@ export function PropertyFormModal({
 
           <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
             <div>
-              <label htmlFor="prop-location" className="block text-xs font-medium text-[#3D4340] mb-1">
+              <label htmlFor="prop-location" className="block text-xs font-medium text-[#3E3D52] mb-1">
                 Location
               </label>
               <select
@@ -558,7 +558,7 @@ export function PropertyFormModal({
                   setLocation(e.target.value);
                   if (chosen) setDistrict(chosen.district);
                 }}
-                className="w-full px-3 py-2 text-sm border border-[#D7C8D1] rounded-lg"
+                className="w-full px-3 py-2 text-sm border border-[#D2CEDE] rounded-lg"
               >
                 {locations.map((loc) => (
                   <option key={loc.id} value={loc.name}>
@@ -568,7 +568,7 @@ export function PropertyFormModal({
               </select>
             </div>
             <div>
-              <label htmlFor="prop-district" className="block text-xs font-medium text-[#3D4340] mb-1">
+              <label htmlFor="prop-district" className="block text-xs font-medium text-[#3E3D52] mb-1">
                 District
               </label>
               <input
@@ -577,11 +577,11 @@ export function PropertyFormModal({
                 maxLength={120}
                 value={district}
                 onChange={(e) => setDistrict(e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-[#D7C8D1] rounded-lg"
+                className="w-full px-3 py-2 text-sm border border-[#D2CEDE] rounded-lg"
               />
             </div>
             <div>
-              <label htmlFor="prop-town" className="block text-xs font-medium text-[#3D4340] mb-1">
+              <label htmlFor="prop-town" className="block text-xs font-medium text-[#3E3D52] mb-1">
                 Town
               </label>
               <input
@@ -590,11 +590,11 @@ export function PropertyFormModal({
                 maxLength={120}
                 value={town}
                 onChange={(e) => setTown(e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-[#D7C8D1] rounded-lg"
+                className="w-full px-3 py-2 text-sm border border-[#D2CEDE] rounded-lg"
               />
             </div>
             <div>
-              <label htmlFor="prop-village" className="block text-xs font-medium text-[#3D4340] mb-1">
+              <label htmlFor="prop-village" className="block text-xs font-medium text-[#3E3D52] mb-1">
                 Village
               </label>
               <input
@@ -603,14 +603,14 @@ export function PropertyFormModal({
                 maxLength={120}
                 value={village}
                 onChange={(e) => setVillage(e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-[#D7C8D1] rounded-lg"
+                className="w-full px-3 py-2 text-sm border border-[#D2CEDE] rounded-lg"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="sm:col-span-2">
-              <label htmlFor="prop-full-address" className="block text-xs font-medium text-[#3D4340] mb-1">
+              <label htmlFor="prop-full-address" className="block text-xs font-medium text-[#3E3D52] mb-1">
                 Full Address / Location Description
               </label>
               <input
@@ -619,12 +619,12 @@ export function PropertyFormModal({
                 maxLength={300}
                 value={fullAddress}
                 onChange={(e) => setFullAddress(e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-[#D7C8D1] rounded-lg"
+                className="w-full px-3 py-2 text-sm border border-[#D2CEDE] rounded-lg"
               />
             </div>
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label htmlFor="prop-lat" className="block text-xs font-medium text-[#3D4340] mb-1">
+                <label htmlFor="prop-lat" className="block text-xs font-medium text-[#3E3D52] mb-1">
                   Lat (Opt.)
                 </label>
                 <input
@@ -642,7 +642,7 @@ export function PropertyFormModal({
                   aria-invalid={Boolean(fieldErrors.latitude)}
                   aria-describedby={fieldErrors.latitude ? 'prop-lat-error' : undefined}
                   className={`w-full px-2.5 py-2 text-sm border rounded-lg ${
-                    fieldErrors.latitude ? 'border-red-500' : 'border-[#D7C8D1]'
+                    fieldErrors.latitude ? 'border-red-500' : 'border-[#D2CEDE]'
                   }`}
                 />
                 {fieldErrors.latitude && (
@@ -652,7 +652,7 @@ export function PropertyFormModal({
                 )}
               </div>
               <div>
-                <label htmlFor="prop-lng" className="block text-xs font-medium text-[#3D4340] mb-1">
+                <label htmlFor="prop-lng" className="block text-xs font-medium text-[#3E3D52] mb-1">
                   Lng (Opt.)
                 </label>
                 <input
@@ -670,7 +670,7 @@ export function PropertyFormModal({
                   aria-invalid={Boolean(fieldErrors.longitude)}
                   aria-describedby={fieldErrors.longitude ? 'prop-lng-error' : undefined}
                   className={`w-full px-2.5 py-2 text-sm border rounded-lg ${
-                    fieldErrors.longitude ? 'border-red-500' : 'border-[#D7C8D1]'
+                    fieldErrors.longitude ? 'border-red-500' : 'border-[#D2CEDE]'
                   }`}
                 />
                 {fieldErrors.longitude && (
@@ -683,7 +683,7 @@ export function PropertyFormModal({
           </div>
 
           <div>
-            <label htmlFor="prop-description" className="block text-xs font-medium text-[#3D4340] mb-1">
+            <label htmlFor="prop-description" className="block text-xs font-medium text-[#3E3D52] mb-1">
               Description <span className="text-red-600">*</span>
             </label>
             <textarea
@@ -702,7 +702,7 @@ export function PropertyFormModal({
               className={`w-full px-3 py-2 text-sm border rounded-lg focus:outline-none ${
                 fieldErrors.description
                   ? 'border-red-500 focus:border-red-600'
-                  : 'border-[#D7C8D1] focus:border-[#9B0B5E]'
+                  : 'border-[#D2CEDE] focus:border-[#5B105C]'
               }`}
             />
             {fieldErrors.description && (
@@ -714,7 +714,7 @@ export function PropertyFormModal({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label htmlFor="prop-road" className="block text-xs font-medium text-[#3D4340] mb-1">
+              <label htmlFor="prop-road" className="block text-xs font-medium text-[#3E3D52] mb-1">
                 Road Access
               </label>
               <input
@@ -723,11 +723,11 @@ export function PropertyFormModal({
                 maxLength={160}
                 value={roadAccess}
                 onChange={(e) => setRoadAccess(e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-[#D7C8D1] rounded-lg"
+                className="w-full px-3 py-2 text-sm border border-[#D2CEDE] rounded-lg"
               />
             </div>
             <div>
-              <label htmlFor="prop-approval" className="block text-xs font-medium text-[#3D4340] mb-1">
+              <label htmlFor="prop-approval" className="block text-xs font-medium text-[#3E3D52] mb-1">
                 Approval &amp; Documentation Status
               </label>
               <input
@@ -736,13 +736,13 @@ export function PropertyFormModal({
                 maxLength={200}
                 value={approvalDetails}
                 onChange={(e) => setApprovalDetails(e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-[#D7C8D1] rounded-lg"
+                className="w-full px-3 py-2 text-sm border border-[#D2CEDE] rounded-lg"
               />
             </div>
           </div>
 
           <div>
-            <label htmlFor="prop-features" className="block text-xs font-medium text-[#3D4340] mb-1">
+            <label htmlFor="prop-features" className="block text-xs font-medium text-[#3E3D52] mb-1">
               Property Features (one per line)
             </label>
             <textarea
@@ -752,17 +752,17 @@ export function PropertyFormModal({
               value={featuresText}
               onChange={(e) => setFeaturesText(e.target.value)}
               placeholder={'Freehold clear deed\n24-ft paved road frontage\nWater & power available'}
-              className="w-full px-3 py-2 text-sm border border-[#D7C8D1] rounded-lg"
+              className="w-full px-3 py-2 text-sm border border-[#D2CEDE] rounded-lg"
             />
           </div>
 
           {/* Images */}
           <div>
             <div className="flex items-center justify-between mb-2">
-              <label className="text-xs font-medium text-[#3D4340]">
+              <label className="text-xs font-medium text-[#3E3D52]">
                 Property Images ({images.length + pendingFiles.length}/{MAX_PROPERTY_IMAGES})
               </label>
-              <label className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#9B0B5E] bg-[#F7E8F1] hover:bg-[#EED4E3] rounded-lg cursor-pointer">
+              <label className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#5B105C] bg-[#F3EDF7] hover:bg-[#E6DCEF] rounded-lg cursor-pointer">
                 <ImagePlus className="w-3.5 h-3.5" />
                 <span>Upload Images</span>
                 <input
@@ -782,7 +782,7 @@ export function PropertyFormModal({
                   return (
                     <div
                       key={`saved-${i}`}
-                      className="relative aspect-square rounded-lg overflow-hidden border border-[#EAE1E6]"
+                      className="relative aspect-square rounded-lg overflow-hidden border border-[#E5E3EC]"
                     >
                       <img src={safeImg} alt={`Property ${i + 1}`} className="w-full h-full object-cover" />
                       <button
@@ -799,7 +799,7 @@ export function PropertyFormModal({
                 {pendingFiles.map((item, i) => (
                   <div
                     key={item.previewUrl}
-                    className="relative aspect-square rounded-lg overflow-hidden border border-[#EAE1E6]"
+                    className="relative aspect-square rounded-lg overflow-hidden border border-[#E5E3EC]"
                   >
                     <img
                       src={item.previewUrl}
@@ -821,9 +821,9 @@ export function PropertyFormModal({
           </div>
 
           {/* Publication Status & Featured Flag */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-[#EAE1E6]">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-[#E5E3EC]">
             <div>
-              <label htmlFor="prop-status" className="block text-xs font-medium text-[#3D4340] mb-1">
+              <label htmlFor="prop-status" className="block text-xs font-medium text-[#3E3D52] mb-1">
                 Listing Status
               </label>
               <select
@@ -835,7 +835,7 @@ export function PropertyFormModal({
                   clearFieldError('status');
                 }}
                 aria-invalid={Boolean(fieldErrors.status)}
-                className="w-full px-3 py-2 text-sm border border-[#D7C8D1] rounded-lg"
+                className="w-full px-3 py-2 text-sm border border-[#D2CEDE] rounded-lg"
               >
                 <option value="draft">Draft (Hidden from Public)</option>
                 <option value="published">Published (Live on Website)</option>
@@ -847,23 +847,23 @@ export function PropertyFormModal({
               )}
             </div>
             <div className="flex items-end pb-2">
-              <label className="inline-flex items-center gap-2.5 text-sm text-[#1C1F1E] cursor-pointer">
+              <label className="inline-flex items-center gap-2.5 text-sm text-[#181826] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={isFeatured}
                   onChange={(e) => setIsFeatured(e.target.checked)}
-                  className="w-4 h-4 accent-[#9B0B5E]"
+                  className="w-4 h-4 accent-[#5B105C]"
                 />
                 <span>Feature on Homepage</span>
               </label>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-end gap-3 pt-4 border-t border-[#EAE1E6]">
+          <div className="flex flex-wrap items-center justify-end gap-3 pt-4 border-t border-[#E5E3EC]">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-sm font-medium text-[#3D4340] hover:bg-[#FAF8F9] rounded-lg"
+              className="px-4 py-2 text-sm font-medium text-[#3E3D52] hover:bg-[#F7F6FA] rounded-lg"
             >
               Cancel
             </button>
@@ -871,14 +871,14 @@ export function PropertyFormModal({
               type="button"
               disabled={saving}
               onClick={(e) => handleSubmit(e, 'draft')}
-              className="px-4 py-2 text-sm font-medium text-[#1C1F1E] bg-[#FAF8F9] hover:bg-[#EAE1E6] disabled:opacity-50 rounded-lg"
+              className="px-4 py-2 text-sm font-medium text-[#181826] bg-[#F7F6FA] hover:bg-[#E5E3EC] disabled:opacity-50 rounded-lg"
             >
               Save as Draft
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="px-5 py-2 text-sm font-medium text-white bg-[#9B0B5E] hover:bg-[#7A084A] disabled:opacity-50 rounded-lg"
+              className="px-5 py-2 text-sm font-medium text-white bg-[#5B105C] hover:bg-[#460B47] disabled:opacity-50 rounded-lg"
             >
               {saving ? 'Saving...' : submitLabel}
             </button>

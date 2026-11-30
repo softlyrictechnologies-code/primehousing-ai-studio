@@ -18,6 +18,7 @@ import { AdminProjectsPage } from './pages/admin/AdminProjectsPage';
 import { AdminEnquiriesPage } from './pages/admin/AdminEnquiriesPage';
 import { AdminLocationsPage } from './pages/admin/AdminLocationsPage';
 import { AdminContentPage } from './pages/admin/AdminContentPage';
+import { AdminDataCleanupPage } from './pages/admin/AdminDataCleanupPage';
 import { AdminAuthProvider } from './admin/context/AdminAuthContext';
 
 function ScrollToTop() {
@@ -64,6 +65,7 @@ export default function App() {
             <Route path="enquiries" element={<AdminEnquiriesPage />} />
             <Route path="locations" element={<AdminLocationsPage />} />
             <Route path="content" element={<AdminContentPage />} />
+            <Route path="data-cleanup" element={<AdminDataCleanupPage />} />
           </Route>
 
           {/* Fallback */}

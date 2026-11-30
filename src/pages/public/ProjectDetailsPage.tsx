@@ -56,8 +56,8 @@ export function ProjectDetailsPage() {
   if (loading) {
     return (
       <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-6">
-        <div className="h-64 rounded-xl bg-white border border-[#EAE1E6] animate-pulse" />
-        <div className="h-96 rounded-xl bg-white border border-[#EAE1E6] animate-pulse" />
+        <div className="h-64 rounded-xl bg-white border border-[#E5E3EC] animate-pulse" />
+        <div className="h-96 rounded-xl bg-white border border-[#E5E3EC] animate-pulse" />
       </div>
     );
   }
@@ -65,16 +65,16 @@ export function ProjectDetailsPage() {
   if (!project) {
     return (
       <div className="max-w-xl mx-auto px-4 py-20 text-center">
-        <h1 className="font-display text-3xl font-medium text-[#1C1F1E] mb-3">
+        <h1 className="font-display text-3xl font-medium text-[#181826] mb-3">
           {loadError ? 'Unable to Load Project' : 'Project Not Available'}
         </h1>
-        <p className="text-sm text-[#646B67] mb-6">
+        <p className="text-sm text-[#626078] mb-6">
           {loadError ||
             'This project may have been unpublished or moved. Browse our published properties or contact our advisory team.'}
         </p>
         <Link
           to="/properties"
-          className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium text-white bg-[#9B0B5E] hover:bg-[#7A084A] rounded-lg"
+          className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium text-white bg-[#5B105C] hover:bg-[#460B47] rounded-lg"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Explore Properties</span>

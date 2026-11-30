@@ -20,7 +20,7 @@ export const ADMIN_ROLE_PERMISSIONS = [
   {
     role: 'super_admin',
     label: 'Super Admin',
-    badgeTone: 'bg-[#9B0B5E] text-white',
+    badgeTone: 'bg-[#5B105C] text-white',
     description:
       'Full system owner access across all projects, locked layouts, properties, website content, and administrator account registry.',
     permissions: [
@@ -35,7 +35,7 @@ export const ADMIN_ROLE_PERMISSIONS = [
   {
     role: 'admin',
     label: 'Admin',
-    badgeTone: 'bg-[#F7E8F1] text-[#9B0B5E]',
+    badgeTone: 'bg-[#F3EDF7] text-[#5B105C]',
     description:
       'Operational administrator access to manage projects, property listings, enquiries, seller submissions, locations, and site content.',
     permissions: [
@@ -49,7 +49,7 @@ export const ADMIN_ROLE_PERMISSIONS = [
   {
     role: 'editor',
     label: 'Editor',
-    badgeTone: 'bg-[#FAF8F9] text-[#3D4340] border border-[#D7C8D1]',
+    badgeTone: 'bg-[#F7F6FA] text-[#3E3D52] border border-[#D2CEDE]',
     description:
       'Content & marketing manager access for editing project copy, uploading media/documents, and updating listings where enabled.',
     permissions: [

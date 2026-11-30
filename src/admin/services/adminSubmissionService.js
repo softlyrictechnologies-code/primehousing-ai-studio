@@ -1,6 +1,8 @@
 import {
   collection,
+  deleteDoc,
   doc,
+  getDoc,
   getDocs,
   orderBy,
   query,
@@ -9,6 +11,7 @@ import {
 } from 'firebase/firestore';
 import { db } from '../../firebase';
 import { formatFirebaseError, toIsoString } from '../../services/firebaseUtils';
+import { deleteStorageFile } from '../../services/storageService';
 import { validateEnum, validateTextLength } from '../../utils/validation';
 import { logAdminAction } from './adminLogService';
 import { savePropertyAdmin } from './adminPropertyService';
@@ -112,6 +115,18 @@ export async function approveSubmissionAndCreatePropertyAdmin(
   propertyData,
   imageFiles = []
 ) {
+  if (!submissionId) throw new Error('Submission ID is required.');
+
+  const subSnap = await getDoc(doc(db, SELLER_SUBMISSIONS_COLLECTION, submissionId));
+  if (subSnap.exists()) {
+    const existing = subSnap.data() || {};
+    if (existing.convertedPropertyId) {
+      throw new Error(
+        `Duplicate conversion prevented: submission ${submissionId} was already converted to property "${existing.convertedPropertyId}".`
+      );
+    }
+  }
+
   // Always create a property DRAFT when approving a landowner submission (never auto-publish)
   const draftPayload = {
     ...propertyData,
@@ -133,4 +148,38 @@ export async function approveSubmissionAndCreatePropertyAdmin(
   });
 
   return createdProperty;
+}
+
+export async function deleteSubmissionAdmin(submissionId, { preserveStorageFiles = false } = {}) {
+  if (!submissionId) throw new Error('Submission ID is required.');
+  try {
+    const docRef = doc(db, SELLER_SUBMISSIONS_COLLECTION, submissionId);
+    const snap = await getDoc(docRef);
+    if (!snap.exists()) return;
+
+    const existing = snap.data() || {};
+    await deleteDoc(docRef);
+
+    if (!preserveStorageFiles && !existing.convertedPropertyId) {
+      const paths = Array.isArray(existing.storagePaths) ? existing.storagePaths : [];
+      const urls = Array.isArray(existing.images) ? existing.images : [];
+      for (const p of paths) {
+        await deleteStorageFile(p).catch(() => undefined);
+      }
+      for (const u of urls) {
+        await deleteStorageFile(u).catch(() => undefined);
+      }
+    }
+
+    await logAdminAction({
+      action: 'DELETE_SUBMISSION',
+      target: SELLER_SUBMISSIONS_COLLECTION,
+      targetId: submissionId,
+      details: {
+        summary: `Deleted submission ${submissionId} (${existing.sellerName || existing.location || ''})`,
+      },
+    });
+  } catch (error) {
+    throw formatFirebaseError(error, 'deleteSubmissionAdmin', SELLER_SUBMISSIONS_COLLECTION);
+  }
 }

@@ -59,7 +59,9 @@ export async function getAdminDashboardStats() {
           ? 'Closed'
           : statusLower === 'contacted'
             ? 'Contacted'
-            : 'New';
+            : statusLower === 'follow-up required'
+              ? 'Follow-up Required'
+              : 'New';
       return {
         id: docSnap.id,
         enquiryRef: docSnap.id.slice(0, 10).toUpperCase(),

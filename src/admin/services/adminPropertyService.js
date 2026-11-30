@@ -96,6 +96,60 @@ export async function savePropertyAdmin(propertyInput, imageFiles = [], onProgre
       }
     }
 
+    const areaSqFt = toAreaSqFt(propertyInput.area, propertyInput.areaUnit || 'Sq. Ft.');
+    const price = Number(propertyInput.price) || 0;
+    const cleanTitle = (propertyInput.title || '').trim();
+    const cleanLocation = (propertyInput.location || '').trim();
+    const cleanType = (propertyInput.propertyType || 'Residential Plot').trim();
+    const cleanRef = (propertyInput.propertyRef || propertyId.slice(0, 10).toUpperCase()).trim();
+
+    // Normalized duplicate property check across existing inventory before uploading/saving
+    const allPropsSnap = await getDocs(collection(db, PROPERTIES_COLLECTION));
+    const norm = (v) => String(v || '').trim().toLowerCase().replace(/\s+/g, ' ');
+    for (const snapDoc of allPropsSnap.docs) {
+      if (snapDoc.id === propertyId) continue;
+      const other = snapDoc.data() || {};
+      if (other.entityType === 'project') continue;
+
+      if (
+        propertyInput.sourceSubmissionId &&
+        other.sourceSubmissionId &&
+        other.sourceSubmissionId === propertyInput.sourceSubmissionId
+      ) {
+        throw new Error(
+          `Duplicate listing prevented: submission "${propertyInput.sourceSubmissionId}" is already converted to property "${snapDoc.id}".`
+        );
+      }
+
+      if (
+        propertyInput.propertyRef &&
+        other.propertyRef &&
+        norm(other.propertyRef) === norm(cleanRef)
+      ) {
+        throw new Error(
+          `Duplicate property reference ID "${cleanRef}" already exists on "${other.title || snapDoc.id}".`
+        );
+      }
+
+      const otherArea = Number(other.areaSqFt || other.areaValue || 0);
+      const otherPrice = Number(other.price || 0);
+      if (
+        cleanTitle &&
+        cleanLocation &&
+        areaSqFt > 0 &&
+        price > 0 &&
+        norm(other.title) === norm(cleanTitle) &&
+        norm(other.location) === norm(cleanLocation) &&
+        norm(other.propertyType || 'Residential Plot') === norm(cleanType) &&
+        otherArea === areaSqFt &&
+        otherPrice === price
+      ) {
+        throw new Error(
+          `Duplicate property detected: "${cleanTitle}" in ${cleanLocation} with matching type, area, and price already exists.`
+        );
+      }
+    }
+
     const uploadedUrls = [];
     for (let i = 0; i < imageFiles.length; i += 1) {
       const file = imageFiles[i];
@@ -115,8 +169,6 @@ export async function savePropertyAdmin(propertyInput, imageFiles = [], onProgre
     const previousPaths = Array.isArray(existingData?.storagePaths) ? existingData.storagePaths : [];
     const removedUrls = previousImages.filter((url) => !retainedUrls.includes(url));
 
-    const areaSqFt = toAreaSqFt(propertyInput.area, propertyInput.areaUnit || 'Sq. Ft.');
-    const price = Number(propertyInput.price) || 0;
     const statusFields = buildStatusFields(propertyInput.status || 'draft');
     const wasPublished = Boolean(existingData?.published);
     const willBePublished = statusFields.published;
@@ -127,16 +179,16 @@ export async function savePropertyAdmin(propertyInput, imageFiles = [], onProgre
         : Boolean(existingData?.verified);
 
     const payload = {
-      title: (propertyInput.title || '').trim(),
-      propertyRef: (propertyInput.propertyRef || propertyId.slice(0, 10).toUpperCase()).trim(),
+      title: cleanTitle,
+      propertyRef: cleanRef,
       subTitle: (propertyInput.subTitle || '').trim(),
       description: (propertyInput.description || '').trim(),
-      location: (propertyInput.location || '').trim(),
+      location: cleanLocation,
       district: (propertyInput.district || '').trim(),
       town: (propertyInput.town || '').trim(),
       village: (propertyInput.village || '').trim(),
       fullAddress: (propertyInput.fullAddress || '').trim(),
-      propertyType: (propertyInput.propertyType || 'Residential Plot').trim(),
+      propertyType: cleanType,
       price,
       priceLakhs: Number((price / 100000).toFixed(2)),
       pricePerSqFt: areaSqFt > 0 ? Math.round(price / areaSqFt) : 0,

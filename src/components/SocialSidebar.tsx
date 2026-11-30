@@ -12,7 +12,7 @@ export function SocialSidebar(_props: SocialSidebarProps) {
   return (
     <aside
       aria-label="Social media quick links"
-      className="fixed right-2.5 sm:right-4 top-1/2 -translate-y-1/2 z-40 flex flex-col items-center gap-1.5 p-1.5 bg-white border border-[#EAE1E6] rounded-2xl shadow-[0_10px_28px_-6px_rgba(21,24,23,0.18)]"
+      className="fixed right-2.5 sm:right-4 top-1/2 -translate-y-1/2 z-40 flex flex-col items-center gap-1.5 p-1.5 bg-white border border-[#E5E3EC] rounded-2xl shadow-[0_10px_28px_-6px_rgba(21,24,23,0.18)]"
     >
       {/* WhatsApp */}
       <a

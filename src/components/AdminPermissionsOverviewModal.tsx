@@ -255,21 +255,21 @@ export function AdminPermissionsOverviewModal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div className="fixed inset-0 bg-black/60" onClick={onClose} />
-      <div className="relative bg-white border border-[#EAE1E6] rounded-xl max-w-4xl w-full max-h-[90vh] overflow-y-auto shadow-2xl z-10">
+      <div className="relative bg-white border border-[#E5E3EC] rounded-xl max-w-4xl w-full max-h-[90vh] overflow-y-auto shadow-2xl z-10">
         {/* Header */}
-        <div className="px-6 py-4 border-b border-[#EAE1E6] flex items-center justify-between gap-4 sticky top-0 bg-white z-10">
+        <div className="px-6 py-4 border-b border-[#E5E3EC] flex items-center justify-between gap-4 sticky top-0 bg-white z-10">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-lg bg-[#F7E8F1] text-[#9B0B5E]">
+            <div className="p-2 rounded-lg bg-[#F3EDF7] text-[#5B105C]">
               <ShieldCheck className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-base font-semibold text-[#1C1F1E]">
+              <h2 className="text-base font-semibold text-[#181826]">
                 Admin Access &amp; Project Edit Permissions List
               </h2>
-              <p className="text-xs text-[#646B67]">
-                Signed in as <strong className="text-[#1C1F1E]">{currentAdminName}</strong> (
+              <p className="text-xs text-[#626078]">
+                Signed in as <strong className="text-[#181826]">{currentAdminName}</strong> (
                 {currentAdminEmail}) · Role:{' '}
-                <span className="font-semibold text-[#9B0B5E] uppercase">
+                <span className="font-semibold text-[#5B105C] uppercase">
                   {String(currentAdminRole || 'admin').replace('_', ' ')}
                 </span>
               </p>
@@ -279,14 +279,14 @@ export function AdminPermissionsOverviewModal({
             type="button"
             onClick={onClose}
             aria-label="Close permissions list"
-            className="p-1.5 rounded-lg text-[#646B67] hover:bg-[#FAF8F9]"
+            className="p-1.5 rounded-lg text-[#626078] hover:bg-[#F7F6FA]"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Sub-Navigation Tabs */}
-        <div className="px-6 pt-3 border-b border-[#EAE1E6] flex flex-wrap gap-2 bg-[#FAF8F9]">
+        <div className="px-6 pt-3 border-b border-[#E5E3EC] flex flex-wrap gap-2 bg-[#F7F6FA]">
           {(
             [
               { key: 'roles', label: '1. Admin Roles & Permissions Matrix' },
@@ -300,8 +300,8 @@ export function AdminPermissionsOverviewModal({
               onClick={() => setTab(item.key)}
               className={`px-3.5 py-2 text-xs font-medium rounded-t-lg border-b-2 transition-colors ${
                 tab === item.key
-                  ? 'border-[#9B0B5E] text-[#9B0B5E] bg-white'
-                  : 'border-transparent text-[#646B67] hover:text-[#1C1F1E]'
+                  ? 'border-[#5B105C] text-[#5B105C] bg-white'
+                  : 'border-transparent text-[#626078] hover:text-[#181826]'
               }`}
             >
               {item.label}
@@ -312,13 +312,13 @@ export function AdminPermissionsOverviewModal({
         <div className="p-6 space-y-5">
           {tab === 'roles' && (
             <div className="space-y-4">
-              <div className="p-4 rounded-xl bg-[#FAF8F9] border border-[#EAE1E6] text-xs text-[#3D4340] leading-relaxed">
-                <p className="font-semibold text-[#1C1F1E] mb-1">
+              <div className="p-4 rounded-xl bg-[#F7F6FA] border border-[#E5E3EC] text-xs text-[#3E3D52] leading-relaxed">
+                <p className="font-semibold text-[#181826] mb-1">
                   How Admin Login &amp; Roles Work (Firebase Authentication)
                 </p>
                 <p>
                   Administrator accounts are managed in Firebase Authentication (Project:{' '}
-                  <span className="font-mono text-[#9B0B5E]">prime-housing-72330</span>) and verified
+                  <span className="font-mono text-[#5B105C]">prime-housing-72330</span>) and verified
                   via custom token claims or the Firestore <span className="font-mono">admins/{'{uid}'}</span>{' '}
                   collection. No passwords are stored in website source code.
                 </p>
@@ -333,8 +333,8 @@ export function AdminPermissionsOverviewModal({
                       key={roleItem.role}
                       className={`p-4 rounded-xl border ${
                         isCurrent
-                          ? 'border-[#9B0B5E] bg-[#F7E8F1]/30'
-                          : 'border-[#EAE1E6] bg-white'
+                          ? 'border-[#5B105C] bg-[#F3EDF7]/30'
+                          : 'border-[#E5E3EC] bg-white'
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2 mb-2">
@@ -345,18 +345,18 @@ export function AdminPermissionsOverviewModal({
                           <span>{roleItem.label}</span>
                         </span>
                         {isCurrent && (
-                          <span className="text-[11px] font-semibold text-[#9B0B5E]">
+                          <span className="text-[11px] font-semibold text-[#5B105C]">
                             Your Current Role
                           </span>
                         )}
                       </div>
-                      <p className="text-xs text-[#646B67] mb-3 leading-relaxed">
+                      <p className="text-xs text-[#626078] mb-3 leading-relaxed">
                         {roleItem.description}
                       </p>
                       <ul className="space-y-1.5">
                         {roleItem.permissions.map((perm) => (
-                          <li key={perm} className="flex items-start gap-2 text-xs text-[#1C1F1E]">
-                            <Check className="w-3.5 h-3.5 text-[#9B0B5E] shrink-0 mt-0.5" />
+                          <li key={perm} className="flex items-start gap-2 text-xs text-[#181826]">
+                            <Check className="w-3.5 h-3.5 text-[#5B105C] shrink-0 mt-0.5" />
                             <span>{perm}</span>
                           </li>
                         ))}
@@ -370,14 +370,14 @@ export function AdminPermissionsOverviewModal({
 
           {tab === 'projects' && (
             <div className="space-y-4">
-              <p className="text-xs text-[#646B67]">
+              <p className="text-xs text-[#626078]">
                 Review and edit per-project permission policies across your Project Management list.
               </p>
 
-              <div className="border border-[#EAE1E6] rounded-xl overflow-hidden">
+              <div className="border border-[#E5E3EC] rounded-xl overflow-hidden">
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
-                    <thead className="bg-[#FAF8F9] text-[#646B67] border-b border-[#EAE1E6]">
+                    <thead className="bg-[#F7F6FA] text-[#626078] border-b border-[#E5E3EC]">
                       <tr>
                         <th className="px-4 py-3 font-medium">Project</th>
                         <th className="px-4 py-3 font-medium">Access Policy</th>
@@ -386,7 +386,7 @@ export function AdminPermissionsOverviewModal({
                         <th className="px-4 py-3 font-medium text-right">Action</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#EAE1E6]">
+                    <tbody className="divide-y divide-[#E5E3EC]">
                       {projects.map((proj) => {
                         const perms = normalizeProjectEditPermissions(proj.editPermissions);
                         const modeLabel =
@@ -396,10 +396,10 @@ export function AdminPermissionsOverviewModal({
                               ? 'Custom Roles'
                               : 'All Admins & Editors';
                         return (
-                          <tr key={proj.id} className="hover:bg-[#FAF8F9]/60">
+                          <tr key={proj.id} className="hover:bg-[#F7F6FA]/60">
                             <td className="px-4 py-3">
-                              <p className="font-semibold text-[#1C1F1E]">{proj.name}</p>
-                              <p className="text-[11px] font-mono text-[#646B67]">
+                              <p className="font-semibold text-[#181826]">{proj.name}</p>
+                              <p className="text-[11px] font-mono text-[#626078]">
                                 /projects/{proj.slug}
                               </p>
                             </td>
@@ -408,7 +408,7 @@ export function AdminPermissionsOverviewModal({
                                 className={`inline-flex items-center gap-1 px-2 py-1 rounded text-[11px] font-medium ${
                                   perms.accessMode === 'super_admin_only'
                                     ? 'bg-amber-50 text-amber-800'
-                                    : 'bg-[#F7E8F1] text-[#9B0B5E]'
+                                    : 'bg-[#F3EDF7] text-[#5B105C]'
                                 }`}
                               >
                                 {perms.accessMode === 'super_admin_only' && (
@@ -417,12 +417,12 @@ export function AdminPermissionsOverviewModal({
                                 <span>{modeLabel}</span>
                               </span>
                             </td>
-                            <td className="px-4 py-3 text-[#3D4340]">
+                            <td className="px-4 py-3 text-[#3E3D52]">
                               {perms.allowedRoles
                                 .map((r) => r.replace('_', ' ').toUpperCase())
                                 .join(', ')}
                             </td>
-                            <td className="px-4 py-3 text-[11px] text-[#646B67]">
+                            <td className="px-4 py-3 text-[11px] text-[#626078]">
                               {[
                                 perms.allowContentEdit && 'Edit',
                                 perms.allowMediaUpload && 'Media',
@@ -439,7 +439,7 @@ export function AdminPermissionsOverviewModal({
                                   onClose();
                                   onEditProjectPermission(proj);
                                 }}
-                                className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-[#9B0B5E] bg-[#F7E8F1] hover:bg-[#EED4E3] rounded-md"
+                                className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-[#5B105C] bg-[#F3EDF7] hover:bg-[#E6DCEF] rounded-md"
                               >
                                 <ShieldCheck className="w-3.5 h-3.5" />
                                 <span>Edit Permission</span>
@@ -463,40 +463,40 @@ export function AdminPermissionsOverviewModal({
                 </div>
               )}
               {registryNotice && (
-                <div className="p-3 rounded-lg bg-[#F7E8F1] border border-[#9B0B5E]/20 text-xs text-[#9B0B5E]">
+                <div className="p-3 rounded-lg bg-[#F3EDF7] border border-[#5B105C]/20 text-xs text-[#5B105C]">
                   {registryNotice}
                 </div>
               )}
 
-              <div className="border border-[#EAE1E6] rounded-xl overflow-hidden">
-                <div className="px-4 py-3 bg-[#FAF8F9] border-b border-[#EAE1E6] flex items-center justify-between">
+              <div className="border border-[#E5E3EC] rounded-xl overflow-hidden">
+                <div className="px-4 py-3 bg-[#F7F6FA] border-b border-[#E5E3EC] flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <Users className="w-4 h-4 text-[#9B0B5E]" />
-                    <span className="text-xs font-semibold text-[#1C1F1E]">
+                    <Users className="w-4 h-4 text-[#5B105C]" />
+                    <span className="text-xs font-semibold text-[#181826]">
                       Firestore Admin Registry (`admins` collection)
                     </span>
                   </div>
                   <button
                     type="button"
                     onClick={loadAdmins}
-                    className="text-xs font-medium text-[#9B0B5E] hover:underline"
+                    className="text-xs font-medium text-[#5B105C] hover:underline"
                   >
                     Refresh List
                   </button>
                 </div>
 
                 {loadingAdmins ? (
-                  <div className="p-6 text-center text-xs text-[#646B67]">
+                  <div className="p-6 text-center text-xs text-[#626078]">
                     Loading registered admin accounts...
                   </div>
                 ) : admins.length === 0 ? (
-                  <div className="p-6 text-center text-xs text-[#646B67]">
+                  <div className="p-6 text-center text-xs text-[#626078]">
                     No entries returned from `admins` collection (accounts authenticated via Firebase Auth Custom Claims will still have admin access).
                   </div>
                 ) : (
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-xs">
-                      <thead className="bg-[#FAF8F9] text-[#646B67] border-b border-[#EAE1E6]">
+                      <thead className="bg-[#F7F6FA] text-[#626078] border-b border-[#E5E3EC]">
                         <tr>
                           <th className="px-4 py-2.5 font-medium">Name / Email</th>
                           <th className="px-4 py-2.5 font-medium">Firebase UID</th>
@@ -507,7 +507,7 @@ export function AdminPermissionsOverviewModal({
                           )}
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#EAE1E6]">
+                      <tbody className="divide-y divide-[#E5E3EC]">
                         {admins.map((member) => {
                           const isSelf = Boolean(currentAdminUid && member.uid === currentAdminUid);
                           const isOnlyActiveSuperAdmin =
@@ -517,16 +517,16 @@ export function AdminPermissionsOverviewModal({
                           return (
                             <tr key={member.uid}>
                               <td className="px-4 py-2.5">
-                                <p className="font-medium text-[#1C1F1E]">{member.name}</p>
-                                <p className="text-[11px] text-[#646B67]">{member.email || '—'}</p>
+                                <p className="font-medium text-[#181826]">{member.name}</p>
+                                <p className="text-[11px] text-[#626078]">{member.email || '—'}</p>
                               </td>
-                              <td className="px-4 py-2.5 font-mono text-[11px] text-[#646B67]">
+                              <td className="px-4 py-2.5 font-mono text-[11px] text-[#626078]">
                                 {member.uid}
                               </td>
-                              <td className="px-4 py-2.5 uppercase font-semibold text-[#9B0B5E]">
+                              <td className="px-4 py-2.5 uppercase font-semibold text-[#5B105C]">
                                 {member.role.replace('_', ' ')}
                               </td>
-                              <td className="px-4 py-2.5 text-[#3D4340]">
+                              <td className="px-4 py-2.5 text-[#3E3D52]">
                                 {member.active ? 'Active' : 'Inactive'}
                               </td>
                               {isSuperAdmin && (
@@ -535,7 +535,7 @@ export function AdminPermissionsOverviewModal({
                                     type="button"
                                     onClick={() => handleStartEditMember(member)}
                                     aria-label={`Edit ${member.email || member.uid}`}
-                                    className="p-1.5 text-[#646B67] hover:text-[#9B0B5E] hover:bg-[#F7E8F1] rounded"
+                                    className="p-1.5 text-[#626078] hover:text-[#5B105C] hover:bg-[#F3EDF7] rounded"
                                   >
                                     <Pencil className="w-3.5 h-3.5" />
                                   </button>
@@ -551,7 +551,7 @@ export function AdminPermissionsOverviewModal({
                                           ? 'Cannot remove the only active Super Admin'
                                           : 'Remove from admins registry'
                                     }
-                                    className="p-1.5 text-[#646B67] hover:text-red-700 hover:bg-red-50 disabled:opacity-40 disabled:cursor-not-allowed rounded"
+                                    className="p-1.5 text-[#626078] hover:text-red-700 hover:bg-red-50 disabled:opacity-40 disabled:cursor-not-allowed rounded"
                                   >
                                     <Trash2 className="w-3.5 h-3.5" />
                                   </button>
@@ -585,7 +585,7 @@ export function AdminPermissionsOverviewModal({
                       type="button"
                       onClick={() => setConfirmRemoveMember(null)}
                       disabled={Boolean(removingUid)}
-                      className="px-3 py-1.5 text-xs font-medium text-[#3D4340] bg-white border border-[#D7C8D1] rounded-lg hover:bg-[#FAF8F9]"
+                      className="px-3 py-1.5 text-xs font-medium text-[#3E3D52] bg-white border border-[#D2CEDE] rounded-lg hover:bg-[#F7F6FA]"
                     >
                       Cancel
                     </button>
@@ -602,9 +602,9 @@ export function AdminPermissionsOverviewModal({
               )}
 
               {/* Add / Update Admin Registry Member (Super Admin Only per firestore.rules) */}
-              <div className="p-4 rounded-xl border border-[#EAE1E6] bg-[#FAF8F9] space-y-3">
+              <div className="p-4 rounded-xl border border-[#E5E3EC] bg-[#F7F6FA] space-y-3">
                 <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-xs font-semibold text-[#1C1F1E]">
+                  <h3 className="text-xs font-semibold text-[#181826]">
                     {editingUid
                       ? `Edit Admin Registry Role (${editingUid})`
                       : 'Add Staff Admin Registry Member'}
@@ -614,7 +614,7 @@ export function AdminPermissionsOverviewModal({
                       <button
                         type="button"
                         onClick={resetMemberForm}
-                        className="text-[11px] font-medium text-[#9B0B5E] hover:underline"
+                        className="text-[11px] font-medium text-[#5B105C] hover:underline"
                       >
                         Cancel Edit
                       </button>
@@ -651,7 +651,7 @@ export function AdminPermissionsOverviewModal({
                       className={`w-full px-3 py-2 text-xs bg-white border rounded-lg focus:outline-none disabled:opacity-60 ${
                         fieldErrors.uid
                           ? 'border-red-500 focus:border-red-600'
-                          : 'border-[#D7C8D1] focus:border-[#9B0B5E]'
+                          : 'border-[#D2CEDE] focus:border-[#5B105C]'
                       }`}
                     />
                     {fieldErrors.uid && (
@@ -680,7 +680,7 @@ export function AdminPermissionsOverviewModal({
                       className={`w-full px-3 py-2 text-xs bg-white border rounded-lg focus:outline-none disabled:opacity-60 ${
                         fieldErrors.email
                           ? 'border-red-500 focus:border-red-600'
-                          : 'border-[#D7C8D1] focus:border-[#9B0B5E]'
+                          : 'border-[#D2CEDE] focus:border-[#5B105C]'
                       }`}
                     />
                     {fieldErrors.email && (
@@ -708,7 +708,7 @@ export function AdminPermissionsOverviewModal({
                       className={`w-full px-3 py-2 text-xs bg-white border rounded-lg focus:outline-none disabled:opacity-60 ${
                         fieldErrors.name
                           ? 'border-red-500 focus:border-red-600'
-                          : 'border-[#D7C8D1] focus:border-[#9B0B5E]'
+                          : 'border-[#D2CEDE] focus:border-[#5B105C]'
                       }`}
                     />
                     {fieldErrors.name && (
@@ -729,7 +729,7 @@ export function AdminPermissionsOverviewModal({
                         }}
                         aria-label="Administrator Role"
                         aria-invalid={Boolean(fieldErrors.role)}
-                        className="flex-1 px-3 py-2 text-xs bg-white border border-[#D7C8D1] rounded-lg focus:outline-none focus:border-[#9B0B5E] disabled:opacity-60"
+                        className="flex-1 px-3 py-2 text-xs bg-white border border-[#D2CEDE] rounded-lg focus:outline-none focus:border-[#5B105C] disabled:opacity-60"
                       >
                         <option value="admin">Admin</option>
                         <option value="editor">Editor</option>
@@ -739,7 +739,7 @@ export function AdminPermissionsOverviewModal({
                       <button
                         type="submit"
                         disabled={!isSuperAdmin || savingMember}
-                        className="inline-flex items-center gap-1 px-3 py-2 text-xs font-medium text-white bg-[#9B0B5E] hover:bg-[#7A084A] disabled:opacity-50 rounded-lg shrink-0"
+                        className="inline-flex items-center gap-1 px-3 py-2 text-xs font-medium text-white bg-[#5B105C] hover:bg-[#460B47] disabled:opacity-50 rounded-lg shrink-0"
                       >
                         <Plus className="w-3.5 h-3.5" />
                         <span>{savingMember ? 'Saving...' : 'Save'}</span>

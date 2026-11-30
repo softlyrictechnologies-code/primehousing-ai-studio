@@ -5,21 +5,26 @@
   --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  --color-forest-950: #1C0715;
-  --color-forest-900: #9B0B5E;
-  --color-forest-800: #7A084A;
-  --color-forest-700: #B51470;
-  --color-forest-100: #F7E8F1;
-  --color-forest-50: #FBF4F8;
+  --color-forest-950: #0F1E3F;
+  --color-forest-900: #5B105C;
+  --color-forest-800: #460B47;
+  --color-forest-700: #7A1C7C;
+  --color-forest-100: #F3EDF7;
+  --color-forest-50: #F9F8FC;
 
-  --color-canvas: #FAF8F9;
+  --color-brand-plum: #5B105C;
+  --color-brand-plum-dark: #460B47;
+  --color-brand-navy: #13264F;
+  --color-brand-amber: #EA580C;
+
+  --color-canvas: #F7F6FA;
   --color-surface: #ffffff;
-  --color-charcoal-950: #1D0816;
-  --color-charcoal-900: #1C1F1E;
-  --color-charcoal-700: #3D4340;
-  --color-charcoal-500: #646B67;
-  --color-charcoal-300: #C8CDC9;
-  --color-charcoal-200: #E2E5E2;
+  --color-charcoal-950: #13264F;
+  --color-charcoal-900: #181826;
+  --color-charcoal-700: #3E3D52;
+  --color-charcoal-500: #626078;
+  --color-charcoal-300: #C7C5D6;
+  --color-charcoal-200: #E2E0EC;
 }
 
 @layer base {
@@ -35,4 +40,23 @@
   .tabular-nums {
     font-variant-numeric: tabular-nums;
   }
+
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid #5B105C;
+    outline-offset: 2px;
+  }
+}
+
+.btn-brand-gradient {
+  background-image: linear-gradient(90deg, #EA580C 0%, #A11F4B 52%, #5B105C 100%);
+  color: #ffffff;
+  transition: filter 150ms cubic-bezier(0.16, 1, 0.3, 1), transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.btn-brand-gradient:hover:not(:disabled) {
+  filter: brightness(0.94);
 }

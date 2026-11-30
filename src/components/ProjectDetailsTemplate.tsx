@@ -105,7 +105,7 @@ function AmenityImageCard({ amenity }: { amenity: ProjectAmenity }) {
   );
 
   return (
-    <article className="group relative aspect-[4/3] overflow-hidden bg-[#240A1B] border border-[#EAE1E6] hover:border-[#9B0B5E]/70 hover:shadow-xl transition-all duration-300 hover:-translate-y-1">
+    <article className="group relative aspect-[4/3] overflow-hidden bg-[#1A1B3A] border border-[#E5E3EC] hover:border-[#5B105C]/70 hover:shadow-xl transition-all duration-300 hover:-translate-y-1">
       {activeSrc ? (
         <img
           src={activeSrc}
@@ -119,7 +119,7 @@ function AmenityImageCard({ amenity }: { amenity: ProjectAmenity }) {
       ) : (
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-br from-[#38122B] via-[#240A1B] to-[#160510] flex items-center justify-center"
+          className="absolute inset-0 bg-gradient-to-br from-[#38122B] via-[#1A1B3A] to-[#160510] flex items-center justify-center"
         >
           <ProjectIcon name={amenity.icon} className="w-12 h-12 text-[#F3C98B]/30" />
         </div>
@@ -127,11 +127,11 @@ function AmenityImageCard({ amenity }: { amenity: ProjectAmenity }) {
 
       <div
         aria-hidden="true"
-        className="absolute inset-0 bg-gradient-to-t from-[#160510]/95 via-[#240A1B]/55 to-[#240A1B]/15 transition-opacity duration-300 group-hover:opacity-95"
+        className="absolute inset-0 bg-gradient-to-t from-[#160510]/95 via-[#1A1B3A]/55 to-[#1A1B3A]/15 transition-opacity duration-300 group-hover:opacity-95"
       />
 
       <div className="relative z-10 h-full p-5 sm:p-6 flex flex-col justify-between">
-        <div className="w-10 h-10 bg-white/10 backdrop-blur-[2px] border border-white/20 text-[#F3C98B] grid place-items-center transition-colors duration-300 group-hover:bg-[#9B0B5E] group-hover:border-[#9B0B5E] group-hover:text-white">
+        <div className="w-10 h-10 bg-white/10 backdrop-blur-[2px] border border-white/20 text-[#F3C98B] grid place-items-center transition-colors duration-300 group-hover:bg-[#5B105C] group-hover:border-[#5B105C] group-hover:text-white">
           <ProjectIcon name={amenity.icon} className="w-4 h-4" />
         </div>
 
@@ -497,7 +497,7 @@ export function ProjectDetailsTemplate({
   return (
     <div className="bg-white text-[#1F181C] pb-14 md:pb-0">
       {isPreview && (
-        <div className="sticky top-0 z-50 bg-[#240A1B] text-white px-4 py-2.5 flex items-center justify-between gap-4 border-b border-[#F3C98B]/40">
+        <div className="sticky top-0 z-50 bg-[#1A1B3A] text-white px-4 py-2.5 flex items-center justify-between gap-4 border-b border-[#F3C98B]/40">
           <div className="flex items-center gap-2.5 text-xs">
             <span className="font-semibold text-[#F3C98B]">Admin Project Preview</span>
             <span className="text-[#DECED8]" aria-hidden="true">·</span>
@@ -507,7 +507,7 @@ export function ProjectDetailsTemplate({
             <button
               type="button"
               onClick={onClosePreview}
-              className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-bold bg-[#9B0B5E] text-white hover:bg-[#7A084A] transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-bold bg-[#5B105C] text-white hover:bg-[#460B47] transition-colors"
             >
               <X className="w-3.5 h-3.5" />
               <span>Close Preview</span>
@@ -520,10 +520,10 @@ export function ProjectDetailsTemplate({
       <section
         className="relative min-h-[580px] sm:min-h-[620px] flex items-center text-white overflow-hidden"
         style={{
-          backgroundColor: '#240A1B',
+          backgroundColor: '#13264F',
           backgroundImage: heroBgUrl
-            ? `linear-gradient(90deg, rgba(29,8,22,0.94), rgba(29,8,22,0.72) 55%, rgba(29,8,22,0.22)), url("${heroBgUrl}")`
-            : 'linear-gradient(120deg, #180512 0%, #240A1B 55%, #38122B 100%)',
+            ? `linear-gradient(90deg, rgba(19,38,79,0.94), rgba(19,38,79,0.72) 55%, rgba(19,38,79,0.22)), url("${heroBgUrl}")`
+            : 'linear-gradient(120deg, #0F1E3F 0%, #13264F 55%, #4B0B4E 100%)',
           backgroundPosition: 'center',
           backgroundSize: 'cover',
         }}
@@ -541,8 +541,8 @@ export function ProjectDetailsTemplate({
             </div>
           )}
 
-          <div className="inline-flex items-center gap-2.5 text-[#F3C98B] text-[11px] font-bold tracking-[2px] uppercase mb-5">
-            <span className="w-2 h-2 rounded-full bg-[#F3C98B] shrink-0" />
+          <div className="inline-flex items-center gap-2.5 text-[#FDBA74] text-[11px] font-bold tracking-[2px] uppercase mb-5">
+            <span className="w-2 h-2 rounded-full bg-[#EA580C] shrink-0" />
             <span>
               {[project.approvalType, project.category || project.propertyType, project.projectStatusLabel]
                 .filter(Boolean)
@@ -606,7 +606,7 @@ export function ProjectDetailsTemplate({
                   href={safePlotUrl || '#overview'}
                   target={safePlotUrl ? '_blank' : undefined}
                   rel={safePlotUrl ? 'noopener noreferrer' : undefined}
-                  className="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-[#9B0B5E] hover:bg-[#7A084A] text-white text-[13px] font-bold transition-all hover:-translate-y-0.5"
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3.5 btn-brand-gradient text-[13px] font-bold transition-all hover:-translate-y-0.5"
                 >
                   <span>Plot View</span>
                   <ArrowUpRight className="w-4 h-4" />
@@ -618,7 +618,7 @@ export function ProjectDetailsTemplate({
                 href={safeGoogleMapsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 px-5 py-3.5 bg-transparent border border-[#F2DCE8]/60 hover:bg-white hover:text-[#240A1B] text-[#F2DCE8] text-[13px] font-bold transition-all"
+                className="inline-flex items-center justify-center gap-2 px-5 py-3.5 bg-transparent border border-[#E9E2F5]/60 hover:bg-white hover:text-[#1A1B3A] text-[#E9E2F5] text-[13px] font-bold transition-all"
               >
                 <MapPin className="w-4 h-4" />
                 <span>Google Maps</span>
@@ -629,7 +629,7 @@ export function ProjectDetailsTemplate({
                 href={sanitizeSafeUrl(brochure.url)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 px-5 py-3.5 bg-transparent border border-white/50 hover:bg-white hover:text-[#240A1B] text-white text-[13px] font-bold transition-all"
+                className="inline-flex items-center justify-center gap-2 px-5 py-3.5 bg-transparent border border-white/50 hover:bg-white hover:text-[#1A1B3A] text-white text-[13px] font-bold transition-all"
               >
                 <Download className="w-4 h-4" />
                 <span>Brochure</span>
@@ -646,13 +646,13 @@ export function ProjectDetailsTemplate({
 
       {/* STICKY PROJECT SECTION JUMP STRIP */}
       {navAnchorLinks.length > 0 && (
-        <div className="bg-white border-b border-[#EAE1E6]">
+        <div className="bg-white border-b border-[#E5E3EC]">
           <div className="w-[min(1160px,90%)] mx-auto flex items-center gap-7 overflow-x-auto py-3.5">
             {navAnchorLinks.map((item) => (
               <a
                 key={item.href}
                 href={item.href}
-                className="text-[12px] font-semibold text-[#240A1B] hover:text-[#9B0B5E] whitespace-nowrap shrink-0 transition-colors"
+                className="text-[12px] font-semibold text-[#1A1B3A] hover:text-[#5B105C] whitespace-nowrap shrink-0 transition-colors"
               >
                 {item.label}
               </a>
@@ -663,7 +663,7 @@ export function ProjectDetailsTemplate({
 
       {/* 2. QUICK FACTS BAR */}
       {quickItems.length > 0 && (
-        <section className="py-7 border-b border-[#EAE1E6] bg-white">
+        <section className="py-7 border-b border-[#E5E3EC] bg-white">
           <div
             className={`w-[min(1160px,90%)] mx-auto grid grid-cols-2 ${
               quickItems.length >= 4
@@ -680,9 +680,9 @@ export function ProjectDetailsTemplate({
                   key={item.label}
                   className={`flex items-center gap-3.5 py-2 md:px-5 ${
                     idx === 0 ? 'md:pl-0' : ''
-                  } ${idx < quickItems.length - 1 ? 'md:border-r md:border-[#EAE1E6]' : ''}`}
+                  } ${idx < quickItems.length - 1 ? 'md:border-r md:border-[#E5E3EC]' : ''}`}
                 >
-                  <span className="h-[46px] w-[46px] shrink-0 rounded-full bg-[#F7E8F1] text-[#9B0B5E] grid place-items-center">
+                  <span className="h-[46px] w-[46px] shrink-0 rounded-full bg-[#F3EDF7] text-[#5B105C] grid place-items-center">
                     <Icon className="w-5 h-5" />
                   </span>
                   <div className="min-w-0">
@@ -691,7 +691,7 @@ export function ProjectDetailsTemplate({
                     </small>
                     <h3
                       style={HEADING_FONT}
-                      className="text-[14px] sm:text-[15px] font-bold text-[#240A1B] mt-0.5 truncate"
+                      className="text-[14px] sm:text-[15px] font-bold text-[#1A1B3A] mt-0.5 truncate"
                     >
                       {item.value}
                     </h3>
@@ -722,7 +722,7 @@ export function ProjectDetailsTemplate({
                   />
                 </button>
                 {(project.totalPlots || project.availablePlots || project.approvalType) && (
-                  <div className="absolute right-2 sm:-right-4 bottom-6 bg-[#240A1B] text-white px-7 py-5 border-b-4 border-[#F3C98B] shadow-xl">
+                  <div className="absolute right-2 sm:-right-4 bottom-6 bg-[#1A1B3A] text-white px-7 py-5 border-b-4 border-[#F3C98B] shadow-xl">
                     <b
                       style={HEADING_FONT}
                       className="block text-[28px] sm:text-[34px] font-extrabold text-[#F3C98B] leading-none"
@@ -742,12 +742,12 @@ export function ProjectDetailsTemplate({
             )}
 
             <div className={overviewVisual ? '' : 'md:col-span-2 max-w-3xl'}>
-              <span className="block text-[11px] tracking-[2px] font-bold text-[#9B0B5E] uppercase mb-4">
+              <span className="block text-[11px] tracking-[2px] font-bold text-[#5B105C] uppercase mb-4">
                 ABOUT THE PROJECT
               </span>
               <h2
                 style={HEADING_FONT}
-                className="text-[clamp(28px,4vw,44px)] font-extrabold tracking-[-1.2px] leading-[1.18] text-[#240A1B]"
+                className="text-[clamp(28px,4vw,44px)] font-extrabold tracking-[-1.2px] leading-[1.18] text-[#1A1B3A]"
               >
                 {project.overviewHeading || 'Project Overview'}
               </h2>
@@ -768,7 +768,7 @@ export function ProjectDetailsTemplate({
                   {block.heading && (
                     <h3
                       style={HEADING_FONT}
-                      className="text-[15px] font-bold text-[#240A1B] mb-1"
+                      className="text-[15px] font-bold text-[#1A1B3A] mb-1"
                     >
                       {block.heading}
                     </h3>
@@ -784,9 +784,9 @@ export function ProjectDetailsTemplate({
                   {project.highlights.slice(0, 4).map((hl) => (
                     <span
                       key={hl.id}
-                      className="inline-flex items-center gap-2 text-[12px] font-semibold text-[#240A1B]"
+                      className="inline-flex items-center gap-2 text-[12px] font-semibold text-[#1A1B3A]"
                     >
-                      <Check className="w-3.5 h-3.5 text-[#9B0B5E] shrink-0" />
+                      <Check className="w-3.5 h-3.5 text-[#5B105C] shrink-0" />
                       <span>{hl.title}</span>
                     </span>
                   ))}
@@ -796,7 +796,7 @@ export function ProjectDetailsTemplate({
               <button
                 type="button"
                 onClick={scrollToEnquiry}
-                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-[#9B0B5E] hover:bg-[#7A084A] text-white text-[13px] font-bold transition-all hover:-translate-y-0.5 mt-2"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 btn-brand-gradient text-[13px] font-bold transition-all hover:-translate-y-0.5 mt-2"
               >
                 <span>Get Project Details</span>
                 <ArrowUpRight className="w-4 h-4" />
@@ -808,7 +808,7 @@ export function ProjectDetailsTemplate({
 
       {/* 4. PROJECT AT A GLANCE (DARK NAVY STATS) */}
       {glanceCards.length > 0 && (
-        <section className="py-16 sm:py-[90px] bg-[#240A1B] text-white">
+        <section className="py-16 sm:py-[90px] bg-[#13264F] text-white">
           <div className="w-[min(1160px,90%)] mx-auto">
             <div className="text-center">
               <span className="block text-[11px] tracking-[2px] font-bold text-[#F3C98B] uppercase mb-4">
@@ -858,16 +858,16 @@ export function ProjectDetailsTemplate({
 
       {/* 5. AMENITIES CARDS (.light) */}
       {project.amenities.length > 0 && (
-        <section id="amenities" className="py-16 sm:py-[90px] bg-[#FAF5F8]">
+        <section id="amenities" className="py-16 sm:py-[90px] bg-[#F7F6FA]">
           <div className="w-[min(1160px,90%)] mx-auto">
-            <span className="block text-[11px] tracking-[2px] font-bold text-[#9B0B5E] uppercase mb-4">
+            <span className="block text-[11px] tracking-[2px] font-bold text-[#5B105C] uppercase mb-4">
               DESIGNED FOR BETTER LIVING
             </span>
             <h2
               style={HEADING_FONT}
-              className="text-[clamp(28px,4vw,44px)] font-extrabold tracking-[-1.2px] leading-[1.18] text-[#240A1B]"
+              className="text-[clamp(28px,4vw,44px)] font-extrabold tracking-[-1.2px] leading-[1.18] text-[#1A1B3A]"
             >
-              Project <span className="text-[#9B0B5E]">Amenities.</span>
+              Project <span className="text-[#5B105C]">Amenities.</span>
             </h2>
             <p className="text-[14px] text-[#63555D] mt-3 max-w-[580px]">
               Explore the essential amenities and layout facilities of {project.name}.
@@ -887,14 +887,14 @@ export function ProjectDetailsTemplate({
         <section className="py-16 sm:py-[90px] bg-white">
           <div className="w-[min(1160px,90%)] mx-auto grid grid-cols-1 md:grid-cols-2 gap-10 lg:gap-16 items-center">
             <div className={whySectionVisual ? '' : 'md:col-span-2 max-w-3xl'}>
-              <span className="block text-[11px] tracking-[2px] font-bold text-[#9B0B5E] uppercase mb-4">
+              <span className="block text-[11px] tracking-[2px] font-bold text-[#5B105C] uppercase mb-4">
                 THE PRIME ADVANTAGE
               </span>
               <h2
                 style={HEADING_FONT}
-                className="text-[clamp(28px,4vw,44px)] font-extrabold tracking-[-1.2px] leading-[1.18] text-[#240A1B]"
+                className="text-[clamp(28px,4vw,44px)] font-extrabold tracking-[-1.2px] leading-[1.18] text-[#1A1B3A]"
               >
-                Why Choose <span className="text-[#9B0B5E]">{project.name}.</span>
+                Why Choose <span className="text-[#5B105C]">{project.name}.</span>
               </h2>
               <p className="text-[14px] text-[#63555D] mt-3">
                 Review the connectivity, approvals, and development features before planning your site visit.
@@ -904,13 +904,13 @@ export function ProjectDetailsTemplate({
                 {whyItems.map((item, idx) => (
                   <div
                     key={item.id}
-                    className="flex gap-4 py-4 border-b border-[#EAE1E6]"
+                    className="flex gap-4 py-4 border-b border-[#E5E3EC]"
                   >
-                    <span className="text-[#9B0B5E] font-bold text-sm shrink-0">
+                    <span className="text-[#5B105C] font-bold text-sm shrink-0">
                       {String(idx + 1).padStart(2, '0')}
                     </span>
                     <div>
-                      <h3 style={HEADING_FONT} className="text-[15px] font-bold text-[#240A1B]">
+                      <h3 style={HEADING_FONT} className="text-[15px] font-bold text-[#1A1B3A]">
                         {item.title}
                       </h3>
                       {item.description && (
@@ -944,17 +944,17 @@ export function ProjectDetailsTemplate({
 
       {/* 7. PRICING & PLOT DETAILS (.price-area warm cream) */}
       {(hasPricing || hasPlotDetails) && (
-        <section id="pricing" className="py-16 sm:py-[90px] bg-[#F5EEF2]">
+        <section id="pricing" className="py-16 sm:py-[90px] bg-[#F3EDF7]">
           <div className="w-[min(1160px,90%)] mx-auto grid grid-cols-1 md:grid-cols-2 gap-10 lg:gap-16 items-center">
             <div>
-              <span className="block text-[11px] tracking-[2px] font-bold text-[#9B0B5E] uppercase mb-4">
+              <span className="block text-[11px] tracking-[2px] font-bold text-[#5B105C] uppercase mb-4">
                 PLOT DETAILS &amp; PRICING
               </span>
               <h2
                 style={HEADING_FONT}
-                className="text-[clamp(28px,4vw,44px)] font-extrabold tracking-[-1.2px] leading-[1.18] text-[#240A1B]"
+                className="text-[clamp(28px,4vw,44px)] font-extrabold tracking-[-1.2px] leading-[1.18] text-[#1A1B3A]"
               >
-                Plot Specifications &amp; <span className="text-[#9B0B5E]">Availability.</span>
+                Plot Specifications &amp; <span className="text-[#5B105C]">Availability.</span>
               </h2>
               <p className="text-[14px] text-[#63555D] mt-3 leading-relaxed">
                 {project.pricingDescription ||
@@ -964,33 +964,33 @@ export function ProjectDetailsTemplate({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-6">
                 {project.propertyType && (
-                  <span className="inline-flex items-center gap-2 text-[12px] font-semibold text-[#240A1B]">
-                    <Check className="w-3.5 h-3.5 text-[#9B0B5E] shrink-0" />
+                  <span className="inline-flex items-center gap-2 text-[12px] font-semibold text-[#1A1B3A]">
+                    <Check className="w-3.5 h-3.5 text-[#5B105C] shrink-0" />
                     <span>Type: {project.propertyType}</span>
                   </span>
                 )}
                 {project.approvalType && (
-                  <span className="inline-flex items-center gap-2 text-[12px] font-semibold text-[#240A1B]">
-                    <Check className="w-3.5 h-3.5 text-[#9B0B5E] shrink-0" />
+                  <span className="inline-flex items-center gap-2 text-[12px] font-semibold text-[#1A1B3A]">
+                    <Check className="w-3.5 h-3.5 text-[#5B105C] shrink-0" />
                     <span>{project.approvalType}</span>
                   </span>
                 )}
                 {project.plotSizes && (
-                  <span className="inline-flex items-center gap-2 text-[12px] font-semibold text-[#240A1B]">
-                    <Check className="w-3.5 h-3.5 text-[#9B0B5E] shrink-0" />
+                  <span className="inline-flex items-center gap-2 text-[12px] font-semibold text-[#1A1B3A]">
+                    <Check className="w-3.5 h-3.5 text-[#5B105C] shrink-0" />
                     <span>Sizes: {project.plotSizes}</span>
                   </span>
                 )}
                 {project.specialOffers && (
-                  <span className="inline-flex items-center gap-2 text-[12px] font-semibold text-[#240A1B]">
-                    <Check className="w-3.5 h-3.5 text-[#9B0B5E] shrink-0" />
+                  <span className="inline-flex items-center gap-2 text-[12px] font-semibold text-[#1A1B3A]">
+                    <Check className="w-3.5 h-3.5 text-[#5B105C] shrink-0" />
                     <span>{project.specialOffers}</span>
                   </span>
                 )}
               </div>
             </div>
 
-            <div className="bg-[#240A1B] text-white p-8 sm:p-9 w-full md:max-w-[430px] md:ml-auto">
+            <div className="bg-[#13264F] text-white p-8 sm:p-9 w-full md:max-w-[430px] md:ml-auto">
               <span className="block text-[11px] tracking-[2px] font-bold text-[#F3C98B] uppercase">
                 {project.startingPrice
                   ? 'STARTING PRICE'
@@ -1054,7 +1054,7 @@ export function ProjectDetailsTemplate({
               <button
                 type="button"
                 onClick={scrollToEnquiry}
-                className="w-full mt-6 inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-[#9B0B5E] hover:bg-[#7A084A] text-white text-[13px] font-bold transition-all"
+                className="w-full mt-6 inline-flex items-center justify-center gap-2 px-6 py-3.5 btn-brand-gradient text-[13px] font-bold transition-all"
               >
                 <span>Enquire For Pricing</span>
                 <ArrowUpRight className="w-4 h-4" />
@@ -1069,7 +1069,7 @@ export function ProjectDetailsTemplate({
 
       {/* 8. LOCATION ADVANTAGES, GOOGLE MAPS, ROUTE MAP & QR CODE (.dark navy) */}
       {hasLocationSection && (
-        <section id="location" className="py-16 sm:py-[90px] bg-[#240A1B] text-white">
+        <section id="location" className="py-16 sm:py-[90px] bg-[#1A1B3A] text-white">
           <div className="w-[min(1160px,90%)] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
             <div className="lg:col-span-5">
               <span className="block text-[11px] tracking-[2px] font-bold text-[#F3C98B] uppercase mb-4">
@@ -1130,7 +1130,7 @@ export function ProjectDetailsTemplate({
                   href={safeGoogleMapsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-6 py-3.5 mt-6 bg-[#9B0B5E] hover:bg-[#7A084A] text-white text-[13px] font-bold transition-all"
+                  className="inline-flex items-center gap-2 px-6 py-3.5 mt-6 bg-[#5B105C] hover:bg-[#460B47] text-white text-[13px] font-bold transition-all"
                 >
                   <Route className="w-4 h-4" />
                   <span>Open in Google Maps</span>
@@ -1218,14 +1218,14 @@ export function ProjectDetailsTemplate({
           <div className="w-[min(1160px,90%)] mx-auto space-y-10">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-10 lg:gap-16 items-center">
               <div>
-                <span className="block text-[11px] tracking-[2px] font-bold text-[#9B0B5E] uppercase mb-4">
+                <span className="block text-[11px] tracking-[2px] font-bold text-[#5B105C] uppercase mb-4">
                   PLAN YOUR PROPERTY
                 </span>
                 <h2
                   style={HEADING_FONT}
-                  className="text-[clamp(28px,4vw,44px)] font-extrabold tracking-[-1.2px] leading-[1.18] text-[#240A1B]"
+                  className="text-[clamp(28px,4vw,44px)] font-extrabold tracking-[-1.2px] leading-[1.18] text-[#1A1B3A]"
                 >
-                  Explore The <span className="text-[#9B0B5E]">Layout Plan.</span>
+                  Explore The <span className="text-[#5B105C]">Layout Plan.</span>
                 </h2>
                 <p className="text-[14px] text-[#63555D] mt-3 leading-relaxed">
                   {layoutPlan?.description ||
@@ -1239,7 +1239,7 @@ export function ProjectDetailsTemplate({
                       href={sanitizeSafeUrl(layoutPlan.url)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 px-6 py-3.5 bg-[#9B0B5E] hover:bg-[#7A084A] text-white text-[13px] font-bold transition-all"
+                      className="inline-flex items-center gap-2 px-6 py-3.5 bg-[#5B105C] hover:bg-[#460B47] text-white text-[13px] font-bold transition-all"
                     >
                       <span>View {layoutPlan.name || 'Layout Plan'}</span>
                       <ArrowUpRight className="w-4 h-4" />
@@ -1250,7 +1250,7 @@ export function ProjectDetailsTemplate({
                       href={sanitizeSafeUrl(brochure.url)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 px-6 py-3.5 bg-[#240A1B] hover:bg-[#38122B] text-white text-[13px] font-bold transition-all"
+                      className="inline-flex items-center gap-2 px-6 py-3.5 bg-[#1A1B3A] hover:bg-[#38122B] text-white text-[13px] font-bold transition-all"
                     >
                       <Download className="w-4 h-4" />
                       <span>Download Brochure</span>
@@ -1260,7 +1260,7 @@ export function ProjectDetailsTemplate({
               </div>
 
               {(layoutPlan || keyPlan) && (
-                <div className="p-3 bg-white shadow-xl border border-[#EAE1E6]">
+                <div className="p-3 bg-white shadow-xl border border-[#E5E3EC]">
                   {(() => {
                     const primaryPlan = layoutPlan && !isPdfAsset(layoutPlan) ? layoutPlan : keyPlan;
                     const safePlanImgUrl = primaryPlan ? sanitizeImageUrl(primaryPlan.url) : '';
@@ -1287,8 +1287,8 @@ export function ProjectDetailsTemplate({
                           className="w-full h-[320px] sm:h-[380px] object-contain bg-white"
                         />
                         <div className="pt-2.5 flex items-center justify-between text-xs text-[#63555D]">
-                          <span className="font-semibold text-[#240A1B]">{primaryPlan.name}</span>
-                          <span className="inline-flex items-center gap-1 text-[#9B0B5E] font-semibold">
+                          <span className="font-semibold text-[#1A1B3A]">{primaryPlan.name}</span>
+                          <span className="inline-flex items-center gap-1 text-[#5B105C] font-semibold">
                             <Maximize2 className="w-3.5 h-3.5" />
                             <span>Enlarge</span>
                           </span>
@@ -1316,14 +1316,14 @@ export function ProjectDetailsTemplate({
                     href={safeDocUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="p-5 bg-white border border-[#EAE1E6] hover:border-[#9B0B5E] flex items-center justify-between gap-3 transition-colors"
+                    className="p-5 bg-white border border-[#E5E3EC] hover:border-[#5B105C] flex items-center justify-between gap-3 transition-colors"
                   >
                     <div className="flex items-start gap-3 min-w-0">
-                      <span className="p-2.5 bg-[#F7E8F1] text-[#9B0B5E] shrink-0">
+                      <span className="p-2.5 bg-[#F3EDF7] text-[#5B105C] shrink-0">
                         <FileText className="w-4 h-4" />
                       </span>
                       <div className="min-w-0">
-                        <p className="text-[13px] font-bold text-[#240A1B] truncate">
+                        <p className="text-[13px] font-bold text-[#1A1B3A] truncate">
                           {docItem.name}
                         </p>
                         {docItem.description && (
@@ -1333,7 +1333,7 @@ export function ProjectDetailsTemplate({
                         )}
                       </div>
                     </div>
-                    <Download className="w-4 h-4 text-[#9B0B5E] shrink-0" />
+                    <Download className="w-4 h-4 text-[#5B105C] shrink-0" />
                   </a>
                   );
                 })}
@@ -1349,14 +1349,14 @@ export function ProjectDetailsTemplate({
           <div className="w-[min(1160px,90%)] mx-auto">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
               <div>
-                <span className="block text-[11px] tracking-[2px] font-bold text-[#9B0B5E] uppercase mb-3">
+                <span className="block text-[11px] tracking-[2px] font-bold text-[#5B105C] uppercase mb-3">
                   PROJECT GALLERY
                 </span>
                 <h2
                   style={HEADING_FONT}
-                  className="text-[clamp(28px,4vw,44px)] font-extrabold tracking-[-1.2px] leading-[1.18] text-[#240A1B]"
+                  className="text-[clamp(28px,4vw,44px)] font-extrabold tracking-[-1.2px] leading-[1.18] text-[#1A1B3A]"
                 >
-                  Take A Closer <span className="text-[#9B0B5E]">Look.</span>
+                  Take A Closer <span className="text-[#5B105C]">Look.</span>
                 </h2>
               </div>
               <p className="text-[13px] text-[#63555D]">
@@ -1374,7 +1374,7 @@ export function ProjectDetailsTemplate({
                     key={`${item.asset.url}-${idx}`}
                     type="button"
                     onClick={() => openImageLightbox(item.asset, item.label)}
-                    className={`group relative overflow-hidden bg-[#240A1B] text-left ${
+                    className={`group relative overflow-hidden bg-[#1A1B3A] text-left ${
                       idx === 0 ? 'sm:col-span-2 lg:col-span-1 lg:row-span-2' : ''
                     }`}
                   >
@@ -1407,7 +1407,7 @@ export function ProjectDetailsTemplate({
                     key={`${item.asset.url}-${idx}`}
                     type="button"
                     onClick={() => openImageLightbox(item.asset, item.label)}
-                    className="group relative overflow-hidden bg-[#240A1B] text-left aspect-[16/10]"
+                    className="group relative overflow-hidden bg-[#1A1B3A] text-left aspect-[16/10]"
                   >
                     <img
                       src={safeImgUrl}
@@ -1430,7 +1430,7 @@ export function ProjectDetailsTemplate({
       )}
 
       {/* 12. ENQUIRY FORM & ADVISORY CONTACT SECTION (.dark navy) */}
-      <section id="enquiry" className="py-16 sm:py-[90px] bg-[#240A1B] text-white">
+      <section id="enquiry" className="py-16 sm:py-[90px] bg-[#1A1B3A] text-white">
         <div className="w-[min(1160px,90%)] mx-auto grid grid-cols-1 md:grid-cols-2 gap-10 lg:gap-16 items-start">
           <div>
             <span className="block text-[11px] tracking-[2px] font-bold text-[#F3C98B] uppercase mb-4">
@@ -1537,11 +1537,11 @@ export function ProjectDetailsTemplate({
             </div>
           </div>
 
-          <div className="bg-white text-[#240A1B] p-7 sm:p-9 shadow-xl">
+          <div className="bg-white text-[#1A1B3A] p-7 sm:p-9 shadow-xl">
             {submittedRef ? (
               <div className="text-center py-8 space-y-3">
-                <CheckCircle2 className="w-11 h-11 text-[#9B0B5E] mx-auto" />
-                <h3 style={HEADING_FONT} className="text-xl font-bold text-[#240A1B]">
+                <CheckCircle2 className="w-11 h-11 text-[#5B105C] mx-auto" />
+                <h3 style={HEADING_FONT} className="text-xl font-bold text-[#1A1B3A]">
                   Enquiry Submitted
                 </h3>
                 <p className="text-xs text-[#63555D] leading-relaxed max-w-sm mx-auto">
@@ -1550,14 +1550,14 @@ export function ProjectDetailsTemplate({
                 <button
                   type="button"
                   onClick={() => setSubmittedRef(null)}
-                  className="mt-3 px-5 py-2.5 text-xs font-bold bg-[#240A1B] text-white hover:bg-[#38122B] transition-colors"
+                  className="mt-3 px-5 py-2.5 text-xs font-bold bg-[#1A1B3A] text-white hover:bg-[#38122B] transition-colors"
                 >
                   Send Another Enquiry
                 </button>
               </div>
             ) : (
               <form onSubmit={handleEnquirySubmit} noValidate>
-                <h3 style={HEADING_FONT} className="text-[22px] font-bold text-[#240A1B]">
+                <h3 style={HEADING_FONT} className="text-[22px] font-bold text-[#1A1B3A]">
                   Enquire About {project.name}
                 </h3>
                 <p className="text-[12px] text-[#63555D] mt-1.5 mb-5">
@@ -1588,10 +1588,10 @@ export function ProjectDetailsTemplate({
                   placeholder="Enter your full name"
                   aria-invalid={Boolean(fieldErrors.fullName)}
                   aria-describedby={fieldErrors.fullName ? 'proj-enq-name-error' : undefined}
-                  className={`w-full p-3 border bg-[#FAF8F9] text-[13px] focus:outline-none ${
+                  className={`w-full p-3 border bg-[#F7F6FA] text-[13px] focus:outline-none ${
                     fieldErrors.fullName
                       ? 'border-red-500 focus:border-red-600'
-                      : 'border-[#EAE1E6] focus:border-[#9B0B5E]'
+                      : 'border-[#E5E3EC] focus:border-[#5B105C]'
                   }`}
                 />
                 {fieldErrors.fullName && (
@@ -1616,10 +1616,10 @@ export function ProjectDetailsTemplate({
                   placeholder="+91 98765 43210"
                   aria-invalid={Boolean(fieldErrors.mobileNumber)}
                   aria-describedby={fieldErrors.mobileNumber ? 'proj-enq-phone-error' : undefined}
-                  className={`w-full p-3 border bg-[#FAF8F9] text-[13px] focus:outline-none ${
+                  className={`w-full p-3 border bg-[#F7F6FA] text-[13px] focus:outline-none ${
                     fieldErrors.mobileNumber
                       ? 'border-red-500 focus:border-red-600'
-                      : 'border-[#EAE1E6] focus:border-[#9B0B5E]'
+                      : 'border-[#E5E3EC] focus:border-[#5B105C]'
                   }`}
                 />
                 {fieldErrors.mobileNumber && (
@@ -1644,10 +1644,10 @@ export function ProjectDetailsTemplate({
                   placeholder="you@example.com"
                   aria-invalid={Boolean(fieldErrors.emailAddress)}
                   aria-describedby={fieldErrors.emailAddress ? 'proj-enq-email-error' : undefined}
-                  className={`w-full p-3 border bg-[#FAF8F9] text-[13px] focus:outline-none ${
+                  className={`w-full p-3 border bg-[#F7F6FA] text-[13px] focus:outline-none ${
                     fieldErrors.emailAddress
                       ? 'border-red-500 focus:border-red-600'
-                      : 'border-[#EAE1E6] focus:border-[#9B0B5E]'
+                      : 'border-[#E5E3EC] focus:border-[#5B105C]'
                   }`}
                 />
                 {fieldErrors.emailAddress && (
@@ -1667,10 +1667,10 @@ export function ProjectDetailsTemplate({
                   onBlur={(e) => handleProjectFieldBlur('enquiryCategory', e.target.value)}
                   aria-invalid={Boolean(fieldErrors.enquiryCategory)}
                   aria-describedby={fieldErrors.enquiryCategory ? 'proj-enq-type-error' : undefined}
-                  className={`w-full p-3 border bg-[#FAF8F9] text-[13px] focus:outline-none ${
+                  className={`w-full p-3 border bg-[#F7F6FA] text-[13px] focus:outline-none ${
                     fieldErrors.enquiryCategory
                       ? 'border-red-500 focus:border-red-600'
-                      : 'border-[#EAE1E6] focus:border-[#9B0B5E]'
+                      : 'border-[#E5E3EC] focus:border-[#5B105C]'
                   }`}
                 >
                   {ENQUIRY_TYPES.map((type) => (
@@ -1699,10 +1699,10 @@ export function ProjectDetailsTemplate({
                   placeholder={`Share preferred plot size or site visit plan for ${project.name}...`}
                   aria-invalid={Boolean(fieldErrors.message)}
                   aria-describedby={fieldErrors.message ? 'proj-enq-msg-error' : undefined}
-                  className={`w-full p-3 border bg-[#FAF8F9] text-[13px] min-h-[84px] focus:outline-none ${
+                  className={`w-full p-3 border bg-[#F7F6FA] text-[13px] min-h-[84px] focus:outline-none ${
                     fieldErrors.message
                       ? 'border-red-500 focus:border-red-600'
-                      : 'border-[#EAE1E6] focus:border-[#9B0B5E]'
+                      : 'border-[#E5E3EC] focus:border-[#5B105C]'
                   }`}
                 />
                 {fieldErrors.message && (
@@ -1714,7 +1714,7 @@ export function ProjectDetailsTemplate({
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="w-full mt-5 inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-[#9B0B5E] hover:bg-[#7A084A] disabled:opacity-60 text-white text-[13px] font-bold transition-all"
+                  className="w-full mt-5 inline-flex items-center justify-center gap-2 px-6 py-3.5 btn-brand-gradient disabled:opacity-60 text-[13px] font-bold transition-all"
                 >
                   <span>{submitting ? 'Submitting Enquiry...' : 'Submit Enquiry'}</span>
                   <ArrowUpRight className="w-4 h-4" />
@@ -1734,7 +1734,7 @@ export function ProjectDetailsTemplate({
           {safeTelHref ? (
             <a
               href={safeTelHref}
-              className="py-3.5 text-center text-[13px] font-bold bg-white text-[#240A1B] border-t border-[#EAE1E6]"
+              className="py-3.5 text-center text-[13px] font-bold bg-white text-[#1A1B3A] border-t border-[#E5E3EC]"
             >
               Call Now
             </a>
@@ -1743,21 +1743,21 @@ export function ProjectDetailsTemplate({
               href={safeGoogleMapsUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="py-3.5 text-center text-[13px] font-bold bg-white text-[#240A1B] border-t border-[#EAE1E6]"
+              className="py-3.5 text-center text-[13px] font-bold bg-white text-[#1A1B3A] border-t border-[#E5E3EC]"
             >
               Google Maps
             </a>
           ) : (
             <Link
               to="/contact"
-              className="py-3.5 text-center text-[13px] font-bold bg-white text-[#240A1B] border-t border-[#EAE1E6]"
+              className="py-3.5 text-center text-[13px] font-bold bg-white text-[#1A1B3A] border-t border-[#E5E3EC]"
             >
               Contact Us
             </Link>
           )}
           <a
             href="#enquiry"
-            className="py-3.5 text-center text-[13px] font-bold bg-[#9B0B5E] text-white"
+            className="py-3.5 text-center text-[13px] font-bold btn-brand-gradient"
           >
             Enquire Now ↗
           </a>
@@ -1774,9 +1774,9 @@ export function ProjectDetailsTemplate({
             className="relative max-w-5xl w-full bg-white overflow-hidden shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="px-4 py-3 border-b border-[#EAE1E6] flex items-center justify-between gap-3">
+            <div className="px-4 py-3 border-b border-[#E5E3EC] flex items-center justify-between gap-3">
               <div className="min-w-0">
-                <h3 className="text-sm font-bold text-[#240A1B] truncate">{lightbox.title}</h3>
+                <h3 className="text-sm font-bold text-[#1A1B3A] truncate">{lightbox.title}</h3>
                 {lightbox.caption && (
                   <p className="text-xs text-[#63555D] truncate">{lightbox.caption}</p>
                 )}
@@ -1790,7 +1790,7 @@ export function ProjectDetailsTemplate({
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <div className="p-3 bg-[#240A1B] flex items-center justify-center">
+            <div className="p-3 bg-[#1A1B3A] flex items-center justify-center">
               <img
                 src={lightbox.url}
                 alt={lightbox.title}

@@ -3,6 +3,7 @@ import { auth, db } from '../firebase';
 import { formatFirebaseError } from './firebaseUtils';
 import { deleteStorageFile, uploadSellerSubmissionImage } from './storageService';
 import { sanitizeSafeUrl } from '../utils/urlSecurity';
+import { buildSubmissionFingerprint, runWithSubmissionIdempotency } from '../utils/submissionIdempotency';
 import {
   validateEmail,
   validateIndianMobile,
@@ -94,78 +95,91 @@ export async function createSellerSubmission(input, imageFiles = [], onProgress 
   const expectedPrice = priceCheck.normalized;
   const description = descCheck.normalized;
 
-  const storagePaths = [];
-  try {
-    const submissionsRef = collection(db, SELLER_SUBMISSIONS_COLLECTION);
-    const docRef = doc(submissionsRef);
-    const submissionId = docRef.id;
+  const fingerprint = buildSubmissionFingerprint('sellerSubmission', {
+    sellerName,
+    sellerPhone,
+    location,
+    districtTownVillage,
+    propertyType,
+    areaSqFt,
+    expectedPrice,
+    description,
+  });
 
-    const uploadedUrls = [];
+  return runWithSubmissionIdempotency(fingerprint, async () => {
+    const storagePaths = [];
+    try {
+      const submissionsRef = collection(db, SELLER_SUBMISSIONS_COLLECTION);
+      const docRef = doc(submissionsRef);
+      const submissionId = docRef.id;
 
-    for (let i = 0; i < imageFiles.length; i += 1) {
-      const file = imageFiles[i];
-      const { downloadUrl, storagePath } = await uploadSellerSubmissionImage(
-        file,
-        submissionId,
-        (pct) => onProgress({ index: i, total: imageFiles.length, percent: pct })
-      );
-      uploadedUrls.push(downloadUrl);
-      storagePaths.push(storagePath);
+      const uploadedUrls = [];
+
+      for (let i = 0; i < imageFiles.length; i += 1) {
+        const file = imageFiles[i];
+        const { downloadUrl, storagePath } = await uploadSellerSubmissionImage(
+          file,
+          submissionId,
+          (pct) => onProgress({ index: i, total: imageFiles.length, percent: pct })
+        );
+        uploadedUrls.push(downloadUrl);
+        storagePaths.push(storagePath);
+      }
+
+      const existingUrls = Array.isArray(input?.images)
+        ? input.images
+            .map((url) => sanitizeSafeUrl(url))
+            .filter(Boolean)
+        : [];
+      const finalImages = [...uploadedUrls, ...existingUrls].slice(0, 10);
+
+      const title = (
+        String(input?.title || '').trim() ||
+        `${propertyType || 'Land'} in ${location || 'Prime Location'}`
+      ).slice(0, 200);
+
+      const payload = {
+        title,
+        sellerName,
+        sellerPhone,
+        sellerEmail,
+        location,
+        districtTownVillage,
+        propertyType,
+        areaSqFt,
+        area: `${areaValue} ${areaUnit}`.slice(0, 80),
+        areaUnit,
+        areaValue,
+        expectedPrice,
+        description,
+        roadAccess: String(input?.roadAccess || '').trim().slice(0, 160),
+        approvalDetails: String(input?.approvalDetails || '').trim().slice(0, 200),
+        additionalNotes: String(input?.additionalNotes || '').trim().slice(0, 1000),
+        images: finalImages,
+        storagePaths: storagePaths.slice(0, 10),
+        status: 'pending',
+        reviewStatus: 'pending',
+        consentToContact,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      };
+
+      if (auth.currentUser?.uid) {
+        payload.sellerId = auth.currentUser.uid;
+      }
+
+      // Write ONCE after images are uploaded (visitors can create but not update)
+      await setDoc(docRef, payload);
+
+      return {
+        id: submissionId,
+        submissionRef: submissionId.slice(0, 10).toUpperCase(),
+      };
+    } catch (error) {
+      for (const uploadedPath of storagePaths) {
+        await deleteStorageFile(uploadedPath).catch(() => undefined);
+      }
+      throw formatFirebaseError(error, 'createSellerSubmission', SELLER_SUBMISSIONS_COLLECTION);
     }
-
-    const existingUrls = Array.isArray(input?.images)
-      ? input.images
-          .map((url) => sanitizeSafeUrl(url))
-          .filter(Boolean)
-      : [];
-    const finalImages = [...uploadedUrls, ...existingUrls].slice(0, 10);
-
-    const title = (
-      String(input?.title || '').trim() ||
-      `${propertyType || 'Land'} in ${location || 'Prime Location'}`
-    ).slice(0, 200);
-
-    const payload = {
-      title,
-      sellerName,
-      sellerPhone,
-      sellerEmail,
-      location,
-      districtTownVillage,
-      propertyType,
-      areaSqFt,
-      area: `${areaValue} ${areaUnit}`.slice(0, 80),
-      areaUnit,
-      areaValue,
-      expectedPrice,
-      description,
-      roadAccess: String(input?.roadAccess || '').trim().slice(0, 160),
-      approvalDetails: String(input?.approvalDetails || '').trim().slice(0, 200),
-      additionalNotes: String(input?.additionalNotes || '').trim().slice(0, 1000),
-      images: finalImages,
-      storagePaths: storagePaths.slice(0, 10),
-      status: 'pending',
-      reviewStatus: 'pending',
-      consentToContact,
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp(),
-    };
-
-    if (auth.currentUser?.uid) {
-      payload.sellerId = auth.currentUser.uid;
-    }
-
-    // Write ONCE after images are uploaded (visitors can create but not update)
-    await setDoc(docRef, payload);
-
-    return {
-      id: submissionId,
-      submissionRef: submissionId.slice(0, 10).toUpperCase(),
-    };
-  } catch (error) {
-    for (const uploadedPath of storagePaths) {
-      await deleteStorageFile(uploadedPath).catch(() => undefined);
-    }
-    throw formatFirebaseError(error, 'createSellerSubmission', SELLER_SUBMISSIONS_COLLECTION);
-  }
+  });
 }

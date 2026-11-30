@@ -239,17 +239,17 @@ export function PropertiesPage() {
   return (
     <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
       <div className="mb-8">
-        <p className="text-xs font-medium text-[#9B0B5E] mb-1.5">Verified Catalogue</p>
-        <h1 className="font-display text-3xl sm:text-4xl font-medium text-[#1C1F1E] tracking-tight">
+        <p className="text-xs font-medium text-[#5B105C] mb-1.5">Verified Catalogue</p>
+        <h1 className="font-display text-3xl sm:text-4xl font-medium text-[#181826] tracking-tight">
           Browse Available Properties &amp; Land
         </h1>
-        <p className="text-sm text-[#646B67] mt-2">
+        <p className="text-sm text-[#626078] mt-2">
           Search across approved residential, estate, agricultural, waterfront, and commercial holdings.
         </p>
       </div>
 
       {/* Combined Filter Panel */}
-      <section className="bg-white border border-[#EAE1E6] rounded-xl p-5 mb-8">
+      <section className="bg-white border border-[#E5E3EC] rounded-xl p-5 mb-8">
         {filterValidationError && (
           <div
             role="alert"
@@ -260,25 +260,25 @@ export function PropertiesPage() {
         )}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div>
-            <label className="block text-xs font-medium text-[#646B67] mb-1">Keyword or Ref ID</label>
+            <label className="block text-xs font-medium text-[#626078] mb-1">Keyword or Ref ID</label>
             <div className="relative">
-              <Search className="w-4 h-4 text-[#646B67] absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-[#626078] absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={keyword}
                 onChange={(e) => updateParam('q', e.target.value)}
                 placeholder="Search title, ref, district..."
-                className="w-full pl-9 pr-3 py-2 text-sm bg-[#FAF8F9] border border-[#EAE1E6] rounded-lg focus:outline-none focus:border-[#9B0B5E]"
+                className="w-full pl-9 pr-3 py-2 text-sm bg-[#F7F6FA] border border-[#E5E3EC] rounded-lg focus:outline-none focus:border-[#5B105C]"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-[#646B67] mb-1">Location</label>
+            <label className="block text-xs font-medium text-[#626078] mb-1">Location</label>
             <select
               value={locationFilter}
               onChange={(e) => updateParam('location', e.target.value)}
-              className="w-full px-3 py-2 text-sm bg-[#FAF8F9] border border-[#EAE1E6] rounded-lg focus:outline-none focus:border-[#9B0B5E]"
+              className="w-full px-3 py-2 text-sm bg-[#F7F6FA] border border-[#E5E3EC] rounded-lg focus:outline-none focus:border-[#5B105C]"
             >
               <option value="all">All Locations</option>
               {locationOptions.map((loc) => (
@@ -290,11 +290,11 @@ export function PropertiesPage() {
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-[#646B67] mb-1">Property Type</label>
+            <label className="block text-xs font-medium text-[#626078] mb-1">Property Type</label>
             <select
               value={typeFilter}
               onChange={(e) => updateParam('type', e.target.value)}
-              className="w-full px-3 py-2 text-sm bg-[#FAF8F9] border border-[#EAE1E6] rounded-lg focus:outline-none focus:border-[#9B0B5E]"
+              className="w-full px-3 py-2 text-sm bg-[#F7F6FA] border border-[#E5E3EC] rounded-lg focus:outline-none focus:border-[#5B105C]"
             >
               <option value="all">All Categories</option>
               {categories.map((cat) => (
@@ -306,11 +306,11 @@ export function PropertiesPage() {
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-[#646B67] mb-1">Availability</label>
+            <label className="block text-xs font-medium text-[#626078] mb-1">Availability</label>
             <select
               value={availabilityFilter}
               onChange={(e) => updateParam('availability', e.target.value)}
-              className="w-full px-3 py-2 text-sm bg-[#FAF8F9] border border-[#EAE1E6] rounded-lg focus:outline-none focus:border-[#9B0B5E]"
+              className="w-full px-3 py-2 text-sm bg-[#F7F6FA] border border-[#E5E3EC] rounded-lg focus:outline-none focus:border-[#5B105C]"
             >
               <option value="all_public">All Public Listings</option>
               <option value="published">Available Only</option>
@@ -319,7 +319,7 @@ export function PropertiesPage() {
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-[#646B67] mb-1">Min Price (₹)</label>
+            <label className="block text-xs font-medium text-[#626078] mb-1">Min Price (₹)</label>
             <input
               type="number"
               min="0"
@@ -329,16 +329,16 @@ export function PropertiesPage() {
               onChange={(e) => updateParam('minPrice', e.target.value)}
               placeholder="0"
               aria-invalid={!priceRangeCheck.valid}
-              className={`w-full px-3 py-2 text-sm bg-[#FAF8F9] border rounded-lg focus:outline-none ${
+              className={`w-full px-3 py-2 text-sm bg-[#F7F6FA] border rounded-lg focus:outline-none ${
                 !priceRangeCheck.valid
                   ? 'border-red-500 focus:border-red-600'
-                  : 'border-[#EAE1E6] focus:border-[#9B0B5E]'
+                  : 'border-[#E5E3EC] focus:border-[#5B105C]'
               }`}
             />
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-[#646B67] mb-1">Max Price (₹)</label>
+            <label className="block text-xs font-medium text-[#626078] mb-1">Max Price (₹)</label>
             <input
               type="number"
               min="0"
@@ -348,17 +348,17 @@ export function PropertiesPage() {
               onChange={(e) => updateParam('maxPrice', e.target.value)}
               placeholder="Any"
               aria-invalid={!priceRangeCheck.valid}
-              className={`w-full px-3 py-2 text-sm bg-[#FAF8F9] border rounded-lg focus:outline-none ${
+              className={`w-full px-3 py-2 text-sm bg-[#F7F6FA] border rounded-lg focus:outline-none ${
                 !priceRangeCheck.valid
                   ? 'border-red-500 focus:border-red-600'
-                  : 'border-[#EAE1E6] focus:border-[#9B0B5E]'
+                  : 'border-[#E5E3EC] focus:border-[#5B105C]'
               }`}
             />
           </div>
 
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <label className="block text-xs font-medium text-[#646B67] mb-1">Min Size (Sq. Ft.)</label>
+              <label className="block text-xs font-medium text-[#626078] mb-1">Min Size (Sq. Ft.)</label>
               <input
                 type="number"
                 min="0"
@@ -368,15 +368,15 @@ export function PropertiesPage() {
                 onChange={(e) => updateParam('minArea', e.target.value)}
                 placeholder="0"
                 aria-invalid={!areaRangeCheck.valid}
-                className={`w-full px-3 py-2 text-sm bg-[#FAF8F9] border rounded-lg focus:outline-none ${
+                className={`w-full px-3 py-2 text-sm bg-[#F7F6FA] border rounded-lg focus:outline-none ${
                   !areaRangeCheck.valid
                     ? 'border-red-500 focus:border-red-600'
-                    : 'border-[#EAE1E6] focus:border-[#9B0B5E]'
+                    : 'border-[#E5E3EC] focus:border-[#5B105C]'
                 }`}
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#646B67] mb-1">Max Size (Sq. Ft.)</label>
+              <label className="block text-xs font-medium text-[#626078] mb-1">Max Size (Sq. Ft.)</label>
               <input
                 type="number"
                 min="0"
@@ -386,21 +386,21 @@ export function PropertiesPage() {
                 onChange={(e) => updateParam('maxArea', e.target.value)}
                 placeholder="Any"
                 aria-invalid={!areaRangeCheck.valid}
-                className={`w-full px-3 py-2 text-sm bg-[#FAF8F9] border rounded-lg focus:outline-none ${
+                className={`w-full px-3 py-2 text-sm bg-[#F7F6FA] border rounded-lg focus:outline-none ${
                   !areaRangeCheck.valid
                     ? 'border-red-500 focus:border-red-600'
-                    : 'border-[#EAE1E6] focus:border-[#9B0B5E]'
+                    : 'border-[#E5E3EC] focus:border-[#5B105C]'
                 }`}
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-[#646B67] mb-1">Sort By</label>
+            <label className="block text-xs font-medium text-[#626078] mb-1">Sort By</label>
             <select
               value={sortBy}
               onChange={(e) => updateParam('sort', e.target.value)}
-              className="w-full px-3 py-2 text-sm bg-[#FAF8F9] border border-[#EAE1E6] rounded-lg focus:outline-none focus:border-[#9B0B5E]"
+              className="w-full px-3 py-2 text-sm bg-[#F7F6FA] border border-[#E5E3EC] rounded-lg focus:outline-none focus:border-[#5B105C]"
             >
               <option value="newest">Newest Listed</option>
               <option value="featured">Featured First</option>
@@ -413,8 +413,8 @@ export function PropertiesPage() {
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 mt-4 pt-4 border-t border-[#EAE1E6] text-xs">
-          <span className="text-[#646B67] font-medium">Quick Budget:</span>
+        <div className="flex flex-wrap items-center gap-2 mt-4 pt-4 border-t border-[#E5E3EC] text-xs">
+          <span className="text-[#626078] font-medium">Quick Budget:</span>
           {[
             { label: 'Any', min: '', max: '' },
             { label: 'Up to ₹50L', min: '', max: '5000000' },
@@ -430,8 +430,8 @@ export function PropertiesPage() {
                 onClick={() => updateMultipleParams({ minPrice: preset.min, maxPrice: preset.max })}
                 className={`px-2.5 py-1 rounded-md border transition-colors ${
                   active
-                    ? 'bg-[#9B0B5E] text-white border-[#9B0B5E]'
-                    : 'bg-[#FAF8F9] text-[#3D4340] border-[#EAE1E6] hover:border-[#9B0B5E]'
+                    ? 'bg-[#5B105C] text-white border-[#5B105C]'
+                    : 'bg-[#F7F6FA] text-[#3E3D52] border-[#E5E3EC] hover:border-[#5B105C]'
                 }`}
               >
                 {preset.label}
@@ -440,9 +440,9 @@ export function PropertiesPage() {
           })}
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-4 mt-4 pt-4 border-t border-[#EAE1E6]">
+        <div className="flex flex-wrap items-center justify-between gap-4 mt-4 pt-4 border-t border-[#E5E3EC]">
           <div className="flex flex-wrap items-center gap-2">
-            <p className="text-xs text-[#646B67] tabular-nums mr-2">
+            <p className="text-xs text-[#626078] tabular-nums mr-2">
               Showing {result.items.length} of {result.total} verified{' '}
               {result.total === 1 ? 'property' : 'properties'}
             </p>
@@ -451,10 +451,10 @@ export function PropertiesPage() {
                 key={chip.key}
                 type="button"
                 onClick={() => updateParam(chip.key, '')}
-                className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium bg-[#FAF8F9] text-[#1C1F1E] border border-[#EAE1E6] rounded-md hover:border-[#9B0B5E]"
+                className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium bg-[#F7F6FA] text-[#181826] border border-[#E5E3EC] rounded-md hover:border-[#5B105C]"
               >
                 <span>{chip.label}</span>
-                <X className="w-3 h-3 text-[#646B67]" />
+                <X className="w-3 h-3 text-[#626078]" />
               </button>
             ))}
           </div>
@@ -462,7 +462,7 @@ export function PropertiesPage() {
             <button
               type="button"
               onClick={resetAllFilters}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#9B0B5E] hover:underline"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#5B105C] hover:underline"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>Reset All Filters</span>
@@ -479,21 +479,21 @@ export function PropertiesPage() {
       ) : loading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {[1, 2, 3, 4, 5, 6].map((n) => (
-            <div key={n} className="h-[380px] rounded-xl bg-white border border-[#EAE1E6] animate-pulse" />
+            <div key={n} className="h-[380px] rounded-xl bg-white border border-[#E5E3EC] animate-pulse" />
           ))}
         </div>
       ) : result.items.length === 0 ? (
-        <div className="p-12 bg-white border border-[#EAE1E6] rounded-xl text-center max-w-xl mx-auto">
-          <h2 className="font-display text-2xl font-medium text-[#1C1F1E] mb-2">
+        <div className="p-12 bg-white border border-[#E5E3EC] rounded-xl text-center max-w-xl mx-auto">
+          <h2 className="font-display text-2xl font-medium text-[#181826] mb-2">
             No Properties Match Your Filters
           </h2>
-          <p className="text-sm text-[#646B67] mb-6">
+          <p className="text-sm text-[#626078] mb-6">
             Try widening your price or area range, selecting a broader district, or clearing active filters.
           </p>
           <button
             type="button"
             onClick={resetAllFilters}
-            className="px-5 py-2.5 text-sm font-medium text-white bg-[#9B0B5E] hover:bg-[#7A084A] rounded-lg transition-colors"
+            className="px-5 py-2.5 text-sm font-semibold btn-brand-gradient rounded-lg"
           >
             View All Properties
           </button>
@@ -517,19 +517,19 @@ export function PropertiesPage() {
                 type="button"
                 disabled={result.page <= 1}
                 onClick={() => updateParam('page', String(result.page - 1), false)}
-                className="inline-flex items-center gap-1 px-3.5 py-2 text-xs font-medium bg-white border border-[#EAE1E6] rounded-lg hover:bg-[#FAF8F9] disabled:opacity-40 disabled:cursor-not-allowed"
+                className="inline-flex items-center gap-1 px-3.5 py-2 text-xs font-medium bg-white border border-[#E5E3EC] rounded-lg hover:bg-[#F7F6FA] disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 <ChevronLeft className="w-4 h-4" />
                 <span>Previous</span>
               </button>
-              <span className="px-3 text-xs text-[#646B67] tabular-nums">
+              <span className="px-3 text-xs text-[#626078] tabular-nums">
                 Page {result.page} of {result.totalPages}
               </span>
               <button
                 type="button"
                 disabled={result.page >= result.totalPages}
                 onClick={() => updateParam('page', String(result.page + 1), false)}
-                className="inline-flex items-center gap-1 px-3.5 py-2 text-xs font-medium bg-white border border-[#EAE1E6] rounded-lg hover:bg-[#FAF8F9] disabled:opacity-40 disabled:cursor-not-allowed"
+                className="inline-flex items-center gap-1 px-3.5 py-2 text-xs font-medium bg-white border border-[#E5E3EC] rounded-lg hover:bg-[#F7F6FA] disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 <span>Next</span>
                 <ChevronRight className="w-4 h-4" />

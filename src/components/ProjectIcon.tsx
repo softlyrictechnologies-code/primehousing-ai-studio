@@ -44,7 +44,7 @@ export const PROJECT_ICON_OPTIONS = [
 
 export function ProjectIcon({
   name,
-  className = 'w-4 h-4 text-[#9B0B5E]',
+  className = 'w-4 h-4 text-[#5B105C]',
 }: {
   name?: string;
   className?: string;

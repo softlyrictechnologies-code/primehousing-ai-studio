@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-do
 import {
   Building2,
   ClipboardCheck,
+  Database,
   ExternalLink,
   FileEdit,
   FolderKanban,
@@ -26,6 +27,7 @@ const NAV_ITEMS = [
   { to: '/admin/enquiries', label: 'Buyer Enquiries', icon: MessageSquare, end: false },
   { to: '/admin/locations', label: 'Locations & Categories', icon: MapPin, end: false },
   { to: '/admin/content', label: 'Website Content', icon: FileEdit, end: false },
+  { to: '/admin/data-cleanup', label: 'Data Cleanup', icon: Database, end: false },
 ];
 
 export function AdminLayout() {
@@ -47,18 +49,18 @@ export function AdminLayout() {
   const navClass = ({ isActive }: { isActive: boolean }) =>
     `flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
       isActive
-        ? 'bg-[#9B0B5E] text-white'
-        : 'text-[#3D4340] hover:bg-[#F7E8F1] hover:text-[#9B0B5E]'
+        ? 'bg-[#5B105C] text-white'
+        : 'text-[#3E3D52] hover:bg-[#F3EDF7] hover:text-[#5B105C]'
     }`;
 
   return (
-    <div className="min-h-screen bg-[#FAF8F9] text-[#1C1F1E] flex">
+    <div className="min-h-screen bg-[#F7F6FA] text-[#181826] flex">
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex lg:flex-col w-[260px] shrink-0 bg-white border-r border-[#EAE1E6] sticky top-0 h-screen">
-        <div className="min-h-16 px-4 py-2 flex items-center border-b border-[#EAE1E6]">
+      <aside className="hidden lg:flex lg:flex-col w-[260px] shrink-0 bg-white border-r border-[#E5E3EC] sticky top-0 h-screen">
+        <div className="min-h-16 px-4 py-2 flex items-center border-b border-[#E5E3EC]">
           <Link
             to="/admin"
-            className="flex items-center gap-2.5 min-w-0 w-full font-display text-base font-semibold text-[#9B0B5E] leading-tight"
+            className="flex items-center gap-2.5 min-w-0 w-full font-display text-base font-semibold text-[#5B105C] leading-tight"
           >
             <img
               src={LOGO_URL}
@@ -81,10 +83,10 @@ export function AdminLayout() {
           })}
         </nav>
 
-        <div className="p-3.5 border-t border-[#EAE1E6] space-y-1.5">
+        <div className="p-3.5 border-t border-[#E5E3EC] space-y-1.5">
           <Link
             to="/"
-            className="flex items-center gap-2.5 px-3.5 py-2 rounded-lg text-xs font-medium text-[#3D4340] hover:bg-[#FAF8F9]"
+            className="flex items-center gap-2.5 px-3.5 py-2 rounded-lg text-xs font-medium text-[#3E3D52] hover:bg-[#F7F6FA]"
           >
             <ExternalLink className="w-3.5 h-3.5" />
             <span>View Public Website</span>
@@ -108,11 +110,11 @@ export function AdminLayout() {
             onClick={() => setSidebarOpen(false)}
           />
           <aside className="relative w-[260px] bg-white h-full flex flex-col z-10 shadow-xl">
-            <div className="min-h-16 px-4 py-2 flex items-center justify-between gap-2 border-b border-[#EAE1E6]">
+            <div className="min-h-16 px-4 py-2 flex items-center justify-between gap-2 border-b border-[#E5E3EC]">
               <Link
                 to="/admin"
                 onClick={() => setSidebarOpen(false)}
-                className="flex items-center gap-2.5 min-w-0 flex-1 font-display text-base font-semibold text-[#9B0B5E] leading-tight"
+                className="flex items-center gap-2.5 min-w-0 flex-1 font-display text-base font-semibold text-[#5B105C] leading-tight"
               >
                 <img
                   src={LOGO_URL}
@@ -125,7 +127,7 @@ export function AdminLayout() {
                 type="button"
                 onClick={() => setSidebarOpen(false)}
                 aria-label="Close admin menu"
-                className="p-1.5 rounded-lg text-[#646B67] shrink-0"
+                className="p-1.5 rounded-lg text-[#626078] shrink-0"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -147,10 +149,10 @@ export function AdminLayout() {
                 );
               })}
             </nav>
-            <div className="p-3.5 border-t border-[#EAE1E6] space-y-1.5">
+            <div className="p-3.5 border-t border-[#E5E3EC] space-y-1.5">
               <Link
                 to="/"
-                className="flex items-center gap-2.5 px-3.5 py-2 rounded-lg text-xs font-medium text-[#3D4340] hover:bg-[#FAF8F9]"
+                className="flex items-center gap-2.5 px-3.5 py-2 rounded-lg text-xs font-medium text-[#3E3D52] hover:bg-[#F7F6FA]"
               >
                 <ExternalLink className="w-3.5 h-3.5" />
                 <span>View Public Website</span>
@@ -170,27 +172,27 @@ export function AdminLayout() {
 
       {/* Main Content Area */}
       <div className="flex-1 min-w-0 flex flex-col">
-        <header className="h-16 bg-white border-b border-[#EAE1E6] px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4 sticky top-0 z-30">
+        <header className="h-16 bg-white border-b border-[#E5E3EC] px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4 sticky top-0 z-30">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
               aria-label="Open admin menu"
-              className="lg:hidden p-2 rounded-lg text-[#1C1F1E] hover:bg-[#FAF8F9]"
+              className="lg:hidden p-2 rounded-lg text-[#181826] hover:bg-[#F7F6FA]"
             >
               <Menu className="w-5 h-5" />
             </button>
-            <div className="flex items-center gap-2 text-xs text-[#646B67] truncate">
+            <div className="flex items-center gap-2 text-xs text-[#626078] truncate">
               <span>Admin</span>
               <span aria-hidden="true">/</span>
-              <span className="font-medium text-[#1C1F1E] truncate">{activeNav.label}</span>
+              <span className="font-medium text-[#181826] truncate">{activeNav.label}</span>
             </div>
           </div>
 
           <div className="flex items-center gap-4 shrink-0">
             <div className="hidden sm:block text-right">
-              <p className="text-xs font-medium text-[#1C1F1E]">{session?.name}</p>
-              <p className="text-[11px] text-[#646B67]">{session?.email}</p>
+              <p className="text-xs font-medium text-[#181826]">{session?.name}</p>
+              <p className="text-[11px] text-[#626078]">{session?.email}</p>
             </div>
           </div>
         </header>

@@ -2,6 +2,7 @@ import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
 import { db } from '../firebase';
 import { formatFirebaseError } from './firebaseUtils';
 import { validateEmail, validateIndianMobile, validateTextLength } from '../utils/validation';
+import { buildSubmissionFingerprint, runWithSubmissionIdempotency } from '../utils/submissionIdempotency';
 
 const INQUIRIES_COLLECTION = 'inquiries';
 
@@ -51,6 +52,15 @@ export async function createInquiry({
     const cleanSource = String(source || 'website').trim().slice(0, 80);
     const cleanCategory = String(enquiryCategory || '').trim().slice(0, 120);
 
+    const fingerprint = buildSubmissionFingerprint('inquiry', {
+      name: cleanName,
+      phone: cleanPhone,
+      email: cleanEmail,
+      target: cleanProjectId || cleanPropertyId || cleanProjectSlug || cleanPropertyTitle,
+      category: cleanCategory,
+      message: cleanMessage,
+    });
+
     const payload = {
       name: cleanName,
       phone: cleanPhone,
@@ -68,52 +78,54 @@ export async function createInquiry({
       createdAt: serverTimestamp(),
     };
 
-    try {
-      // Public CREATE only: never read document before or after writing
-      const docRef = await addDoc(collection(db, INQUIRIES_COLLECTION), payload);
-      return {
-        id: docRef.id,
-        enquiryRef: docRef.id.slice(0, 10).toUpperCase(),
-      };
-    } catch (primaryError) {
-      const code = primaryError?.code || '';
-      const msg = String(primaryError?.message || '').toLowerCase();
-      const isPermissionDenied = code === 'permission-denied' || msg.includes('insufficient permissions');
-      const hasProjectFields = Boolean(
-        cleanProjectId || cleanProjectName || cleanProjectSlug || cleanCategory || cleanSource === 'project-detail'
-      );
+    return await runWithSubmissionIdempotency(fingerprint, async () => {
+      try {
+        // Public CREATE only: never read document before or after writing
+        const docRef = await addDoc(collection(db, INQUIRIES_COLLECTION), payload);
+        return {
+          id: docRef.id,
+          enquiryRef: docRef.id.slice(0, 10).toUpperCase(),
+        };
+      } catch (primaryError) {
+        const code = primaryError?.code || '';
+        const msg = String(primaryError?.message || '').toLowerCase();
+        const isPermissionDenied = code === 'permission-denied' || msg.includes('insufficient permissions');
+        const hasProjectFields = Boolean(
+          cleanProjectId || cleanProjectName || cleanProjectSlug || cleanCategory || cleanSource === 'project-detail'
+        );
 
-      if (!isPermissionDenied || !hasProjectFields) {
-        throw primaryError;
+        if (!isPermissionDenied || !hasProjectFields) {
+          throw primaryError;
+        }
+
+        // Compatibility fallback if live Firestore rules only allow the 10-key legacy inquiries schema
+        const projectPrefix = cleanProjectName
+          ? `[${cleanProjectName}${cleanCategory ? ` — ${cleanCategory}` : ''}] `
+          : '';
+        const fallbackMessage = cleanMessage.includes(cleanProjectName)
+          ? cleanMessage
+          : `${projectPrefix}${cleanMessage}`.trim().slice(0, 2000);
+
+        const legacyPayload = {
+          name: cleanName,
+          phone: cleanPhone,
+          email: cleanEmail,
+          address: cleanAddress,
+          message: fallbackMessage,
+          propertyId: cleanPropertyId || cleanProjectId || cleanProjectSlug || 'project-inquiry',
+          propertyTitle: cleanPropertyTitle || cleanProjectName || 'Project Enquiry',
+          source: 'property-detail',
+          status: 'new',
+          createdAt: serverTimestamp(),
+        };
+
+        const fallbackRef = await addDoc(collection(db, INQUIRIES_COLLECTION), legacyPayload);
+        return {
+          id: fallbackRef.id,
+          enquiryRef: fallbackRef.id.slice(0, 10).toUpperCase(),
+        };
       }
-
-      // Compatibility fallback if live Firestore rules only allow the 10-key legacy inquiries schema
-      const projectPrefix = cleanProjectName
-        ? `[${cleanProjectName}${cleanCategory ? ` — ${cleanCategory}` : ''}] `
-        : '';
-      const fallbackMessage = cleanMessage.includes(cleanProjectName)
-        ? cleanMessage
-        : `${projectPrefix}${cleanMessage}`.trim().slice(0, 2000);
-
-      const legacyPayload = {
-        name: cleanName,
-        phone: cleanPhone,
-        email: cleanEmail,
-        address: cleanAddress,
-        message: fallbackMessage,
-        propertyId: cleanPropertyId || cleanProjectId || cleanProjectSlug || 'project-inquiry',
-        propertyTitle: cleanPropertyTitle || cleanProjectName || 'Project Enquiry',
-        source: 'property-detail',
-        status: 'new',
-        createdAt: serverTimestamp(),
-      };
-
-      const fallbackRef = await addDoc(collection(db, INQUIRIES_COLLECTION), legacyPayload);
-      return {
-        id: fallbackRef.id,
-        enquiryRef: fallbackRef.id.slice(0, 10).toUpperCase(),
-      };
-    }
+    });
   } catch (error) {
     throw formatFirebaseError(error, 'createInquiry', INQUIRIES_COLLECTION);
   }

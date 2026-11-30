@@ -1,6 +1,15 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, MapPin, Phone, Mail, Search, SlidersHorizontal, ChevronDown, ChevronUp } from 'lucide-react';
+import {
+  ArrowRight,
+  ChevronDown,
+  ChevronUp,
+  Mail,
+  MapPin,
+  Phone,
+  Search,
+  SlidersHorizontal,
+} from 'lucide-react';
 import {
   DEFAULT_PROPERTY_CATEGORIES,
   EMPTY_WEBSITE_CONTENT,
@@ -189,60 +198,56 @@ export function HomePage() {
 
   return (
     <div>
-      {/* Hero Section */}
-      <section className="relative bg-[#1D0816] text-white overflow-hidden">
+      {/* Full-Bleed Hero & Search Bar (Original UI/UX preserved with updated Navy, Plum & Amber palette) */}
+      <section className="relative bg-[#13264F] text-white overflow-hidden">
         <div className="absolute inset-0">
           <ResilientImage
             src={ASSET_IMAGES.heroEstateImg}
-            alt="Panoramic view of verified green estate land"
+            alt="Panoramic view of verified prime estate land"
             loading="eager"
-            className="w-full h-full object-cover opacity-80"
+            className="w-full h-full object-cover"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#1D0816]/90 via-[#1D0816]/55 to-[#1D0816]/40" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#0F1E3F]/90 via-[#13264F]/75 to-[#13264F]/50" />
         </div>
 
-        <div className="relative max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-20 lg:py-28">
-          <div className="max-w-3xl">
+        <div className="relative max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 lg:py-24">
+          <div className="max-w-2xl mb-10">
             {content.tagline && (
-              <p className="text-xs font-medium tracking-wide text-[#F2DCE8] mb-3">
+              <p className="text-xs font-semibold tracking-wider text-[#FDBA74] uppercase mb-3">
                 {content.tagline}
               </p>
             )}
             {content.heroHeadline && (
-              <h1
-                className="font-display font-medium text-white tracking-tight leading-[1.1] mb-5"
-                style={{ fontSize: 'clamp(2.25rem, 4vw, 3.75rem)', textWrap: 'balance' }}
-              >
+              <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.5rem] font-medium text-white tracking-tight leading-[1.08] mb-5">
                 {content.heroHeadline}
               </h1>
             )}
             {content.heroSubheadline && (
-              <p className="text-base sm:text-lg text-[#EAE1E6] leading-relaxed max-w-2xl mb-8">
+              <p className="text-base sm:text-lg text-[#E5E3EC] leading-relaxed max-w-xl mb-8">
                 {content.heroSubheadline}
               </p>
             )}
             <div className="flex flex-wrap items-center gap-4">
               <Link
                 to="/properties"
-                className="inline-flex items-center gap-2 px-6 py-3 text-sm font-medium text-[#1D0816] bg-white hover:bg-[#F7E8F1] rounded-lg transition-colors"
+                className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold text-[#13264F] bg-white hover:bg-[#F3EDF7] rounded-lg transition-colors"
               >
                 <span>Explore Properties</span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
               <Link
                 to="/submit-land"
-                className="inline-flex items-center gap-2 px-6 py-3 text-sm font-medium text-white border border-white/40 hover:bg-white/10 rounded-lg transition-colors"
+                className="inline-flex items-center gap-2 px-6 py-3 text-sm font-medium text-white border border-white/35 hover:bg-white/10 rounded-lg transition-colors"
               >
                 <span>Sell Your Plots</span>
               </Link>
             </div>
           </div>
 
-          {/* Prominent Property Search Bar */}
           <form
             onSubmit={handleHeroSearch}
             noValidate
-            className="mt-12 bg-white text-[#1C1F1E] rounded-xl p-4 sm:p-5 shadow-xl border border-[#EAE1E6] space-y-4"
+            className="bg-white text-[#181826] rounded-xl p-4 sm:p-5 shadow-xl border border-[#E5E3EC] space-y-4"
           >
             {searchFilterError && (
               <div
@@ -255,30 +260,30 @@ export function HomePage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4 items-end">
               <div className="lg:col-span-4">
-                <label className="block text-xs font-medium text-[#646B67] mb-1.5">
+                <label className="block text-xs font-medium text-[#626078] mb-1.5">
                   Keyword, Locality or Ref ID
                 </label>
                 <div className="relative">
-                  <Search className="w-4 h-4 text-[#646B67] absolute left-3 top-1/2 -translate-y-1/2" />
+                  <Search className="w-4 h-4 text-[#626078] absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
                     type="text"
                     maxLength={120}
                     placeholder="Place, neighbourhood, plot or Ref ID..."
                     value={searchKeyword}
                     onChange={(e) => setSearchKeyword(e.target.value)}
-                    className="w-full pl-9 pr-3.5 py-2.5 text-sm bg-[#FAF8F9] border border-[#EAE1E6] rounded-lg focus:outline-none focus:border-[#9B0B5E]"
+                    className="w-full pl-9 pr-3.5 py-2.5 text-sm bg-[#F7F6FA] border border-[#E5E3EC] rounded-lg focus:outline-none focus:border-[#5B105C]"
                   />
                 </div>
               </div>
 
               <div className="lg:col-span-3">
-                <label className="block text-xs font-medium text-[#646B67] mb-1.5">
+                <label className="block text-xs font-medium text-[#626078] mb-1.5">
                   Location / District
                 </label>
                 <select
                   value={searchLocation}
                   onChange={(e) => setSearchLocation(e.target.value)}
-                  className="w-full px-3.5 py-2.5 text-sm bg-[#FAF8F9] border border-[#EAE1E6] rounded-lg focus:outline-none focus:border-[#9B0B5E]"
+                  className="w-full px-3.5 py-2.5 text-sm bg-[#F7F6FA] border border-[#E5E3EC] rounded-lg focus:outline-none focus:border-[#5B105C]"
                 >
                   <option value="all">All Locations</option>
                   {locationOptions.map((loc) => (
@@ -290,13 +295,13 @@ export function HomePage() {
               </div>
 
               <div className="lg:col-span-2">
-                <label className="block text-xs font-medium text-[#646B67] mb-1.5">
+                <label className="block text-xs font-medium text-[#626078] mb-1.5">
                   Property Category
                 </label>
                 <select
                   value={searchType}
                   onChange={(e) => setSearchType(e.target.value)}
-                  className="w-full px-3.5 py-2.5 text-sm bg-[#FAF8F9] border border-[#EAE1E6] rounded-lg focus:outline-none focus:border-[#9B0B5E]"
+                  className="w-full px-3.5 py-2.5 text-sm bg-[#F7F6FA] border border-[#E5E3EC] rounded-lg focus:outline-none focus:border-[#5B105C]"
                 >
                   <option value="all">All Categories</option>
                   {categories.map((cat) => (
@@ -311,9 +316,9 @@ export function HomePage() {
                 <button
                   type="button"
                   onClick={() => setShowAdvancedFilters((prev) => !prev)}
-                  className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 text-xs font-medium text-[#1C1F1E] bg-[#FAF8F9] hover:bg-[#F7E8F1] border border-[#EAE1E6] rounded-lg transition-colors h-[42px] shrink-0"
+                  className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 text-xs font-medium text-[#181826] bg-[#F7F6FA] hover:bg-[#F3EDF7] border border-[#E5E3EC] rounded-lg transition-colors h-[42px] shrink-0"
                 >
-                  <SlidersHorizontal className="w-3.5 h-3.5 text-[#9B0B5E]" />
+                  <SlidersHorizontal className="w-3.5 h-3.5 text-[#5B105C]" />
                   <span>Filters</span>
                   {showAdvancedFilters ? (
                     <ChevronUp className="w-3.5 h-3.5" />
@@ -323,7 +328,7 @@ export function HomePage() {
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-medium text-white bg-[#9B0B5E] hover:bg-[#7A084A] rounded-lg transition-colors h-[42px] whitespace-nowrap"
+                  className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold btn-brand-gradient rounded-lg h-[42px] whitespace-nowrap"
                 >
                   <Search className="w-4 h-4" />
                   <span>Search Listings</span>
@@ -332,10 +337,10 @@ export function HomePage() {
             </div>
 
             {showAdvancedFilters && (
-              <div className="pt-4 border-t border-[#EAE1E6] space-y-4">
+              <div className="pt-4 border-t border-[#E5E3EC] space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
                   <div>
-                    <label className="block text-xs font-medium text-[#646B67] mb-1">
+                    <label className="block text-xs font-medium text-[#626078] mb-1">
                       Min Price (₹)
                     </label>
                     <input
@@ -349,11 +354,11 @@ export function HomePage() {
                         setSearchMinPrice(e.target.value);
                         if (searchFilterError) setSearchFilterError('');
                       }}
-                      className="w-full px-3 py-2 text-sm bg-[#FAF8F9] border border-[#EAE1E6] rounded-lg focus:outline-none focus:border-[#9B0B5E]"
+                      className="w-full px-3 py-2 text-sm bg-[#F7F6FA] border border-[#E5E3EC] rounded-lg focus:outline-none focus:border-[#5B105C]"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-[#646B67] mb-1">
+                    <label className="block text-xs font-medium text-[#626078] mb-1">
                       Max Price (₹)
                     </label>
                     <input
@@ -367,11 +372,11 @@ export function HomePage() {
                         setSearchMaxPrice(e.target.value);
                         if (searchFilterError) setSearchFilterError('');
                       }}
-                      className="w-full px-3 py-2 text-sm bg-[#FAF8F9] border border-[#EAE1E6] rounded-lg focus:outline-none focus:border-[#9B0B5E]"
+                      className="w-full px-3 py-2 text-sm bg-[#F7F6FA] border border-[#E5E3EC] rounded-lg focus:outline-none focus:border-[#5B105C]"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-[#646B67] mb-1">
+                    <label className="block text-xs font-medium text-[#626078] mb-1">
                       Min Size (Sq. Ft.)
                     </label>
                     <input
@@ -385,11 +390,11 @@ export function HomePage() {
                         setSearchMinArea(e.target.value);
                         if (searchFilterError) setSearchFilterError('');
                       }}
-                      className="w-full px-3 py-2 text-sm bg-[#FAF8F9] border border-[#EAE1E6] rounded-lg focus:outline-none focus:border-[#9B0B5E]"
+                      className="w-full px-3 py-2 text-sm bg-[#F7F6FA] border border-[#E5E3EC] rounded-lg focus:outline-none focus:border-[#5B105C]"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-[#646B67] mb-1">
+                    <label className="block text-xs font-medium text-[#626078] mb-1">
                       Max Size (Sq. Ft.)
                     </label>
                     <input
@@ -403,17 +408,17 @@ export function HomePage() {
                         setSearchMaxArea(e.target.value);
                         if (searchFilterError) setSearchFilterError('');
                       }}
-                      className="w-full px-3 py-2 text-sm bg-[#FAF8F9] border border-[#EAE1E6] rounded-lg focus:outline-none focus:border-[#9B0B5E]"
+                      className="w-full px-3 py-2 text-sm bg-[#F7F6FA] border border-[#E5E3EC] rounded-lg focus:outline-none focus:border-[#5B105C]"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-[#646B67] mb-1">
+                    <label className="block text-xs font-medium text-[#626078] mb-1">
                       Availability
                     </label>
                     <select
                       value={searchAvailability}
                       onChange={(e) => setSearchAvailability(e.target.value)}
-                      className="w-full px-3 py-2 text-sm bg-[#FAF8F9] border border-[#EAE1E6] rounded-lg focus:outline-none focus:border-[#9B0B5E]"
+                      className="w-full px-3 py-2 text-sm bg-[#F7F6FA] border border-[#E5E3EC] rounded-lg focus:outline-none focus:border-[#5B105C]"
                     >
                       <option value="all_public">All Listings</option>
                       <option value="published">Available Only</option>
@@ -421,13 +426,13 @@ export function HomePage() {
                     </select>
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-[#646B67] mb-1">
+                    <label className="block text-xs font-medium text-[#626078] mb-1">
                       Sort By
                     </label>
                     <select
                       value={searchSort}
                       onChange={(e) => setSearchSort(e.target.value)}
-                      className="w-full px-3 py-2 text-sm bg-[#FAF8F9] border border-[#EAE1E6] rounded-lg focus:outline-none focus:border-[#9B0B5E]"
+                      className="w-full px-3 py-2 text-sm bg-[#F7F6FA] border border-[#E5E3EC] rounded-lg focus:outline-none focus:border-[#5B105C]"
                     >
                       <option value="newest">Newest Listed</option>
                       <option value="featured">Featured First</option>
@@ -440,7 +445,7 @@ export function HomePage() {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2 text-xs">
-                  <span className="text-[#646B67] font-medium">Quick Budget:</span>
+                  <span className="text-[#626078] font-medium">Quick Budget:</span>
                   {[
                     { label: 'Any', min: '', max: '' },
                     { label: 'Up to ₹50L', min: '', max: '5000000' },
@@ -456,8 +461,8 @@ export function HomePage() {
                         onClick={() => applyBudgetPreset(preset.min, preset.max)}
                         className={`px-2.5 py-1 rounded-md border transition-colors ${
                           active
-                            ? 'bg-[#9B0B5E] text-white border-[#9B0B5E]'
-                            : 'bg-[#FAF8F9] text-[#3D4340] border-[#EAE1E6] hover:border-[#9B0B5E]'
+                            ? 'bg-[#5B105C] text-white border-[#5B105C]'
+                            : 'bg-[#F7F6FA] text-[#3E3D52] border-[#E5E3EC] hover:border-[#5B105C]'
                         }`}
                       >
                         {preset.label}
@@ -475,14 +480,14 @@ export function HomePage() {
       <section className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
           <div>
-            <p className="text-xs font-medium text-[#9B0B5E] mb-1.5">Curated Portfolio</p>
-            <h2 className="font-display text-3xl font-medium text-[#1C1F1E] tracking-tight">
+            <p className="text-xs font-medium text-[#5B105C] mb-1.5">Curated Portfolio</p>
+            <h2 className="font-display text-3xl font-medium text-[#181826] tracking-tight">
               Featured Properties
             </h2>
           </div>
           <Link
             to="/properties"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-[#9B0B5E] hover:underline whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-[#5B105C] hover:underline whitespace-nowrap"
           >
             <span>Browse all listings</span>
             <ArrowRight className="w-4 h-4" />
@@ -496,11 +501,11 @@ export function HomePage() {
         ) : loading ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {[1, 2, 3].map((n) => (
-              <div key={n} className="h-[380px] rounded-xl bg-white border border-[#EAE1E6] animate-pulse" />
+              <div key={n} className="h-[380px] rounded-xl bg-white border border-[#E5E3EC] animate-pulse" />
             ))}
           </div>
         ) : featured.length === 0 ? (
-          <div className="p-8 bg-white border border-[#EAE1E6] rounded-xl text-center text-sm text-[#646B67]">
+          <div className="p-8 bg-white border border-[#E5E3EC] rounded-xl text-center text-sm text-[#626078]">
             Featured listings are currently being updated. View our full property catalogue below.
           </div>
         ) : (
@@ -517,17 +522,17 @@ export function HomePage() {
       </section>
 
       {/* Popular Locations & Property Categories */}
-      <section className="bg-white border-y border-[#EAE1E6]">
+      <section className="bg-white border-y border-[#E5E3EC]">
         <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20 grid grid-cols-1 lg:grid-cols-12 gap-12">
           <div className="lg:col-span-5">
-            <p className="text-xs font-medium text-[#9B0B5E] mb-1.5">Regional Coverage</p>
-            <h2 className="font-display text-3xl font-medium text-[#1C1F1E] tracking-tight mb-4">
+            <p className="text-xs font-medium text-[#5B105C] mb-1.5">Regional Coverage</p>
+            <h2 className="font-display text-3xl font-medium text-[#181826] tracking-tight mb-4">
               Popular Locations
             </h2>
-            <p className="text-sm text-[#646B67] leading-relaxed mb-6">
+            <p className="text-sm text-[#626078] leading-relaxed mb-6">
               Explore verified land parcels and private estates across our primary advisory districts and growth corridors.
             </p>
-            <div className="divide-y divide-[#EAE1E6] border-y border-[#EAE1E6]">
+            <div className="divide-y divide-[#E5E3EC] border-y border-[#E5E3EC]">
               {popularLocationsList.map((locName) => {
                 const locMeta = locations.find((l) => l.name === locName);
                 const plotCount = countPlotsForLocation(locName);
@@ -537,20 +542,20 @@ export function HomePage() {
                     to={`/properties?location=${encodeURIComponent(locName)}`}
                     className="flex items-center justify-between py-3.5 text-sm group"
                   >
-                    <span className="flex items-center gap-2.5 font-medium text-[#1C1F1E] group-hover:text-[#9B0B5E] transition-colors">
-                      <MapPin className="w-4 h-4 text-[#9B0B5E]/70" />
+                    <span className="flex items-center gap-2.5 font-medium text-[#181826] group-hover:text-[#5B105C] transition-colors">
+                      <MapPin className="w-4 h-4 text-[#5B105C]/70" />
                       <span>{locName}</span>
                       {locMeta && locMeta.district !== locName && (
-                        <span className="text-xs font-normal text-[#646B67]">
+                        <span className="text-xs font-normal text-[#626078]">
                           · {locMeta.district}
                         </span>
                       )}
                     </span>
-                    <span className="inline-flex items-center gap-2 text-xs text-[#646B67] tabular-nums">
+                    <span className="inline-flex items-center gap-2 text-xs text-[#626078] tabular-nums">
                       <span>
                         {plotCount} {plotCount === 1 ? 'Plot' : 'Plots'}
                       </span>
-                      <ArrowRight className="w-4 h-4 text-[#646B67] group-hover:text-[#9B0B5E] transition-colors" />
+                      <ArrowRight className="w-4 h-4 text-[#626078] group-hover:text-[#5B105C] transition-colors" />
                     </span>
                   </Link>
                 );
@@ -559,11 +564,11 @@ export function HomePage() {
           </div>
 
           <div className="lg:col-span-7">
-            <p className="text-xs font-medium text-[#9B0B5E] mb-1.5">Land Classifications</p>
-            <h2 className="font-display text-3xl font-medium text-[#1C1F1E] tracking-tight mb-4">
+            <p className="text-xs font-medium text-[#5B105C] mb-1.5">Land Classifications</p>
+            <h2 className="font-display text-3xl font-medium text-[#181826] tracking-tight mb-4">
               Property Categories
             </h2>
-            <p className="text-sm text-[#646B67] leading-relaxed mb-6">
+            <p className="text-sm text-[#626078] leading-relaxed mb-6">
               Filter directly by zoning classification and intended land use.
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -573,18 +578,18 @@ export function HomePage() {
                   <Link
                     key={cat.id}
                     to={`/properties?type=${encodeURIComponent(cat.name)}`}
-                    className="p-5 rounded-xl bg-[#FAF8F9] border border-[#EAE1E6] hover:border-[#9B0B5E] transition-colors group"
+                    className="p-5 rounded-xl bg-[#F7F6FA] border border-[#E5E3EC] hover:border-[#5B105C] transition-colors group"
                   >
                     <div className="flex items-center justify-between gap-2 mb-1.5">
-                      <h3 className="text-base font-semibold text-[#1C1F1E] group-hover:text-[#9B0B5E]">
+                      <h3 className="text-base font-semibold text-[#181826] group-hover:text-[#5B105C]">
                         {cat.name}
                       </h3>
-                      <span className="inline-flex items-center gap-1.5 text-xs text-[#646B67] tabular-nums">
+                      <span className="inline-flex items-center gap-1.5 text-xs text-[#626078] tabular-nums">
                         <span>{catCount}</span>
-                        <ArrowRight className="w-4 h-4 text-[#646B67] group-hover:text-[#9B0B5E]" />
+                        <ArrowRight className="w-4 h-4 text-[#626078] group-hover:text-[#5B105C]" />
                       </span>
                     </div>
-                    <p className="text-xs text-[#646B67] leading-relaxed">{cat.description}</p>
+                    <p className="text-xs text-[#626078] leading-relaxed">{cat.description}</p>
                   </Link>
                 );
               })}
@@ -597,14 +602,14 @@ export function HomePage() {
       <section className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
           <div>
-            <p className="text-xs font-medium text-[#9B0B5E] mb-1.5">Recently Published</p>
-            <h2 className="font-display text-3xl font-medium text-[#1C1F1E] tracking-tight">
+            <p className="text-xs font-medium text-[#5B105C] mb-1.5">Recently Published</p>
+            <h2 className="font-display text-3xl font-medium text-[#181826] tracking-tight">
               Latest Verified Listings
             </h2>
           </div>
           <Link
             to="/properties?sort=newest"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-[#9B0B5E] hover:underline whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-[#5B105C] hover:underline whitespace-nowrap"
           >
             <span>See newest additions</span>
             <ArrowRight className="w-4 h-4" />
@@ -623,24 +628,24 @@ export function HomePage() {
       </section>
 
       {/* About & Why Choose Us */}
-      <section className="bg-white border-t border-[#EAE1E6]">
+      <section className="bg-white border-t border-[#E5E3EC]">
         <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20">
           <div className="max-w-3xl mb-16">
             <div className="flex flex-col justify-center">
-              <p className="text-xs font-medium text-[#9B0B5E] mb-2">About {content.companyName}</p>
-              <h2 className="font-display text-3xl font-medium text-[#1C1F1E] tracking-tight mb-4">
+              <p className="text-xs font-medium text-[#5B105C] mb-2">About {content.companyName}</p>
+              <h2 className="font-display text-3xl font-medium text-[#181826] tracking-tight mb-4">
                 Built on verified deeds, clear boundaries, and direct counsel.
               </h2>
-              <p className="text-base text-[#3D4340] leading-relaxed mb-4">
+              <p className="text-base text-[#3E3D52] leading-relaxed mb-4">
                 {content.aboutIntro}
               </p>
-              <p className="text-sm text-[#646B67] leading-relaxed mb-6">
+              <p className="text-sm text-[#626078] leading-relaxed mb-6">
                 {content.aboutBackground}
               </p>
               <div>
                 <Link
                   to="/about"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium text-[#9B0B5E] bg-[#F7E8F1] hover:bg-[#EED4E3] rounded-lg transition-colors"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium text-[#5B105C] bg-[#F3EDF7] hover:bg-[#E6DCEF] rounded-lg transition-colors"
                 >
                   <span>Read Our Story</span>
                   <ArrowRight className="w-4 h-4" />
@@ -649,15 +654,15 @@ export function HomePage() {
             </div>
           </div>
 
-          <div className="pt-12 border-t border-[#EAE1E6]">
-            <h3 className="font-display text-2xl font-medium text-[#1C1F1E] mb-8">
+          <div className="pt-12 border-t border-[#E5E3EC]">
+            <h3 className="font-display text-2xl font-medium text-[#181826] mb-8">
               Why Landowners &amp; Buyers Choose Us
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
               {content.whyChooseUs.map((item) => (
-                <div key={item.title} className="p-5 rounded-xl bg-[#FAF8F9] border border-[#EAE1E6]">
-                  <h4 className="text-sm font-semibold text-[#1C1F1E] mb-2">{item.title}</h4>
-                  <p className="text-xs text-[#646B67] leading-relaxed">{item.description}</p>
+                <div key={item.title} className="p-5 rounded-xl bg-[#F7F6FA] border border-[#E5E3EC]">
+                  <h4 className="text-sm font-semibold text-[#181826] mb-2">{item.title}</h4>
+                  <p className="text-xs text-[#626078] leading-relaxed">{item.description}</p>
                 </div>
               ))}
             </div>
@@ -666,27 +671,29 @@ export function HomePage() {
       </section>
 
       {/* Landowner CTA Banner */}
-      <section className="bg-[#9B0B5E] text-white">
+      <section className="bg-gradient-to-r from-[#4B0B4E] via-[#371652] to-[#13264F] text-white">
         <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-16 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
           <div className="max-w-2xl">
-            <p className="text-xs font-medium text-[#E7BBD4] mb-2">For Property &amp; Land Owners</p>
+            <p className="text-xs font-semibold tracking-wider uppercase text-[#FDBA74] mb-2">
+              For Property &amp; Land Owners
+            </p>
             <h2 className="font-display text-3xl font-medium tracking-tight mb-3">
               Submit your land for verification and private buyer placement.
             </h2>
-            <p className="text-sm text-[#F5E6EF] leading-relaxed">
+            <p className="text-sm text-[#E9E2F5] leading-relaxed">
               Share your parcel details, location, and supporting documentation privately with our review desk. Approved listings are presented cleanly to serious buyers without exposing your personal contact details publicly.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-4 shrink-0">
             <Link
               to="/submit-land"
-              className="px-6 py-3 text-sm font-medium text-[#9B0B5E] bg-white hover:bg-[#F7E8F1] rounded-lg transition-colors whitespace-nowrap"
+              className="px-6 py-3 text-sm font-semibold btn-brand-gradient rounded-lg shadow-sm whitespace-nowrap"
             >
               Sell Your Plots
             </Link>
             <Link
               to="/contact"
-              className="px-6 py-3 text-sm font-medium text-white border border-white/30 hover:bg-white/10 rounded-lg transition-colors whitespace-nowrap"
+              className="px-6 py-3 text-sm font-medium text-white border border-white/35 hover:bg-white/10 rounded-lg transition-colors whitespace-nowrap"
             >
               Contact Our Team
             </Link>
@@ -695,40 +702,40 @@ export function HomePage() {
       </section>
 
       {/* Direct Contact Strip */}
-      <section className="bg-[#FAF8F9] border-t border-[#EAE1E6]">
+      <section className="bg-[#F7F6FA] border-t border-[#E5E3EC]">
         <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div>
-            <h3 className="font-display text-xl font-medium text-[#1C1F1E]">
+            <h3 className="font-display text-xl font-medium text-[#181826]">
               Speak with an Estates Advisor
             </h3>
-            <p className="text-sm text-[#646B67] mt-1">{content.contactAddress}</p>
+            <p className="text-sm text-[#626078] mt-1">{content.contactAddress}</p>
           </div>
-          <div className="flex flex-wrap items-center gap-6 text-sm text-[#1C1F1E]">
+          <div className="flex flex-wrap items-center gap-6 text-sm text-[#181826]">
             {sanitizeTelHref(content.contactPhone) ? (
               <a
                 href={sanitizeTelHref(content.contactPhone)}
-                className="inline-flex items-center gap-2 font-medium hover:text-[#9B0B5E]"
+                className="inline-flex items-center gap-2 font-medium hover:text-[#5B105C]"
               >
-                <Phone className="w-4 h-4 text-[#9B0B5E]" />
+                <Phone className="w-4 h-4 text-[#5B105C]" />
                 <span>{content.contactPhone}</span>
               </a>
             ) : content.contactPhone ? (
               <span className="inline-flex items-center gap-2 font-medium">
-                <Phone className="w-4 h-4 text-[#9B0B5E]" />
+                <Phone className="w-4 h-4 text-[#5B105C]" />
                 <span>{content.contactPhone}</span>
               </span>
             ) : null}
             {sanitizeMailtoHref(content.contactEmail) ? (
               <a
                 href={sanitizeMailtoHref(content.contactEmail)}
-                className="inline-flex items-center gap-2 font-medium hover:text-[#9B0B5E]"
+                className="inline-flex items-center gap-2 font-medium hover:text-[#5B105C]"
               >
-                <Mail className="w-4 h-4 text-[#9B0B5E]" />
+                <Mail className="w-4 h-4 text-[#5B105C]" />
                 <span>{content.contactEmail}</span>
               </a>
             ) : content.contactEmail ? (
               <span className="inline-flex items-center gap-2 font-medium">
-                <Mail className="w-4 h-4 text-[#9B0B5E]" />
+                <Mail className="w-4 h-4 text-[#5B105C]" />
                 <span>{content.contactEmail}</span>
               </span>
             ) : null}

@@ -65,8 +65,8 @@ export function PublicLayout() {
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
     `whitespace-nowrap shrink-0 text-sm font-medium transition-colors py-1 border-b-2 ${
       isActive
-        ? 'text-[#9B0B5E] border-[#9B0B5E]'
-        : 'text-[#3D4340] border-transparent hover:text-[#9B0B5E] hover:border-[#9B0B5E]/40'
+        ? 'text-[#5B105C] border-[#5B105C]'
+        : 'text-[#3E3D52] border-transparent hover:text-[#5B105C] hover:border-[#5B105C]/40'
     }`;
 
   const isPropertiesSectionActive =
@@ -75,9 +75,9 @@ export function PublicLayout() {
     location.pathname.startsWith('/submit-land');
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF8F9] text-[#1C1F1E]">
+    <div className="min-h-screen flex flex-col bg-[#F7F6FA] text-[#181826]">
       {/* Sticky Top Bar following strict 3-zone contract */}
-      <header className="sticky top-0 z-40 bg-[#FFFFFF]/95 backdrop-blur-sm border-b border-[#EAE1E6]">
+      <header className="sticky top-0 z-40 bg-[#FFFFFF]/95 backdrop-blur-sm border-b border-[#E5E3EC]">
         <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 h-[92px] sm:h-[120px] flex items-center justify-between gap-8">
           {/* Zone 1: Brand Logo */}
           <Link to="/" className="inline-flex items-center shrink-0">
@@ -109,8 +109,8 @@ export function PublicLayout() {
                   className={() =>
                     `whitespace-nowrap shrink-0 text-sm font-medium transition-colors py-1 border-b-2 ${
                       isPropertiesSectionActive
-                        ? 'text-[#9B0B5E] border-[#9B0B5E]'
-                        : 'text-[#3D4340] border-transparent hover:text-[#9B0B5E] hover:border-[#9B0B5E]/40'
+                        ? 'text-[#5B105C] border-[#5B105C]'
+                        : 'text-[#3E3D52] border-transparent hover:text-[#5B105C] hover:border-[#5B105C]/40'
                     }`
                   }
                 >
@@ -121,7 +121,7 @@ export function PublicLayout() {
                   aria-label="Toggle Properties menu"
                   aria-expanded={desktopPropsOpen}
                   onClick={() => setDesktopPropsOpen((prev) => !prev)}
-                  className="p-0.5 text-[#3D4340] hover:text-[#9B0B5E]"
+                  className="p-0.5 text-[#3E3D52] hover:text-[#5B105C]"
                 >
                   <ChevronDown
                     className={`w-3.5 h-3.5 transition-transform duration-150 ${
@@ -133,7 +133,7 @@ export function PublicLayout() {
 
               {desktopPropsOpen && (
                 <div className="absolute left-0 top-full pt-2 w-56 z-50">
-                  <div className="bg-white border border-[#EAE1E6] rounded-xl shadow-lg py-1.5">
+                  <div className="bg-white border border-[#E5E3EC] rounded-xl shadow-lg py-1.5">
                     {/* Option 1: Projects (Nested Hover & Click Dropdown) */}
                     <div
                       className="relative"
@@ -144,17 +144,17 @@ export function PublicLayout() {
                         type="button"
                         onClick={() => setDesktopProjectsOpen((prev) => !prev)}
                         aria-expanded={desktopProjectsOpen}
-                        className="w-full px-4 py-2.5 text-left text-sm font-medium text-[#1C1F1E] hover:bg-[#FAF8F9] hover:text-[#9B0B5E] flex items-center justify-between gap-2 transition-colors"
+                        className="w-full px-4 py-2.5 text-left text-sm font-medium text-[#181826] hover:bg-[#F7F6FA] hover:text-[#5B105C] flex items-center justify-between gap-2 transition-colors"
                       >
                         <span>Projects</span>
-                        <ChevronRight className="w-4 h-4 text-[#646B67]" />
+                        <ChevronRight className="w-4 h-4 text-[#626078]" />
                       </button>
 
                       {desktopProjectsOpen && (
                         <div className="absolute left-full top-0 pl-1.5 w-64 z-50">
-                          <div className="bg-white border border-[#EAE1E6] rounded-xl shadow-lg py-1.5 max-h-80 overflow-y-auto">
+                          <div className="bg-white border border-[#E5E3EC] rounded-xl shadow-lg py-1.5 max-h-80 overflow-y-auto">
                             {publishedProjects.length === 0 ? (
-                              <div className="px-4 py-2.5 text-xs text-[#646B67]">
+                              <div className="px-4 py-2.5 text-xs text-[#626078]">
                                 No published projects available
                               </div>
                             ) : (
@@ -162,7 +162,7 @@ export function PublicLayout() {
                                 <Link
                                   key={project.id}
                                   to={`/projects/${project.slug}`}
-                                  className="block px-4 py-2.5 text-sm font-medium text-[#1C1F1E] hover:bg-[#F7E8F1] hover:text-[#9B0B5E] transition-colors truncate"
+                                  className="block px-4 py-2.5 text-sm font-medium text-[#181826] hover:bg-[#F3EDF7] hover:text-[#5B105C] transition-colors truncate"
                                 >
                                   {project.name}
                                 </Link>
@@ -176,7 +176,7 @@ export function PublicLayout() {
                     {/* Option 2: Resale Plots */}
                     <Link
                       to="/properties"
-                      className="block px-4 py-2.5 text-sm font-medium text-[#1C1F1E] hover:bg-[#FAF8F9] hover:text-[#9B0B5E] transition-colors"
+                      className="block px-4 py-2.5 text-sm font-medium text-[#181826] hover:bg-[#F7F6FA] hover:text-[#5B105C] transition-colors"
                     >
                       Resale Plots
                     </Link>
@@ -197,7 +197,7 @@ export function PublicLayout() {
           <div className="flex items-center gap-3 shrink-0">
             <Link
               to="/submit-land"
-              className="hidden sm:inline-flex items-center justify-center px-4 py-2 text-xs font-medium text-white bg-[#9B0B5E] hover:bg-[#7A084A] rounded-lg transition-colors whitespace-nowrap shrink-0"
+              className="hidden sm:inline-flex items-center justify-center px-5 py-2.5 text-xs font-semibold btn-brand-gradient rounded-lg shadow-xs whitespace-nowrap shrink-0"
             >
               Sell Your Plots
             </Link>
@@ -205,7 +205,7 @@ export function PublicLayout() {
               type="button"
               onClick={() => setMobileMenuOpen((prev) => !prev)}
               aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-              className="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-lg text-[#1C1F1E] hover:bg-[#FAF8F9]"
+              className="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-lg text-[#181826] hover:bg-[#F7F6FA]"
             >
               {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
@@ -214,21 +214,21 @@ export function PublicLayout() {
 
         {/* Mobile Drawer */}
         {mobileMenuOpen && (
-          <div className="md:hidden bg-white border-b border-[#EAE1E6] px-4 py-4 space-y-1.5 max-h-[80vh] overflow-y-auto">
+          <div className="md:hidden bg-white border-b border-[#E5E3EC] px-4 py-4 space-y-1.5 max-h-[80vh] overflow-y-auto">
             <NavLink
               to="/"
               end
-              className="block px-3 py-2.5 rounded-lg text-sm font-medium text-[#1C1F1E] hover:bg-[#FAF8F9]"
+              className="block px-3 py-2.5 rounded-lg text-sm font-medium text-[#181826] hover:bg-[#F7F6FA]"
             >
               Home
             </NavLink>
 
             {/* Mobile Properties Expandable Dropdown */}
-            <div className="rounded-lg border border-[#EAE1E6]/70 bg-[#FAF8F9]/50">
+            <div className="rounded-lg border border-[#E5E3EC]/70 bg-[#F7F6FA]/50">
               <div className="flex items-center justify-between pr-2">
                 <NavLink
                   to="/properties"
-                  className="flex-1 px-3 py-2.5 text-sm font-medium text-[#1C1F1E] hover:text-[#9B0B5E]"
+                  className="flex-1 px-3 py-2.5 text-sm font-medium text-[#181826] hover:text-[#5B105C]"
                 >
                   Properties
                 </NavLink>
@@ -237,7 +237,7 @@ export function PublicLayout() {
                   onClick={() => setMobilePropsOpen((prev) => !prev)}
                   aria-label="Toggle Properties submenu"
                   aria-expanded={mobilePropsOpen}
-                  className="p-2 text-[#3D4340]"
+                  className="p-2 text-[#3E3D52]"
                 >
                   <ChevronDown
                     className={`w-4 h-4 transition-transform ${mobilePropsOpen ? 'rotate-180' : ''}`}
@@ -246,14 +246,14 @@ export function PublicLayout() {
               </div>
 
               {mobilePropsOpen && (
-                <div className="pl-3 pr-2 pb-2.5 space-y-1.5 border-t border-[#EAE1E6]">
+                <div className="pl-3 pr-2 pb-2.5 space-y-1.5 border-t border-[#E5E3EC]">
                   {/* Mobile Projects Dropdown */}
                   <div>
                     <button
                       type="button"
                       onClick={() => setMobileProjectsOpen((prev) => !prev)}
                       aria-expanded={mobileProjectsOpen}
-                      className="w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium text-[#9B0B5E] hover:bg-white"
+                      className="w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium text-[#5B105C] hover:bg-white"
                     >
                       <span>Projects</span>
                       <ChevronDown
@@ -264,9 +264,9 @@ export function PublicLayout() {
                     </button>
 
                     {mobileProjectsOpen && (
-                      <div className="pl-3 mt-1 space-y-1 border-l border-[#D7C8D1] ml-3">
+                      <div className="pl-3 mt-1 space-y-1 border-l border-[#D2CEDE] ml-3">
                         {publishedProjects.length === 0 ? (
-                          <span className="block px-3 py-1.5 text-xs text-[#646B67]">
+                          <span className="block px-3 py-1.5 text-xs text-[#626078]">
                             No published projects
                           </span>
                         ) : (
@@ -274,7 +274,7 @@ export function PublicLayout() {
                             <Link
                               key={project.id}
                               to={`/projects/${project.slug}`}
-                              className="block px-3 py-2 rounded-lg text-sm font-medium text-[#1C1F1E] hover:bg-[#F7E8F1] hover:text-[#9B0B5E]"
+                              className="block px-3 py-2 rounded-lg text-sm font-medium text-[#181826] hover:bg-[#F3EDF7] hover:text-[#5B105C]"
                             >
                               {project.name}
                             </Link>
@@ -287,7 +287,7 @@ export function PublicLayout() {
                   {/* Mobile Resale Plots */}
                   <NavLink
                     to="/properties"
-                    className="block px-3 py-2 rounded-lg text-sm font-medium text-[#9B0B5E] bg-[#F7E8F1]"
+                    className="block px-3 py-2 rounded-lg text-sm font-medium text-[#5B105C] bg-[#F3EDF7]"
                   >
                     Resale Plots
                   </NavLink>
@@ -297,13 +297,13 @@ export function PublicLayout() {
 
             <NavLink
               to="/about"
-              className="block px-3 py-2.5 rounded-lg text-sm font-medium text-[#1C1F1E] hover:bg-[#FAF8F9]"
+              className="block px-3 py-2.5 rounded-lg text-sm font-medium text-[#181826] hover:bg-[#F7F6FA]"
             >
               About Us
             </NavLink>
             <NavLink
               to="/contact"
-              className="block px-3 py-2.5 rounded-lg text-sm font-medium text-[#1C1F1E] hover:bg-[#FAF8F9]"
+              className="block px-3 py-2.5 rounded-lg text-sm font-medium text-[#181826] hover:bg-[#F7F6FA]"
             >
               Contact Us
             </NavLink>
@@ -318,7 +318,7 @@ export function PublicLayout() {
       <SocialSidebar contactPhone={content.contactPhone} />
 
       {/* Quiet Editorial Footer */}
-      <footer className="bg-[#1D0816] text-[#EAE1E6] border-t border-[#2B302E]">
+      <footer className="bg-[#13264F] text-[#E5E3EC] border-t border-[#1D3566]">
         <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-14">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 pb-10 border-b border-white/10">
             <div>
@@ -326,20 +326,20 @@ export function PublicLayout() {
                 <img
                   src={LOGO_URL}
                   alt="PRIME HOUSING logo"
-                  className="h-9 w-auto object-contain shrink-0"
+                  className="h-9 w-auto object-contain shrink-0 bg-white/95 rounded-md p-1"
                 />
                 <p className="font-display text-xl font-semibold text-white">
                   {displayBrandName}
                 </p>
               </div>
               {content.tagline && (
-                <p className="text-sm text-[#A3ABA6] leading-relaxed">{content.tagline}</p>
+                <p className="text-sm text-[#B8C0D4] leading-relaxed">{content.tagline}</p>
               )}
             </div>
 
             <div>
-              <h3 className="text-xs font-semibold tracking-wider text-white mb-4">Navigation</h3>
-              <ul className="space-y-2.5 text-sm text-[#A3ABA6]">
+              <h3 className="text-xs font-semibold tracking-wider text-[#FDBA74] mb-4">Navigation</h3>
+              <ul className="space-y-2.5 text-sm text-[#B8C0D4]">
                 <li>
                   <Link to="/" className="hover:text-white transition-colors">
                     Home
@@ -379,10 +379,10 @@ export function PublicLayout() {
             </div>
 
             <div>
-              <h3 className="text-xs font-semibold tracking-wider text-white mb-4">
+              <h3 className="text-xs font-semibold tracking-wider text-[#FDBA74] mb-4">
                 Popular Locations
               </h3>
-              <ul className="space-y-2.5 text-sm text-[#A3ABA6]">
+              <ul className="space-y-2.5 text-sm text-[#B8C0D4]">
                 {content.popularLocationNames.slice(0, 5).map((loc) => (
                   <li key={loc}>
                     <Link
@@ -397,10 +397,10 @@ export function PublicLayout() {
             </div>
 
             <div>
-              <h3 className="text-xs font-semibold tracking-wider text-white mb-4">
+              <h3 className="text-xs font-semibold tracking-wider text-[#FDBA74] mb-4">
                 Advisory Office
               </h3>
-              <div className="space-y-2.5 text-sm text-[#A3ABA6]">
+              <div className="space-y-2.5 text-sm text-[#B8C0D4]">
                 {content.contactAddress && <p>{content.contactAddress}</p>}
                 {content.contactPhone && (
                   <p>
@@ -431,13 +431,13 @@ export function PublicLayout() {
                   </p>
                 )}
                 {content.officeHours && (
-                  <p className="text-xs text-[#7D8580]">{content.officeHours}</p>
+                  <p className="text-xs text-[#94A0BA]">{content.officeHours}</p>
                 )}
               </div>
             </div>
           </div>
 
-          <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#7D8580]">
+          <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#94A0BA]">
             <p>
               © {new Date().getFullYear()} {displayBrandName}. All rights reserved.
             </p>
