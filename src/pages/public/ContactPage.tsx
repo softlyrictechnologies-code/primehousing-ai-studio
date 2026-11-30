@@ -244,9 +244,6 @@ export function ContactPage() {
               <p className="text-sm text-[#3D4340]">
                 Thank you for contacting {content.companyName}. Our team will respond during office hours.
               </p>
-              <p className="text-xs font-mono text-[#9B0B5E] font-medium">
-                Enquiry Reference: {submittedRef}
-              </p>
               <button
                 type="button"
                 onClick={() => setSubmittedRef(null)}

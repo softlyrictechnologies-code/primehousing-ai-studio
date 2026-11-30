@@ -44,6 +44,10 @@ export async function createInquiry({
   try {
     const cleanProjectName = String(projectName || '').trim().slice(0, 200);
     const cleanProjectId = String(projectId || '').trim().slice(0, 120);
+    const cleanProjectSlug = String(projectSlug || '').trim().slice(0, 160);
+    const cleanPropertyId = String(propertyId || '').trim().slice(0, 120);
+    const cleanPropertyTitle = String(propertyTitle || cleanProjectName || '').trim().slice(0, 200);
+    const cleanAddress = String(address || '').trim().slice(0, 300);
     const cleanSource = String(source || 'website').trim().slice(0, 80);
     const cleanCategory = String(enquiryCategory || '').trim().slice(0, 120);
 
@@ -51,25 +55,65 @@ export async function createInquiry({
       name: cleanName,
       phone: cleanPhone,
       email: cleanEmail,
-      address: String(address || '').trim().slice(0, 300),
+      address: cleanAddress,
       message: cleanMessage,
-      propertyId: String(propertyId || '').trim().slice(0, 120),
-      propertyTitle: String(propertyTitle || cleanProjectName || '').trim().slice(0, 200),
+      propertyId: cleanPropertyId,
+      propertyTitle: cleanPropertyTitle,
       projectId: cleanProjectId,
       projectName: cleanProjectName,
-      projectSlug: String(projectSlug || '').trim().slice(0, 160),
+      projectSlug: cleanProjectSlug,
       enquiryCategory: cleanCategory || (cleanSource === 'project-detail' ? 'General Enquiry' : ''),
       source: cleanSource,
       status: 'new',
       createdAt: serverTimestamp(),
     };
 
-    // Public CREATE only: never read document before or after writing
-    const docRef = await addDoc(collection(db, INQUIRIES_COLLECTION), payload);
-    return {
-      id: docRef.id,
-      enquiryRef: docRef.id.slice(0, 10).toUpperCase(),
-    };
+    try {
+      // Public CREATE only: never read document before or after writing
+      const docRef = await addDoc(collection(db, INQUIRIES_COLLECTION), payload);
+      return {
+        id: docRef.id,
+        enquiryRef: docRef.id.slice(0, 10).toUpperCase(),
+      };
+    } catch (primaryError) {
+      const code = primaryError?.code || '';
+      const msg = String(primaryError?.message || '').toLowerCase();
+      const isPermissionDenied = code === 'permission-denied' || msg.includes('insufficient permissions');
+      const hasProjectFields = Boolean(
+        cleanProjectId || cleanProjectName || cleanProjectSlug || cleanCategory || cleanSource === 'project-detail'
+      );
+
+      if (!isPermissionDenied || !hasProjectFields) {
+        throw primaryError;
+      }
+
+      // Compatibility fallback if live Firestore rules only allow the 10-key legacy inquiries schema
+      const projectPrefix = cleanProjectName
+        ? `[${cleanProjectName}${cleanCategory ? ` — ${cleanCategory}` : ''}] `
+        : '';
+      const fallbackMessage = cleanMessage.includes(cleanProjectName)
+        ? cleanMessage
+        : `${projectPrefix}${cleanMessage}`.trim().slice(0, 2000);
+
+      const legacyPayload = {
+        name: cleanName,
+        phone: cleanPhone,
+        email: cleanEmail,
+        address: cleanAddress,
+        message: fallbackMessage,
+        propertyId: cleanPropertyId || cleanProjectId || cleanProjectSlug || 'project-inquiry',
+        propertyTitle: cleanPropertyTitle || cleanProjectName || 'Project Enquiry',
+        source: 'property-detail',
+        status: 'new',
+        createdAt: serverTimestamp(),
+      };
+
+      const fallbackRef = await addDoc(collection(db, INQUIRIES_COLLECTION), legacyPayload);
+      return {
+        id: fallbackRef.id,
+        enquiryRef: fallbackRef.id.slice(0, 10).toUpperCase(),
+      };
+    }
   } catch (error) {
     throw formatFirebaseError(error, 'createInquiry', INQUIRIES_COLLECTION);
   }

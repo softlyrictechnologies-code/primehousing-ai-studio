@@ -396,10 +396,6 @@ export function SubmitLandPage() {
             Thank you, {ownerName}. Your land details have been securely logged as{' '}
             <span className="font-medium text-[#1C1F1E]">Pending Verification</span>. Our team will verify ownership documentation and road access before publishing any listing.
           </p>
-          <div className="py-2.5 px-4 bg-[#FBF4F8] border border-[#9B0B5E]/20 rounded-lg inline-block">
-            <span className="text-xs text-[#646B67] mr-2">Submission Reference:</span>
-            <span className="text-sm font-mono font-semibold text-[#9B0B5E]">{submittedRef}</span>
-          </div>
           <div className="pt-4 flex flex-wrap justify-center gap-3">
             <Link
               to="/properties"

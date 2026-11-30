@@ -23,6 +23,7 @@ const state = vi.hoisted(() => {
     deletedStoragePaths: [] as string[],
     uploadedStoragePaths: [] as string[],
     lastWrites: [] as Array<{ op: string; path: string; data: Record<string, unknown> }>,
+    rejectInquiryProjectFields: false,
   };
 
   return {
@@ -43,6 +44,7 @@ const state = vi.hoisted(() => {
       hooks.deletedStoragePaths.length = 0;
       hooks.uploadedStoragePaths.length = 0;
       hooks.lastWrites.length = 0;
+      hooks.rejectInquiryProjectFields = false;
     },
   };
 });
@@ -182,6 +184,17 @@ vi.mock('firebase/firestore', () => {
     if (
       state.hooks.permissionDeniedCollections.has(colRef.colName) ||
       state.hooks.permissionDeniedOps.has(`addDoc:${colRef.colName}`)
+    ) {
+      throw makePermissionError();
+    }
+    if (
+      colRef.colName === 'inquiries' &&
+      state.hooks.rejectInquiryProjectFields &&
+      ('projectId' in data ||
+        'projectName' in data ||
+        'projectSlug' in data ||
+        'enquiryCategory' in data ||
+        data.source === 'project-detail')
     ) {
       throw makePermissionError();
     }
@@ -539,6 +552,29 @@ describe('Backend & Firebase Service Audit Suite', () => {
           source: 'project-detail',
         })
       ).rejects.toThrow('Missing or insufficient permissions on "inquiries".');
+      state.hooks.permissionDeniedCollections.delete('inquiries');
+
+      // When undeployed legacy server rules reject new project fields, fallback succeeds cleanly
+      state.hooks.rejectInquiryProjectFields = true;
+      const fallbackRes = await createInquiry({
+        name: 'Arjun',
+        phone: '9042461234',
+        projectId: 'thangaraj-city',
+        projectName: 'THANGARAJ CITY',
+        projectSlug: 'thangaraj-city',
+        propertyTitle: 'THANGARAJ CITY — Plot Availability',
+        enquiryCategory: 'Plot Availability',
+        message: '[Plot Availability] Looking for a corner plot.',
+        source: 'project-detail',
+      });
+      expect(fallbackRes.id).toBeTruthy();
+      const legacyWrite = state.hooks.lastWrites.find(
+        (w) => w.path === `inquiries/${fallbackRes.id}`
+      );
+      expect(legacyWrite?.data.source).toBe('property-detail');
+      expect(legacyWrite?.data.propertyId).toBe('thangaraj-city');
+      expect(legacyWrite?.data.projectId).toBeUndefined();
+      expect(legacyWrite?.data.message).toContain('THANGARAJ CITY');
     });
 
     it('creates contactMessages matching exact firestore.rules whitelist & bounds', async () => {
