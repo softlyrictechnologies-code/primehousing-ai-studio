@@ -436,9 +436,6 @@ export function PropertyDetailsPage() {
                 <p className="text-xs text-[#3D4340] leading-relaxed">
                   An advisor has received your enquiry for {property.title} and will reach out by phone or email shortly.
                 </p>
-                <p className="text-xs font-mono text-[#9B0B5E] font-medium">
-                  Reference: {submittedRef}
-                </p>
                 <button
                   type="button"
                   onClick={() => setSubmittedRef(null)}

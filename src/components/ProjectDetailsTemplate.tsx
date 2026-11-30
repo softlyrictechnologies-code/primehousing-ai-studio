@@ -1544,9 +1544,6 @@ export function ProjectDetailsTemplate({
                 <h3 style={HEADING_FONT} className="text-xl font-bold text-[#240A1B]">
                   Enquiry Submitted
                 </h3>
-                <p className="text-xs text-[#63555D]">
-                  Reference: <span className="font-mono font-bold text-[#240A1B]">{submittedRef}</span>
-                </p>
                 <p className="text-xs text-[#63555D] leading-relaxed max-w-sm mx-auto">
                   Thank you for your interest in {project.name}. Our team will get in touch with you shortly.
                 </p>

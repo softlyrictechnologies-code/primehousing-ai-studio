@@ -168,9 +168,6 @@ export function EnquiryModal({ property, onClose }: EnquiryModalProps) {
                 Thank you, {buyerName}. Our advisory team has logged your enquiry for{' '}
                 <span className="font-medium text-[#1C1F1E]">{property.title}</span>.
               </p>
-              <p className="text-xs font-mono bg-[#FAF8F9] border border-[#EAE1E6] rounded-lg py-2 px-3 inline-block text-[#9B0B5E]">
-                Reference: {submittedRef}
-              </p>
               <div className="pt-3">
                 <button
                   type="button"
