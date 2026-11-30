@@ -28,6 +28,7 @@ import type {
 import { createEmptyNearbyPlaces, createEmptyProject } from '../data/initialProjects';
 import { slugifyProjectName } from '../services/projectService';
 import { deleteStorageFile, uploadProjectAsset } from '../services/storageService';
+import { sanitizeImageUrl, sanitizeSafeUrl } from '../utils/urlSecurity';
 import {
   applyAmenityTitleChange,
   getAmenityDisplayAsset,
@@ -35,6 +36,13 @@ import {
   revertAmenityToAutoImage,
 } from '../utils/amenityImageResolver';
 import { PROJECT_ICON_OPTIONS, ProjectIcon } from './ProjectIcon';
+import { sanitizeTelHref } from '../utils/urlSecurity';
+import {
+  validateEmail,
+  validateSlug,
+  validateTextLength,
+  validateUrl,
+} from '../utils/validation';
 
 type TabKey =
   | 'basic'
@@ -182,11 +190,11 @@ function SingleImageUploader({
         </div>
       )}
 
-      {asset?.url ? (
+      {asset?.url && sanitizeImageUrl(asset.url) ? (
         <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-start">
           <div className="sm:col-span-5 rounded-lg overflow-hidden border border-[#EAE1E6] bg-white aspect-[4/3]">
             <img
-              src={asset.url}
+              src={sanitizeImageUrl(asset.url)}
               alt={asset.altText || label}
               referrerPolicy="no-referrer"
               className="w-full h-full object-contain bg-white"
@@ -348,15 +356,22 @@ function SingleDocumentUploader({
       {docAsset?.url ? (
         <div className="space-y-3 bg-white p-3.5 rounded-lg border border-[#EAE1E6]">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <a
-              href={docAsset.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#9B0B5E] hover:underline"
-            >
-              <FileText className="w-4 h-4" />
-              <span>Preview / Open Uploaded File</span>
-            </a>
+            {sanitizeSafeUrl(docAsset.url) ? (
+              <a
+                href={sanitizeSafeUrl(docAsset.url)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-[#9B0B5E] hover:underline"
+              >
+                <FileText className="w-4 h-4" />
+                <span>Preview / Open Uploaded File</span>
+              </a>
+            ) : (
+              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#646B67]">
+                <FileText className="w-4 h-4" />
+                <span>Invalid document URL</span>
+              </span>
+            )}
             <label className="inline-flex items-center gap-1.5 text-xs text-[#3D4340] cursor-pointer">
               <input
                 type="checkbox"
@@ -422,12 +437,29 @@ export function ProjectFormModal({
   const [uploadProgress, setUploadProgress] = useState(0);
   const [uploadNotice, setUploadNotice] = useState('');
   const [error, setError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<
+    Partial<
+      Record<
+        'name' | 'slug' | 'plotViewUrl' | 'googleMapsUrl' | 'contactEmail' | 'contactPhone',
+        string
+      >
+    >
+  >({});
   const [savingAction, setSavingAction] = useState<string | null>(null);
+  const submitLockRef = useRef(false);
+  const nameInputRef = useRef<HTMLInputElement>(null);
+  const slugInputRef = useRef<HTMLInputElement>(null);
+  const plotViewUrlInputRef = useRef<HTMLInputElement>(null);
+  const mapsUrlInputRef = useRef<HTMLInputElement>(null);
+  const contactPhoneInputRef = useRef<HTMLInputElement>(null);
+  const contactEmailInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!open) return;
     setActiveTab('basic');
     setError('');
+    setFieldErrors({});
+    submitLockRef.current = false;
     setUploadNotice('');
     setUploadingSlot(null);
     setUploadProgress(0);
@@ -622,13 +654,91 @@ export function ProjectFormModal({
     }
   };
 
+  const clearProjectFieldError = (
+    field: 'name' | 'slug' | 'plotViewUrl' | 'googleMapsUrl' | 'contactEmail' | 'contactPhone'
+  ) => {
+    setFieldErrors((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+  };
+
   const handleSaveWithStatus = async (nextStatus?: ProjectStatus, actionLabel = 'save') => {
-    if (savingAction || uploadingSlot) return;
+    if (savingAction || uploadingSlot || submitLockRef.current) return;
     setError('');
 
-    if (!form.name.trim()) {
-      setActiveTab('basic');
-      setError('Project Name is required before saving.');
+    const nextErrors: Partial<
+      Record<
+        'name' | 'slug' | 'plotViewUrl' | 'googleMapsUrl' | 'contactEmail' | 'contactPhone',
+        string
+      >
+    > = {};
+
+    const nameRes = validateTextLength(form.name, 'Project Name', {
+      required: true,
+      min: 2,
+      max: 160,
+    });
+    if (!nameRes.valid) nextErrors.name = nameRes.error;
+
+    if (form.slug.trim()) {
+      const slugRes = validateSlug(form.slug, { required: false, label: 'Project URL slug' });
+      if (!slugRes.valid) nextErrors.slug = slugRes.error;
+    }
+
+    if ((form.plotViewUrl || '').trim()) {
+      const plotUrlRes = validateUrl(form.plotViewUrl, 'Plot View URL', {
+        required: false,
+        allowRelative: false,
+      });
+      if (!plotUrlRes.valid) nextErrors.plotViewUrl = plotUrlRes.error;
+    }
+
+    if (form.routeMap.googleMapsUrl.trim()) {
+      const mapsRes = validateUrl(form.routeMap.googleMapsUrl, 'Google Maps URL', {
+        required: false,
+        allowRelative: false,
+      });
+      if (!mapsRes.valid) nextErrors.googleMapsUrl = mapsRes.error;
+    }
+
+    if (form.contactEmail.trim()) {
+      const emailRes = validateEmail(form.contactEmail, {
+        required: false,
+        label: 'project contact email',
+      });
+      if (!emailRes.valid) nextErrors.contactEmail = emailRes.error;
+    }
+
+    if (form.contactPhone.trim()) {
+      if (!sanitizeTelHref(form.contactPhone)) {
+        nextErrors.contactPhone =
+          'Please enter a valid contact phone number (6–18 digits, optional + prefix).';
+      }
+    }
+
+    if (Object.keys(nextErrors).length > 0) {
+      setFieldErrors(nextErrors);
+      setError('Please correct the highlighted project fields before saving.');
+      if (nextErrors.name || nextErrors.slug || nextErrors.plotViewUrl) {
+        setActiveTab('basic');
+        setTimeout(() => {
+          if (nextErrors.name) nameInputRef.current?.focus();
+          else if (nextErrors.slug) slugInputRef.current?.focus();
+          else if (nextErrors.plotViewUrl) plotViewUrlInputRef.current?.focus();
+        }, 0);
+      } else if (nextErrors.googleMapsUrl) {
+        setActiveTab('routemap');
+        setTimeout(() => mapsUrlInputRef.current?.focus(), 0);
+      } else if (nextErrors.contactPhone || nextErrors.contactEmail) {
+        setActiveTab('publish');
+        setTimeout(() => {
+          if (nextErrors.contactPhone) contactPhoneInputRef.current?.focus();
+          else if (nextErrors.contactEmail) contactEmailInputRef.current?.focus();
+        }, 0);
+      }
       return;
     }
 
@@ -639,6 +749,14 @@ export function ProjectFormModal({
 
     const payload: Project = {
       ...form,
+      name: form.name.trim(),
+      contactEmail: form.contactEmail.trim(),
+      contactPhone: form.contactPhone.trim(),
+      plotViewUrl: (form.plotViewUrl || '').trim(),
+      routeMap: {
+        ...form.routeMap,
+        googleMapsUrl: form.routeMap.googleMapsUrl.trim(),
+      },
       id: projectStorageId,
       slug: finalSlug,
       status: statusToSave,
@@ -649,6 +767,7 @@ export function ProjectFormModal({
       },
     };
 
+    submitLockRef.current = true;
     setSavingAction(actionLabel);
     try {
       await onSave(payload, initialProject || null);
@@ -656,6 +775,7 @@ export function ProjectFormModal({
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to save project.');
     } finally {
+      submitLockRef.current = false;
       setSavingAction(null);
     }
   };
@@ -671,6 +791,7 @@ export function ProjectFormModal({
   };
 
   const updateName = (val: string) => {
+    clearProjectFieldError('name');
     setForm((prev) => {
       const nextSlug = !slugTouched ? slugifyProjectName(val) : prev.slug;
       return {
@@ -684,6 +805,7 @@ export function ProjectFormModal({
 
   const updateSlug = (val: string) => {
     setSlugTouched(true);
+    clearProjectFieldError('slug');
     const clean = slugifyProjectName(val);
     setForm((prev) => ({
       ...prev,
@@ -776,29 +898,73 @@ export function ProjectFormModal({
           {activeTab === 'basic' && (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-medium text-[#3D4340] mb-1">
+                <label htmlFor="proj-form-name" className="block text-xs font-medium text-[#3D4340] mb-1">
                   Project Name <span className="text-red-600">*</span>
                 </label>
                 <input
+                  ref={nameInputRef}
+                  id="proj-form-name"
                   type="text"
+                  maxLength={160}
                   value={form.name}
                   onChange={(e) => updateName(e.target.value)}
+                  onBlur={() => {
+                    const res = validateTextLength(form.name, 'Project Name', {
+                      required: true,
+                      min: 2,
+                      max: 160,
+                    });
+                    setFieldErrors((prev) => ({ ...prev, name: res.valid ? undefined : res.error }));
+                  }}
+                  aria-invalid={Boolean(fieldErrors.name)}
+                  aria-describedby={fieldErrors.name ? 'proj-form-name-error' : undefined}
                   placeholder="e.g., THANGARAJ CITY"
-                  className="w-full px-3.5 py-2 text-sm border border-[#D7C8D1] rounded-lg focus:outline-none focus:border-[#9B0B5E]"
+                  className={`w-full px-3.5 py-2 text-sm border rounded-lg focus:outline-none ${
+                    fieldErrors.name
+                      ? 'border-red-500 focus:border-red-600'
+                      : 'border-[#D7C8D1] focus:border-[#9B0B5E]'
+                  }`}
                 />
+                {fieldErrors.name && (
+                  <p id="proj-form-name-error" className="mt-1 text-xs text-red-600">
+                    {fieldErrors.name}
+                  </p>
+                )}
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[#3D4340] mb-1">
+                <label htmlFor="proj-form-slug" className="block text-xs font-medium text-[#3D4340] mb-1">
                   Project URL Slug
                 </label>
                 <input
+                  ref={slugInputRef}
+                  id="proj-form-slug"
                   type="text"
+                  maxLength={120}
                   value={form.slug}
                   onChange={(e) => updateSlug(e.target.value)}
+                  onBlur={() => {
+                    if (!form.slug.trim()) return;
+                    const res = validateSlug(form.slug, {
+                      required: false,
+                      label: 'Project URL slug',
+                    });
+                    setFieldErrors((prev) => ({ ...prev, slug: res.valid ? undefined : res.error }));
+                  }}
+                  aria-invalid={Boolean(fieldErrors.slug)}
+                  aria-describedby={fieldErrors.slug ? 'proj-form-slug-error' : undefined}
                   placeholder="thangaraj-city"
-                  className="w-full px-3.5 py-2 text-sm font-mono border border-[#D7C8D1] rounded-lg focus:outline-none focus:border-[#9B0B5E]"
+                  className={`w-full px-3.5 py-2 text-sm font-mono border rounded-lg focus:outline-none ${
+                    fieldErrors.slug
+                      ? 'border-red-500 focus:border-red-600'
+                      : 'border-[#D7C8D1] focus:border-[#9B0B5E]'
+                  }`}
                 />
+                {fieldErrors.slug && (
+                  <p id="proj-form-slug-error" className="mt-1 text-xs text-red-600">
+                    {fieldErrors.slug}
+                  </p>
+                )}
               </div>
 
               <div>
@@ -828,16 +994,43 @@ export function ProjectFormModal({
               </div>
 
               <div className="sm:col-span-2">
-                <label className="block text-xs font-medium text-[#3D4340] mb-1">
+                <label htmlFor="proj-form-plotview" className="block text-xs font-medium text-[#3D4340] mb-1">
                   Plot View Link (Interactive Plot Map URL)
                 </label>
                 <input
+                  ref={plotViewUrlInputRef}
+                  id="proj-form-plotview"
                   type="url"
                   value={form.plotViewUrl || ''}
-                  onChange={(e) => setForm({ ...form, plotViewUrl: e.target.value })}
+                  onChange={(e) => {
+                    clearProjectFieldError('plotViewUrl');
+                    setForm({ ...form, plotViewUrl: e.target.value });
+                  }}
+                  onBlur={() => {
+                    if (!(form.plotViewUrl || '').trim()) return;
+                    const res = validateUrl(form.plotViewUrl, 'Plot View URL', {
+                      required: false,
+                      allowRelative: false,
+                    });
+                    setFieldErrors((prev) => ({
+                      ...prev,
+                      plotViewUrl: res.valid ? undefined : res.error,
+                    }));
+                  }}
+                  aria-invalid={Boolean(fieldErrors.plotViewUrl)}
+                  aria-describedby={fieldErrors.plotViewUrl ? 'proj-form-plotview-error' : undefined}
                   placeholder="https://thangarajcity.velken.land/"
-                  className="w-full px-3.5 py-2 text-sm border border-[#D7C8D1] rounded-lg focus:outline-none focus:border-[#9B0B5E]"
+                  className={`w-full px-3.5 py-2 text-sm border rounded-lg focus:outline-none ${
+                    fieldErrors.plotViewUrl
+                      ? 'border-red-500 focus:border-red-600'
+                      : 'border-[#D7C8D1] focus:border-[#9B0B5E]'
+                  }`}
                 />
+                {fieldErrors.plotViewUrl && (
+                  <p id="proj-form-plotview-error" className="mt-1 text-xs text-red-600">
+                    {fieldErrors.plotViewUrl}
+                  </p>
+                )}
               </div>
 
               <div>
@@ -1419,11 +1612,13 @@ export function ProjectFormModal({
                   </div>
 
                   <div className="flex flex-wrap items-center gap-3 pt-1">
-                    <img
-                      src={displayAsset.imageUrl}
-                      alt={displayAsset.altText}
-                      className="w-20 aspect-[4/3] rounded-lg object-cover border border-[#EAE1E6] bg-white shrink-0"
-                    />
+                    {sanitizeImageUrl(displayAsset.imageUrl) && (
+                      <img
+                        src={sanitizeImageUrl(displayAsset.imageUrl)}
+                        alt={displayAsset.altText}
+                        className="w-20 aspect-[4/3] rounded-lg object-cover border border-[#EAE1E6] bg-white shrink-0"
+                      />
+                    )}
                     <div className="min-w-0 flex-1 space-y-1">
                       <p className="text-[11px] font-medium text-[#1C1F1E]">
                         {isCustom
@@ -2012,11 +2207,13 @@ export function ProjectFormModal({
                       className="p-3.5 rounded-xl bg-[#FAF8F9] border border-[#EAE1E6] grid grid-cols-1 sm:grid-cols-12 gap-3 items-start"
                     >
                       <div className="sm:col-span-3 rounded-lg overflow-hidden border border-[#EAE1E6] bg-white aspect-[4/3]">
-                        <img
-                          src={img.url}
-                          alt={img.altText || `Gallery ${idx + 1}`}
-                          className="w-full h-full object-cover"
-                        />
+                        {sanitizeImageUrl(img.url) && (
+                          <img
+                            src={sanitizeImageUrl(img.url)}
+                            alt={img.altText || `Gallery ${idx + 1}`}
+                            className="w-full h-full object-cover"
+                          />
+                        )}
                       </div>
                       <div className="sm:col-span-6 space-y-2">
                         <input
@@ -2237,21 +2434,46 @@ export function ProjectFormModal({
               <div className="p-4 rounded-xl bg-[#FAF8F9] border border-[#EAE1E6] space-y-3">
                 <h4 className="text-sm font-semibold text-[#1C1F1E]">Google Maps Location</h4>
                 <div>
-                  <label className="block text-xs font-medium text-[#3D4340] mb-1">
+                  <label htmlFor="proj-form-maps" className="block text-xs font-medium text-[#3D4340] mb-1">
                     Google Maps URL
                   </label>
                   <input
+                    ref={mapsUrlInputRef}
+                    id="proj-form-maps"
                     type="url"
                     value={form.routeMap.googleMapsUrl}
-                    onChange={(e) =>
+                    onChange={(e) => {
+                      clearProjectFieldError('googleMapsUrl');
                       setForm({
                         ...form,
                         routeMap: { ...form.routeMap, googleMapsUrl: e.target.value },
-                      })
-                    }
+                      });
+                    }}
+                    onBlur={() => {
+                      if (!form.routeMap.googleMapsUrl.trim()) return;
+                      const res = validateUrl(form.routeMap.googleMapsUrl, 'Google Maps URL', {
+                        required: false,
+                        allowRelative: false,
+                      });
+                      setFieldErrors((prev) => ({
+                        ...prev,
+                        googleMapsUrl: res.valid ? undefined : res.error,
+                      }));
+                    }}
+                    aria-invalid={Boolean(fieldErrors.googleMapsUrl)}
+                    aria-describedby={fieldErrors.googleMapsUrl ? 'proj-form-maps-error' : undefined}
                     placeholder="https://maps.google.com/..."
-                    className="w-full px-3.5 py-2 text-sm bg-white border border-[#D7C8D1] rounded-lg"
+                    className={`w-full px-3.5 py-2 text-sm bg-white border rounded-lg focus:outline-none ${
+                      fieldErrors.googleMapsUrl
+                        ? 'border-red-500 focus:border-red-600'
+                        : 'border-[#D7C8D1] focus:border-[#9B0B5E]'
+                    }`}
                   />
+                  {fieldErrors.googleMapsUrl && (
+                    <p id="proj-form-maps-error" className="mt-1 text-xs text-red-600">
+                      {fieldErrors.googleMapsUrl}
+                    </p>
+                  )}
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-[#3D4340] mb-1">
@@ -2453,15 +2675,22 @@ export function ProjectFormModal({
                     {list.map((docItem, idx) => (
                       <div key={docItem.id} className="bg-white p-3 rounded-lg border border-[#EAE1E6] space-y-2">
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <a
-                            href={docItem.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#9B0B5E] hover:underline"
-                          >
-                            <FileText className="w-3.5 h-3.5" />
-                            <span>Open / Preview</span>
-                          </a>
+                          {sanitizeSafeUrl(docItem.url) ? (
+                            <a
+                              href={sanitizeSafeUrl(docItem.url)}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#9B0B5E] hover:underline"
+                            >
+                              <FileText className="w-3.5 h-3.5" />
+                              <span>Open / Preview</span>
+                            </a>
+                          ) : (
+                            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#646B67]">
+                              <FileText className="w-3.5 h-3.5" />
+                              <span>Invalid document URL</span>
+                            </span>
+                          )}
                           <div className="flex items-center gap-2">
                             <label className="inline-flex items-center gap-1 text-xs text-[#3D4340] cursor-pointer">
                               <input
@@ -2579,26 +2808,88 @@ export function ProjectFormModal({
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-medium text-[#3D4340] mb-1">
+                    <label htmlFor="proj-form-contact-phone" className="block text-xs font-medium text-[#3D4340] mb-1">
                       Project Contact Phone
                     </label>
                     <input
-                      type="text"
+                      ref={contactPhoneInputRef}
+                      id="proj-form-contact-phone"
+                      type="tel"
+                      inputMode="tel"
+                      maxLength={30}
                       value={form.contactPhone}
-                      onChange={(e) => setForm({ ...form, contactPhone: e.target.value })}
-                      className="w-full px-3 py-2 text-sm bg-white border border-[#D7C8D1] rounded-lg"
+                      onChange={(e) => {
+                        clearProjectFieldError('contactPhone');
+                        setForm({ ...form, contactPhone: e.target.value });
+                      }}
+                      onBlur={() => {
+                        if (!form.contactPhone.trim()) return;
+                        setFieldErrors((prev) => ({
+                          ...prev,
+                          contactPhone: sanitizeTelHref(form.contactPhone)
+                            ? undefined
+                            : 'Please enter a valid contact phone number (6–18 digits, optional + prefix).',
+                        }));
+                      }}
+                      placeholder="+91 98765 43210"
+                      aria-invalid={Boolean(fieldErrors.contactPhone)}
+                      aria-describedby={
+                        fieldErrors.contactPhone ? 'proj-form-contact-phone-error' : undefined
+                      }
+                      className={`w-full px-3 py-2 text-sm bg-white border rounded-lg focus:outline-none ${
+                        fieldErrors.contactPhone
+                          ? 'border-red-500 focus:border-red-600'
+                          : 'border-[#D7C8D1] focus:border-[#9B0B5E]'
+                      }`}
                     />
+                    {fieldErrors.contactPhone && (
+                      <p id="proj-form-contact-phone-error" className="mt-1 text-xs text-red-600">
+                        {fieldErrors.contactPhone}
+                      </p>
+                    )}
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-[#3D4340] mb-1">
+                    <label htmlFor="proj-form-contact-email" className="block text-xs font-medium text-[#3D4340] mb-1">
                       Project Contact Email
                     </label>
                     <input
+                      ref={contactEmailInputRef}
+                      id="proj-form-contact-email"
                       type="email"
+                      inputMode="email"
+                      maxLength={254}
                       value={form.contactEmail}
-                      onChange={(e) => setForm({ ...form, contactEmail: e.target.value })}
-                      className="w-full px-3 py-2 text-sm bg-white border border-[#D7C8D1] rounded-lg"
+                      onChange={(e) => {
+                        clearProjectFieldError('contactEmail');
+                        setForm({ ...form, contactEmail: e.target.value });
+                      }}
+                      onBlur={() => {
+                        if (!form.contactEmail.trim()) return;
+                        const res = validateEmail(form.contactEmail, {
+                          required: false,
+                          label: 'project contact email',
+                        });
+                        setFieldErrors((prev) => ({
+                          ...prev,
+                          contactEmail: res.valid ? undefined : res.error,
+                        }));
+                      }}
+                      placeholder="name@example.com"
+                      aria-invalid={Boolean(fieldErrors.contactEmail)}
+                      aria-describedby={
+                        fieldErrors.contactEmail ? 'proj-form-contact-email-error' : undefined
+                      }
+                      className={`w-full px-3 py-2 text-sm bg-white border rounded-lg focus:outline-none ${
+                        fieldErrors.contactEmail
+                          ? 'border-red-500 focus:border-red-600'
+                          : 'border-[#D7C8D1] focus:border-[#9B0B5E]'
+                      }`}
                     />
+                    {fieldErrors.contactEmail && (
+                      <p id="proj-form-contact-email-error" className="mt-1 text-xs text-red-600">
+                        {fieldErrors.contactEmail}
+                      </p>
+                    )}
                   </div>
                   <div className="sm:col-span-2">
                     <label className="block text-xs font-medium text-[#3D4340] mb-1">

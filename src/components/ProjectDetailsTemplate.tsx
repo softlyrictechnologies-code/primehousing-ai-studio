@@ -29,8 +29,21 @@ import type {
   WebsiteContent,
 } from '../types/realEstate';
 import { createInquiry } from '../services/inquiryService';
-import { isValidEmail, isValidPhone } from '../utils/formatters';
+import {
+  focusFirstInvalidField,
+  validateEmail,
+  validateEnum,
+  validateIndianMobile,
+  validateTextLength,
+} from '../utils/validation';
 import { getAmenityDisplayAsset } from '../utils/amenityImageResolver';
+import {
+  sanitizeCssBackgroundUrl,
+  sanitizeImageUrl,
+  sanitizeMailtoHref,
+  sanitizeSafeUrl,
+  sanitizeTelHref,
+} from '../utils/urlSecurity';
 import { ProjectIcon } from './ProjectIcon';
 
 const ENQUIRY_TYPES = [
@@ -83,12 +96,13 @@ function AmenityImageCard({ amenity }: { amenity: ProjectAmenity }) {
     setFallbackLevel(0);
   }
 
-  const activeSrc =
+  const activeSrc = sanitizeImageUrl(
     fallbackLevel === 0
       ? asset.imageUrl
       : fallbackLevel === 1 && asset.fallbackImageUrl !== asset.imageUrl
       ? asset.fallbackImageUrl
-      : '';
+      : ''
+  );
 
   return (
     <article className="group relative aspect-[4/3] overflow-hidden bg-[#240A1B] border border-[#EAE1E6] hover:border-[#9B0B5E]/70 hover:shadow-xl transition-all duration-300 hover:-translate-y-1">
@@ -146,25 +160,35 @@ export function ProjectDetailsTemplate({
 
   // Project Enquiry Form State
   const nameInputRef = useRef<HTMLInputElement>(null);
+  const phoneInputRef = useRef<HTMLInputElement>(null);
+  const emailInputRef = useRef<HTMLInputElement>(null);
+  const typeSelectRef = useRef<HTMLSelectElement>(null);
+  const messageInputRef = useRef<HTMLTextAreaElement>(null);
   const submitLockRef = useRef(false);
   const [fullName, setFullName] = useState('');
   const [mobileNumber, setMobileNumber] = useState('');
   const [emailAddress, setEmailAddress] = useState('');
   const [enquiryCategory, setEnquiryCategory] = useState<string>(ENQUIRY_TYPES[0]);
   const [message, setMessage] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<
+    Partial<Record<'fullName' | 'mobileNumber' | 'emailAddress' | 'enquiryCategory' | 'message', string>>
+  >({});
   const [formError, setFormError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [submittedRef, setSubmittedRef] = useState<string | null>(null);
 
   const contactPhone = project.contactPhone || siteContent?.contactPhone || '';
   const contactEmail = project.contactEmail || siteContent?.contactEmail || '';
+  const safeTelHref = sanitizeTelHref(contactPhone);
+  const safeMailtoHref = sanitizeMailtoHref(contactEmail);
+  const safeGoogleMapsUrl = sanitizeSafeUrl(project.routeMap.googleMapsUrl);
   const contactAddress =
     project.contactAddress || project.address || project.location || siteContent?.contactAddress || '';
 
   const mainEntrance = project.images.entranceImage?.url ? project.images.entranceImage : null;
   const siteImg1 = project.images.siteImage1?.url ? project.images.siteImage1 : null;
   const siteImg2 = project.images.siteImage2?.url ? project.images.siteImage2 : null;
-  const heroBgUrl = project.images.heroImage?.url || mainEntrance?.url || '';
+  const heroBgUrl = sanitizeCssBackgroundUrl(project.images.heroImage?.url || mainEntrance?.url || '');
 
   const visibleGallery = (project.images.gallery || []).filter(
     (img) => img && img.url && img.visible !== false
@@ -307,8 +331,10 @@ export function ProjectDetailsTemplate({
   const nameParts = splitHeadlineAccent(project.name);
 
   const openImageLightbox = (asset: ProjectImageAsset, fallbackTitle: string) => {
+    const safeUrl = sanitizeImageUrl(asset.url);
+    if (!safeUrl) return;
     setLightbox({
-      url: asset.url,
+      url: safeUrl,
       title: asset.title || asset.altText || fallbackTitle,
       caption: asset.caption || asset.description || '',
     });
@@ -320,6 +346,72 @@ export function ProjectDetailsTemplate({
     setTimeout(() => nameInputRef.current?.focus(), 300);
   };
 
+  type ProjectEnquiryField =
+    | 'fullName'
+    | 'mobileNumber'
+    | 'emailAddress'
+    | 'enquiryCategory'
+    | 'message';
+
+  const PROJECT_ENQUIRY_FIELD_ORDER: ProjectEnquiryField[] = [
+    'fullName',
+    'mobileNumber',
+    'emailAddress',
+    'enquiryCategory',
+    'message',
+  ];
+
+  const validateProjectEnquiryField = (
+    field: ProjectEnquiryField,
+    value: string
+  ): string | undefined => {
+    switch (field) {
+      case 'fullName': {
+        const res = validateTextLength(value, 'your full name', { required: true, min: 2, max: 120 });
+        return res.valid ? undefined : res.error;
+      }
+      case 'mobileNumber': {
+        const res = validateIndianMobile(value, { required: true });
+        return res.valid ? undefined : res.error;
+      }
+      case 'emailAddress': {
+        const res = validateEmail(value, { required: false });
+        return res.valid ? undefined : res.error;
+      }
+      case 'enquiryCategory': {
+        const res = validateEnum(value, ENQUIRY_TYPES, 'enquiry category', { required: true });
+        return res.valid ? undefined : res.error;
+      }
+      case 'message': {
+        const res = validateTextLength(value, 'your plot requirement or message', {
+          required: true,
+          min: 8,
+          max: 1900,
+        });
+        return res.valid ? undefined : res.error;
+      }
+    }
+  };
+
+  const handleProjectFieldBlur = (field: ProjectEnquiryField, value: string) => {
+    const err = validateProjectEnquiryField(field, value);
+    setFieldErrors((prev) => ({ ...prev, [field]: err }));
+  };
+
+  const handleProjectFieldChange = (field: ProjectEnquiryField, value: string) => {
+    if (field === 'fullName') setFullName(value);
+    if (field === 'mobileNumber') setMobileNumber(value);
+    if (field === 'emailAddress') setEmailAddress(value);
+    if (field === 'enquiryCategory') setEnquiryCategory(value);
+    if (field === 'message') setMessage(value);
+
+    if (fieldErrors[field]) {
+      const err = validateProjectEnquiryField(field, value);
+      setFieldErrors((prev) => ({ ...prev, [field]: err }));
+    }
+    if (formError) setFormError('');
+  };
+
   const handleEnquirySubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (submitLockRef.current || submitting) return;
@@ -329,30 +421,40 @@ export function ProjectDetailsTemplate({
       setFormError('Preview mode: publish this project to enable live visitor enquiries.');
       return;
     }
-    if (!fullName.trim()) {
-      setFormError('Please enter your full name.');
+
+    const nextErrors: Partial<Record<ProjectEnquiryField, string>> = {
+      fullName: validateProjectEnquiryField('fullName', fullName),
+      mobileNumber: validateProjectEnquiryField('mobileNumber', mobileNumber),
+      emailAddress: validateProjectEnquiryField('emailAddress', emailAddress),
+      enquiryCategory: validateProjectEnquiryField('enquiryCategory', enquiryCategory),
+      message: validateProjectEnquiryField('message', message),
+    };
+    setFieldErrors(nextErrors);
+
+    const firstInvalid = PROJECT_ENQUIRY_FIELD_ORDER.find((key) => Boolean(nextErrors[key]));
+    if (firstInvalid) {
+      setFormError(nextErrors[firstInvalid] || 'Please correct the highlighted fields.');
+      focusFirstInvalidField(PROJECT_ENQUIRY_FIELD_ORDER, nextErrors, {
+        fullName: nameInputRef.current,
+        mobileNumber: phoneInputRef.current,
+        emailAddress: emailInputRef.current,
+        enquiryCategory: typeSelectRef.current,
+        message: messageInputRef.current,
+      });
       return;
     }
-    if (!isValidPhone(mobileNumber)) {
-      setFormError('Please provide a valid 10-digit mobile number (e.g. 9876543210 or +91 9876543210).');
-      return;
-    }
-    if (!isValidEmail(emailAddress)) {
-      setFormError('Please enter a valid email address or leave blank.');
-      return;
-    }
-    if (!message.trim()) {
-      setFormError('Please enter your message or plot requirement.');
-      return;
-    }
+
+    const cleanPhone =
+      validateIndianMobile(mobileNumber, { required: true }).normalized || mobileNumber.trim();
+    const cleanEmail = validateEmail(emailAddress, { required: false }).normalized || '';
 
     submitLockRef.current = true;
     setSubmitting(true);
     try {
       const saved = await createInquiry({
         name: fullName.trim(),
-        phone: mobileNumber.trim(),
-        email: emailAddress.trim(),
+        phone: cleanPhone,
+        email: cleanEmail,
         projectId: project.id,
         projectName: project.name,
         projectSlug: project.slug,
@@ -366,6 +468,7 @@ export function ProjectDetailsTemplate({
       setMobileNumber('');
       setEmailAddress('');
       setMessage('');
+      setFieldErrors({});
     } catch (err) {
       setFormError(
         err instanceof Error ? err.message : 'Unable to submit enquiry. Please try again.'
@@ -510,9 +613,9 @@ export function ProjectDetailsTemplate({
                 </a>
               );
             })()}
-            {project.routeMap.googleMapsUrl && (
+            {safeGoogleMapsUrl && (
               <a
-                href={project.routeMap.googleMapsUrl}
+                href={safeGoogleMapsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center gap-2 px-5 py-3.5 bg-transparent border border-[#F2DCE8]/60 hover:bg-white hover:text-[#240A1B] text-[#F2DCE8] text-[13px] font-bold transition-all"
@@ -521,9 +624,9 @@ export function ProjectDetailsTemplate({
                 <span>Google Maps</span>
               </a>
             )}
-            {brochure && (
+            {brochure && sanitizeSafeUrl(brochure.url) && (
               <a
-                href={brochure.url}
+                href={sanitizeSafeUrl(brochure.url)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center gap-2 px-5 py-3.5 bg-transparent border border-white/50 hover:bg-white hover:text-[#240A1B] text-white text-[13px] font-bold transition-all"
@@ -604,7 +707,7 @@ export function ProjectDetailsTemplate({
       {(project.fullDescription || project.overviewParagraphs.length > 0 || overviewVisual) && (
         <section id="overview" className="py-16 sm:py-[90px] bg-white">
           <div className="w-[min(1160px,90%)] mx-auto grid grid-cols-1 md:grid-cols-2 gap-10 lg:gap-16 items-center">
-            {overviewVisual && (
+            {overviewVisual && sanitizeImageUrl(overviewVisual.url) && (
               <div className="relative">
                 <button
                   type="button"
@@ -612,7 +715,7 @@ export function ProjectDetailsTemplate({
                   className="block w-full text-left overflow-hidden rounded-[4px] group"
                 >
                   <img
-                    src={overviewVisual.url}
+                    src={sanitizeImageUrl(overviewVisual.url)}
                     alt={overviewVisual.altText || overviewVisual.caption || project.name}
                     referrerPolicy="no-referrer"
                     className="w-full h-[340px] sm:h-[460px] object-cover transition-transform duration-300 group-hover:scale-[1.02]"
@@ -821,14 +924,14 @@ export function ProjectDetailsTemplate({
               </div>
             </div>
 
-            {whySectionVisual && (
+            {whySectionVisual && sanitizeImageUrl(whySectionVisual.url) && (
               <button
                 type="button"
                 onClick={() => openImageLightbox(whySectionVisual, project.name)}
                 className="block w-full overflow-hidden rounded-[4px] group"
               >
                 <img
-                  src={whySectionVisual.url}
+                  src={sanitizeImageUrl(whySectionVisual.url)}
                   alt={whySectionVisual.altText || whySectionVisual.caption || project.name}
                   referrerPolicy="no-referrer"
                   className="w-full h-[340px] sm:h-[500px] object-cover transition-transform duration-300 group-hover:scale-[1.02]"
@@ -1004,9 +1107,9 @@ export function ProjectDetailsTemplate({
                           </small>
                         </div>
                       </div>
-                      {adv.googleMapsUrl && (
+                      {sanitizeSafeUrl(adv.googleMapsUrl) && (
                         <a
-                          href={adv.googleMapsUrl}
+                          href={sanitizeSafeUrl(adv.googleMapsUrl)}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="text-[11px] font-semibold text-[#F3C98B] hover:underline shrink-0 mt-1"
@@ -1022,9 +1125,9 @@ export function ProjectDetailsTemplate({
                 </div>
               )}
 
-              {project.routeMap.googleMapsUrl && (
+              {safeGoogleMapsUrl && (
                 <a
-                  href={project.routeMap.googleMapsUrl}
+                  href={safeGoogleMapsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 px-6 py-3.5 mt-6 bg-[#9B0B5E] hover:bg-[#7A084A] text-white text-[13px] font-bold transition-all"
@@ -1037,7 +1140,7 @@ export function ProjectDetailsTemplate({
             </div>
 
             <div className="lg:col-span-7 space-y-5">
-              {project.routeMap.image?.url && (
+              {project.routeMap.image?.url && sanitizeImageUrl(project.routeMap.image.url) && (
                 <div className="border-[7px] border-white/10 bg-white overflow-hidden">
                   <button
                     type="button"
@@ -1050,7 +1153,7 @@ export function ProjectDetailsTemplate({
                     className="block w-full text-left group"
                   >
                     <img
-                      src={project.routeMap.image.url}
+                      src={sanitizeImageUrl(project.routeMap.image.url)}
                       alt={
                         project.routeMap.image.altText ||
                         project.routeMap.image.title ||
@@ -1074,7 +1177,7 @@ export function ProjectDetailsTemplate({
                 </div>
               )}
 
-              {project.routeMap.qrCode?.url && (
+              {project.routeMap.qrCode?.url && sanitizeImageUrl(project.routeMap.qrCode.url) && (
                 <div className="bg-[#38122B] border border-white/15 p-5 flex flex-col sm:flex-row items-center gap-5">
                   <button
                     type="button"
@@ -1087,7 +1190,7 @@ export function ProjectDetailsTemplate({
                     className="bg-white p-2.5 shrink-0 hover:ring-2 hover:ring-[#F3C98B] transition-all"
                   >
                     <img
-                      src={project.routeMap.qrCode.url}
+                      src={sanitizeImageUrl(project.routeMap.qrCode.url)}
                       alt={`${project.name} Location QR Code`}
                       referrerPolicy="no-referrer"
                       className="w-28 h-28 object-contain"
@@ -1131,9 +1234,9 @@ export function ProjectDetailsTemplate({
                 </p>
 
                 <div className="flex flex-wrap gap-3 mt-6">
-                  {layoutPlan && (
+                  {layoutPlan && sanitizeSafeUrl(layoutPlan.url) && (
                     <a
-                      href={layoutPlan.url}
+                      href={sanitizeSafeUrl(layoutPlan.url)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-2 px-6 py-3.5 bg-[#9B0B5E] hover:bg-[#7A084A] text-white text-[13px] font-bold transition-all"
@@ -1142,9 +1245,9 @@ export function ProjectDetailsTemplate({
                       <ArrowUpRight className="w-4 h-4" />
                     </a>
                   )}
-                  {brochure && (
+                  {brochure && sanitizeSafeUrl(brochure.url) && (
                     <a
-                      href={brochure.url}
+                      href={sanitizeSafeUrl(brochure.url)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-2 px-6 py-3.5 bg-[#240A1B] hover:bg-[#38122B] text-white text-[13px] font-bold transition-all"
@@ -1160,21 +1263,25 @@ export function ProjectDetailsTemplate({
                 <div className="p-3 bg-white shadow-xl border border-[#EAE1E6]">
                   {(() => {
                     const primaryPlan = layoutPlan && !isPdfAsset(layoutPlan) ? layoutPlan : keyPlan;
-                    if (!primaryPlan || isPdfAsset(primaryPlan)) return null;
+                    const safePlanImgUrl = primaryPlan ? sanitizeImageUrl(primaryPlan.url) : '';
+                    if (!primaryPlan || isPdfAsset(primaryPlan) || !safePlanImgUrl) return null;
                     return (
                       <button
                         type="button"
                         onClick={() =>
-                          setLightbox({
-                            url: primaryPlan.url,
-                            title: primaryPlan.name,
-                            caption: primaryPlan.description,
-                          })
+                          openImageLightbox(
+                            {
+                              url: safePlanImgUrl,
+                              title: primaryPlan.name,
+                              description: primaryPlan.description,
+                            },
+                            primaryPlan.name
+                          )
                         }
                         className="block w-full text-left group"
                       >
                         <img
-                          src={primaryPlan.url}
+                          src={safePlanImgUrl}
                           alt={primaryPlan.name}
                           referrerPolicy="no-referrer"
                           className="w-full h-[320px] sm:h-[380px] object-contain bg-white"
@@ -1200,10 +1307,13 @@ export function ProjectDetailsTemplate({
                   ...(brochure ? [brochure] : []),
                   ...visibleApprovalDocs,
                   ...visibleAdditionalPdfs,
-                ].map((docItem) => (
+                ].map((docItem) => {
+                  const safeDocUrl = sanitizeSafeUrl(docItem.url);
+                  if (!safeDocUrl) return null;
+                  return (
                   <a
                     key={docItem.id}
-                    href={docItem.url}
+                    href={safeDocUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="p-5 bg-white border border-[#EAE1E6] hover:border-[#9B0B5E] flex items-center justify-between gap-3 transition-colors"
@@ -1225,7 +1335,8 @@ export function ProjectDetailsTemplate({
                     </div>
                     <Download className="w-4 h-4 text-[#9B0B5E] shrink-0" />
                   </a>
-                ))}
+                  );
+                })}
               </div>
             )}
           </div>
@@ -1255,7 +1366,10 @@ export function ProjectDetailsTemplate({
 
             {combinedGalleryFigures.length >= 3 ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr] auto-rows-[210px] sm:auto-rows-[220px] gap-3">
-                {combinedGalleryFigures.map((item, idx) => (
+                {combinedGalleryFigures.map((item, idx) => {
+                  const safeImgUrl = sanitizeImageUrl(item.asset.url);
+                  if (!safeImgUrl) return null;
+                  return (
                   <button
                     key={`${item.asset.url}-${idx}`}
                     type="button"
@@ -1265,7 +1379,7 @@ export function ProjectDetailsTemplate({
                     }`}
                   >
                     <img
-                      src={item.asset.url}
+                      src={safeImgUrl}
                       alt={item.asset.altText || item.label}
                       referrerPolicy="no-referrer"
                       className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
@@ -1276,7 +1390,8 @@ export function ProjectDetailsTemplate({
                       <Maximize2 className="w-3.5 h-3.5 shrink-0 opacity-85" />
                     </span>
                   </button>
-                ))}
+                  );
+                })}
               </div>
             ) : (
               <div
@@ -1284,7 +1399,10 @@ export function ProjectDetailsTemplate({
                   combinedGalleryFigures.length === 2 ? 'md:grid-cols-2' : 'max-w-3xl'
                 } gap-4`}
               >
-                {combinedGalleryFigures.map((item, idx) => (
+                {combinedGalleryFigures.map((item, idx) => {
+                  const safeImgUrl = sanitizeImageUrl(item.asset.url);
+                  if (!safeImgUrl) return null;
+                  return (
                   <button
                     key={`${item.asset.url}-${idx}`}
                     type="button"
@@ -1292,7 +1410,7 @@ export function ProjectDetailsTemplate({
                     className="group relative overflow-hidden bg-[#240A1B] text-left aspect-[16/10]"
                   >
                     <img
-                      src={item.asset.url}
+                      src={safeImgUrl}
                       alt={item.asset.altText || item.label}
                       referrerPolicy="no-referrer"
                       className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
@@ -1303,7 +1421,8 @@ export function ProjectDetailsTemplate({
                       <Maximize2 className="w-3.5 h-3.5 shrink-0 opacity-85" />
                     </span>
                   </button>
-                ))}
+                  );
+                })}
               </div>
             )}
           </div>
@@ -1329,39 +1448,65 @@ export function ProjectDetailsTemplate({
             </p>
 
             <div className="mt-7 divide-y divide-white/15">
-              {contactPhone && (
-                <a
-                  href={`tel:${contactPhone}`}
-                  className="flex items-center gap-3.5 py-4 hover:text-[#F3C98B] transition-colors"
-                >
-                  <span className="w-10 h-10 bg-[#38122B] text-[#F3C98B] grid place-items-center shrink-0">
-                    <Phone className="w-4 h-4" />
-                  </span>
-                  <div>
-                    <small className="block text-[10px] tracking-[1px] text-[#D3C0CC] uppercase">
-                      CALL OUR TEAM
-                    </small>
-                    <strong className="text-sm text-white">{contactPhone}</strong>
+              {contactPhone &&
+                (safeTelHref ? (
+                  <a
+                    href={safeTelHref}
+                    className="flex items-center gap-3.5 py-4 hover:text-[#F3C98B] transition-colors"
+                  >
+                    <span className="w-10 h-10 bg-[#38122B] text-[#F3C98B] grid place-items-center shrink-0">
+                      <Phone className="w-4 h-4" />
+                    </span>
+                    <div>
+                      <small className="block text-[10px] tracking-[1px] text-[#D3C0CC] uppercase">
+                        CALL OUR TEAM
+                      </small>
+                      <strong className="text-sm text-white">{contactPhone}</strong>
+                    </div>
+                  </a>
+                ) : (
+                  <div className="flex items-center gap-3.5 py-4">
+                    <span className="w-10 h-10 bg-[#38122B] text-[#F3C98B] grid place-items-center shrink-0">
+                      <Phone className="w-4 h-4" />
+                    </span>
+                    <div>
+                      <small className="block text-[10px] tracking-[1px] text-[#D3C0CC] uppercase">
+                        CALL OUR TEAM
+                      </small>
+                      <strong className="text-sm text-white">{contactPhone}</strong>
+                    </div>
                   </div>
-                </a>
-              )}
+                ))}
 
-              {contactEmail && (
-                <a
-                  href={`mailto:${contactEmail}`}
-                  className="flex items-center gap-3.5 py-4 hover:text-[#F3C98B] transition-colors"
-                >
-                  <span className="w-10 h-10 bg-[#38122B] text-[#F3C98B] grid place-items-center shrink-0">
-                    <Mail className="w-4 h-4" />
-                  </span>
-                  <div>
-                    <small className="block text-[10px] tracking-[1px] text-[#D3C0CC] uppercase">
-                      EMAIL ADVISORY DESK
-                    </small>
-                    <strong className="text-sm text-white">{contactEmail}</strong>
+              {contactEmail &&
+                (safeMailtoHref ? (
+                  <a
+                    href={safeMailtoHref}
+                    className="flex items-center gap-3.5 py-4 hover:text-[#F3C98B] transition-colors"
+                  >
+                    <span className="w-10 h-10 bg-[#38122B] text-[#F3C98B] grid place-items-center shrink-0">
+                      <Mail className="w-4 h-4" />
+                    </span>
+                    <div>
+                      <small className="block text-[10px] tracking-[1px] text-[#D3C0CC] uppercase">
+                        EMAIL ADVISORY DESK
+                      </small>
+                      <strong className="text-sm text-white">{contactEmail}</strong>
+                    </div>
+                  </a>
+                ) : (
+                  <div className="flex items-center gap-3.5 py-4">
+                    <span className="w-10 h-10 bg-[#38122B] text-[#F3C98B] grid place-items-center shrink-0">
+                      <Mail className="w-4 h-4" />
+                    </span>
+                    <div>
+                      <small className="block text-[10px] tracking-[1px] text-[#D3C0CC] uppercase">
+                        EMAIL ADVISORY DESK
+                      </small>
+                      <strong className="text-sm text-white">{contactEmail}</strong>
+                    </div>
                   </div>
-                </a>
-              )}
+                ))}
 
               {contactAddress && (
                 <div className="flex items-start gap-3.5 py-4">
@@ -1375,9 +1520,9 @@ export function ProjectDetailsTemplate({
                     <strong className="text-xs sm:text-sm font-medium text-[#F2EAF0] leading-relaxed">
                       {contactAddress}
                     </strong>
-                    {project.routeMap.googleMapsUrl && (
+                    {safeGoogleMapsUrl && (
                       <a
-                        href={project.routeMap.googleMapsUrl}
+                        href={safeGoogleMapsUrl}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-1 text-xs font-semibold text-[#F3C98B] hover:underline mt-1.5"
@@ -1414,7 +1559,7 @@ export function ProjectDetailsTemplate({
                 </button>
               </div>
             ) : (
-              <form onSubmit={handleEnquirySubmit}>
+              <form onSubmit={handleEnquirySubmit} noValidate>
                 <h3 style={HEADING_FONT} className="text-[22px] font-bold text-[#240A1B]">
                   Enquire About {project.name}
                 </h3>
@@ -1423,7 +1568,10 @@ export function ProjectDetailsTemplate({
                 </p>
 
                 {formError && (
-                  <div className="mb-4 p-3 bg-red-50 border border-red-200 text-xs text-red-700">
+                  <div
+                    role="alert"
+                    className="mb-4 p-3 bg-red-50 border border-red-200 text-xs text-red-700"
+                  >
                     {formError}
                   </div>
                 )}
@@ -1435,46 +1583,98 @@ export function ProjectDetailsTemplate({
                   ref={nameInputRef}
                   id="proj-enq-name"
                   type="text"
-                  required
+                  maxLength={120}
+                  autoComplete="name"
                   value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
+                  onChange={(e) => handleProjectFieldChange('fullName', e.target.value)}
+                  onBlur={(e) => handleProjectFieldBlur('fullName', e.target.value)}
                   placeholder="Enter your full name"
-                  className="w-full p-3 border border-[#EAE1E6] bg-[#FAF8F9] text-[13px] focus:outline-none focus:border-[#9B0B5E]"
+                  aria-invalid={Boolean(fieldErrors.fullName)}
+                  aria-describedby={fieldErrors.fullName ? 'proj-enq-name-error' : undefined}
+                  className={`w-full p-3 border bg-[#FAF8F9] text-[13px] focus:outline-none ${
+                    fieldErrors.fullName
+                      ? 'border-red-500 focus:border-red-600'
+                      : 'border-[#EAE1E6] focus:border-[#9B0B5E]'
+                  }`}
                 />
+                {fieldErrors.fullName && (
+                  <p id="proj-enq-name-error" className="text-[11px] text-red-600 mt-1">
+                    {fieldErrors.fullName}
+                  </p>
+                )}
 
                 <label htmlFor="proj-enq-phone" className="block text-[11px] font-bold mt-3.5 mb-1.5">
                   Mobile Number *
                 </label>
                 <input
+                  ref={phoneInputRef}
                   id="proj-enq-phone"
                   type="tel"
-                  required
+                  inputMode="tel"
+                  autoComplete="tel"
+                  maxLength={20}
                   value={mobileNumber}
-                  onChange={(e) => setMobileNumber(e.target.value)}
-                  placeholder="Enter your mobile number"
-                  className="w-full p-3 border border-[#EAE1E6] bg-[#FAF8F9] text-[13px] focus:outline-none focus:border-[#9B0B5E]"
+                  onChange={(e) => handleProjectFieldChange('mobileNumber', e.target.value)}
+                  onBlur={(e) => handleProjectFieldBlur('mobileNumber', e.target.value)}
+                  placeholder="+91 98765 43210"
+                  aria-invalid={Boolean(fieldErrors.mobileNumber)}
+                  aria-describedby={fieldErrors.mobileNumber ? 'proj-enq-phone-error' : undefined}
+                  className={`w-full p-3 border bg-[#FAF8F9] text-[13px] focus:outline-none ${
+                    fieldErrors.mobileNumber
+                      ? 'border-red-500 focus:border-red-600'
+                      : 'border-[#EAE1E6] focus:border-[#9B0B5E]'
+                  }`}
                 />
+                {fieldErrors.mobileNumber && (
+                  <p id="proj-enq-phone-error" className="text-[11px] text-red-600 mt-1">
+                    {fieldErrors.mobileNumber}
+                  </p>
+                )}
 
                 <label htmlFor="proj-enq-email" className="block text-[11px] font-bold mt-3.5 mb-1.5">
-                  Email Address
+                  Email Address (Optional)
                 </label>
                 <input
+                  ref={emailInputRef}
                   id="proj-enq-email"
                   type="email"
+                  inputMode="email"
+                  autoComplete="email"
+                  maxLength={254}
                   value={emailAddress}
-                  onChange={(e) => setEmailAddress(e.target.value)}
-                  placeholder="Enter your email"
-                  className="w-full p-3 border border-[#EAE1E6] bg-[#FAF8F9] text-[13px] focus:outline-none focus:border-[#9B0B5E]"
+                  onChange={(e) => handleProjectFieldChange('emailAddress', e.target.value)}
+                  onBlur={(e) => handleProjectFieldBlur('emailAddress', e.target.value)}
+                  placeholder="you@example.com"
+                  aria-invalid={Boolean(fieldErrors.emailAddress)}
+                  aria-describedby={fieldErrors.emailAddress ? 'proj-enq-email-error' : undefined}
+                  className={`w-full p-3 border bg-[#FAF8F9] text-[13px] focus:outline-none ${
+                    fieldErrors.emailAddress
+                      ? 'border-red-500 focus:border-red-600'
+                      : 'border-[#EAE1E6] focus:border-[#9B0B5E]'
+                  }`}
                 />
+                {fieldErrors.emailAddress && (
+                  <p id="proj-enq-email-error" className="text-[11px] text-red-600 mt-1">
+                    {fieldErrors.emailAddress}
+                  </p>
+                )}
 
                 <label htmlFor="proj-enq-type" className="block text-[11px] font-bold mt-3.5 mb-1.5">
                   Interested In
                 </label>
                 <select
+                  ref={typeSelectRef}
                   id="proj-enq-type"
                   value={enquiryCategory}
-                  onChange={(e) => setEnquiryCategory(e.target.value)}
-                  className="w-full p-3 border border-[#EAE1E6] bg-[#FAF8F9] text-[13px] focus:outline-none focus:border-[#9B0B5E]"
+                  onChange={(e) => handleProjectFieldChange('enquiryCategory', e.target.value)}
+                  onBlur={(e) => handleProjectFieldBlur('enquiryCategory', e.target.value)}
+                  aria-invalid={Boolean(fieldErrors.enquiryCategory)}
+                  aria-describedby={fieldErrors.enquiryCategory ? 'proj-enq-type-error' : undefined}
+                  className={`w-full p-3 border bg-[#FAF8F9] text-[13px] focus:outline-none ${
+                    fieldErrors.enquiryCategory
+                      ? 'border-red-500 focus:border-red-600'
+                      : 'border-[#EAE1E6] focus:border-[#9B0B5E]'
+                  }`}
                 >
                   {ENQUIRY_TYPES.map((type) => (
                     <option key={type} value={type}>
@@ -1482,19 +1682,37 @@ export function ProjectDetailsTemplate({
                     </option>
                   ))}
                 </select>
+                {fieldErrors.enquiryCategory && (
+                  <p id="proj-enq-type-error" className="text-[11px] text-red-600 mt-1">
+                    {fieldErrors.enquiryCategory}
+                  </p>
+                )}
 
                 <label htmlFor="proj-enq-msg" className="block text-[11px] font-bold mt-3.5 mb-1.5">
                   Message *
                 </label>
                 <textarea
+                  ref={messageInputRef}
                   id="proj-enq-msg"
                   rows={3}
-                  required
+                  maxLength={1900}
                   value={message}
-                  onChange={(e) => setMessage(e.target.value)}
+                  onChange={(e) => handleProjectFieldChange('message', e.target.value)}
+                  onBlur={(e) => handleProjectFieldBlur('message', e.target.value)}
                   placeholder={`Share preferred plot size or site visit plan for ${project.name}...`}
-                  className="w-full p-3 border border-[#EAE1E6] bg-[#FAF8F9] text-[13px] min-h-[84px] focus:outline-none focus:border-[#9B0B5E]"
+                  aria-invalid={Boolean(fieldErrors.message)}
+                  aria-describedby={fieldErrors.message ? 'proj-enq-msg-error' : undefined}
+                  className={`w-full p-3 border bg-[#FAF8F9] text-[13px] min-h-[84px] focus:outline-none ${
+                    fieldErrors.message
+                      ? 'border-red-500 focus:border-red-600'
+                      : 'border-[#EAE1E6] focus:border-[#9B0B5E]'
+                  }`}
                 />
+                {fieldErrors.message && (
+                  <p id="proj-enq-msg-error" className="text-[11px] text-red-600 mt-1">
+                    {fieldErrors.message}
+                  </p>
+                )}
 
                 <button
                   type="submit"
@@ -1516,16 +1734,16 @@ export function ProjectDetailsTemplate({
       {/* STICKY MOBILE BOTTOM ACTION BAR */}
       {!isPreview && (
         <div className="md:hidden fixed bottom-0 left-0 right-0 z-30 grid grid-cols-2 shadow-[0_-4px_18px_rgba(0,0,0,0.14)]">
-          {contactPhone ? (
+          {safeTelHref ? (
             <a
-              href={`tel:${contactPhone}`}
+              href={safeTelHref}
               className="py-3.5 text-center text-[13px] font-bold bg-white text-[#240A1B] border-t border-[#EAE1E6]"
             >
               Call Now
             </a>
-          ) : project.routeMap.googleMapsUrl ? (
+          ) : safeGoogleMapsUrl ? (
             <a
-              href={project.routeMap.googleMapsUrl}
+              href={safeGoogleMapsUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="py-3.5 text-center text-[13px] font-bold bg-white text-[#240A1B] border-t border-[#EAE1E6]"

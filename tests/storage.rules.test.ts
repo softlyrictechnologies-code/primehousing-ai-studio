@@ -89,6 +89,11 @@ describe('Firebase Storage Security Rules', () => {
     await assertFails(anonStorage.ref('sellerSubmissions/sub-1/parcel.jpg').getDownloadURL());
     await assertFails(userStorage.ref('sellerSubmissions/sub-1/parcel.jpg').getDownloadURL());
     await assertSucceeds(supportStorage.ref('sellerSubmissions/sub-1/parcel.jpg').getDownloadURL());
+
+    // Directory listing (listAll) on properties/ and projects/ is restricted to staff
+    await assertFails(anonStorage.ref('properties/prop-1').listAll());
+    await assertFails(userStorage.ref('projects/thangaraj/gallery').listAll());
+    await assertSucceeds(supportStorage.ref('properties/prop-1').listAll());
   });
 
   it('allows authorized editor and admin uploads and restricts deletions properly', async () => {
@@ -227,6 +232,19 @@ describe('Firebase Storage Security Rules', () => {
     await assertFails(supportStorage.ref('properties/prop-1/cover.jpg').delete());
     await assertFails(supportStorage.ref('sellerSubmissions/sub-1/parcel.jpg').delete());
     await assertFails(disabledStorage.ref('sellerSubmissions/sub-1/parcel.jpg').delete());
+
+    // Claim-vs-doc disagreement must fail closed in Storage rules as well
+    const conflictStorage = testEnv
+      .authenticatedContext('support-uid', { admin: true, role: 'admin' })
+      .storage();
+    await assertFails(
+      Promise.resolve(
+        conflictStorage
+          .ref('properties/prop-1/conflict.jpg')
+          .put(makeBytes(64), { contentType: 'image/jpeg' })
+      )
+    );
+    await assertFails(conflictStorage.ref('properties/prop-1/cover.jpg').delete());
   });
 
   it('denies invalid MIME types, oversized files, and unsupported storage paths', async () => {

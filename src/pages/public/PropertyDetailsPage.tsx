@@ -12,8 +12,17 @@ import {
 import { getPropertyById } from '../../services/propertyService';
 import { createInquiry } from '../../services/inquiryService';
 import type { Property } from '../../types/realEstate';
-import { formatArea, formatCurrency, formatDate, isValidEmail, isValidPhone } from '../../utils/formatters';
+import { formatArea, formatCurrency, formatDate } from '../../utils/formatters';
+import {
+  focusFirstInvalidField,
+  validateEmail,
+  validateIndianMobile,
+  validateTextLength,
+} from '../../utils/validation';
 import { ResilientImage } from '../../components/ResilientImage';
+
+type PropertyEnquiryField = 'buyerName' | 'phone' | 'email' | 'message';
+const ENQUIRY_FIELD_ORDER: PropertyEnquiryField[] = ['buyerName', 'phone', 'email', 'message'];
 
 export function PropertyDetailsPage() {
   const { id } = useParams<{ id: string }>();
@@ -24,10 +33,15 @@ export function PropertyDetailsPage() {
 
   // Enquiry Form state
   const enquiryNameRef = useRef<HTMLInputElement>(null);
+  const enquiryPhoneRef = useRef<HTMLInputElement>(null);
+  const enquiryEmailRef = useRef<HTMLInputElement>(null);
+  const enquiryMessageRef = useRef<HTMLTextAreaElement>(null);
+  const submitLockRef = useRef(false);
   const [buyerName, setBuyerName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
   const [message, setMessage] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<Partial<Record<PropertyEnquiryField, string>>>({});
   const [formError, setFormError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [submittedRef, setSubmittedRef] = useState<string | null>(null);
@@ -70,34 +84,84 @@ export function PropertyDetailsPage() {
     setTimeout(() => enquiryNameRef.current?.focus(), 300);
   };
 
+  const validateField = (field: PropertyEnquiryField, value: string): string | undefined => {
+    switch (field) {
+      case 'buyerName': {
+        const res = validateTextLength(value, 'your full name', { required: true, min: 2, max: 120 });
+        return res.valid ? undefined : res.error;
+      }
+      case 'phone': {
+        const res = validateIndianMobile(value, { required: true });
+        return res.valid ? undefined : res.error;
+      }
+      case 'email': {
+        const res = validateEmail(value, { required: false });
+        return res.valid ? undefined : res.error;
+      }
+      case 'message': {
+        const res = validateTextLength(value, 'an enquiry message', {
+          required: true,
+          min: 8,
+          max: 2000,
+        });
+        return res.valid ? undefined : res.error;
+      }
+    }
+  };
+
+  const handleFieldBlur = (field: PropertyEnquiryField, value: string) => {
+    const err = validateField(field, value);
+    setFieldErrors((prev) => ({ ...prev, [field]: err }));
+  };
+
+  const handleFieldChange = (field: PropertyEnquiryField, value: string) => {
+    if (field === 'buyerName') setBuyerName(value);
+    if (field === 'phone') setPhone(value);
+    if (field === 'email') setEmail(value);
+    if (field === 'message') setMessage(value);
+
+    if (fieldErrors[field]) {
+      const err = validateField(field, value);
+      setFieldErrors((prev) => ({ ...prev, [field]: err }));
+    }
+    if (formError) setFormError('');
+  };
+
   const handleEnquirySubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!property || submitting) return;
+    if (!property || submitLockRef.current || submitting) return;
     setFormError('');
 
-    if (!buyerName.trim()) {
-      setFormError('Please enter your full name.');
-      return;
-    }
-    if (!isValidPhone(phone)) {
-      setFormError('Please provide a valid 10-digit mobile number (e.g. 9876543210 or +91 9876543210).');
-      return;
-    }
-    if (!isValidEmail(email)) {
-      setFormError('Please provide a valid email address or leave blank.');
-      return;
-    }
-    if (message.trim().length < 8) {
-      setFormError('Please enter an enquiry message (at least 8 characters).');
+    const nextErrors: Partial<Record<PropertyEnquiryField, string>> = {
+      buyerName: validateField('buyerName', buyerName),
+      phone: validateField('phone', phone),
+      email: validateField('email', email),
+      message: validateField('message', message),
+    };
+    setFieldErrors(nextErrors);
+
+    const firstInvalid = ENQUIRY_FIELD_ORDER.find((f) => Boolean(nextErrors[f]));
+    if (firstInvalid) {
+      setFormError(nextErrors[firstInvalid] || 'Please correct the highlighted fields.');
+      focusFirstInvalidField(ENQUIRY_FIELD_ORDER, nextErrors, {
+        buyerName: enquiryNameRef.current,
+        phone: enquiryPhoneRef.current,
+        email: enquiryEmailRef.current,
+        message: enquiryMessageRef.current,
+      });
       return;
     }
 
+    const cleanPhone = validateIndianMobile(phone, { required: true }).normalized || phone.trim();
+    const cleanEmail = validateEmail(email, { required: false }).normalized || '';
+
+    submitLockRef.current = true;
     setSubmitting(true);
     try {
       const saved = await createInquiry({
         name: buyerName.trim(),
-        phone: phone.trim(),
-        email: email.trim(),
+        phone: cleanPhone,
+        email: cleanEmail,
         propertyId: property.id,
         propertyTitle: property.title,
         message: message.trim(),
@@ -108,11 +172,13 @@ export function PropertyDetailsPage() {
       setPhone('');
       setEmail('');
       setMessage('');
+      setFieldErrors({});
     } catch (err) {
       setFormError(
         err instanceof Error ? err.message : 'Could not save your enquiry. Please try again.'
       );
     } finally {
+      submitLockRef.current = false;
       setSubmitting(false);
     }
   };
@@ -382,67 +448,131 @@ export function PropertyDetailsPage() {
                 </button>
               </div>
             ) : (
-              <form onSubmit={handleEnquirySubmit} className="space-y-4">
+              <form onSubmit={handleEnquirySubmit} noValidate className="space-y-4">
                 {formError && (
-                  <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700">
+                  <div
+                    role="alert"
+                    className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700"
+                  >
                     {formError}
                   </div>
                 )}
 
                 <div>
-                  <label className="block text-xs font-medium text-[#3D4340] mb-1">
+                  <label htmlFor="prop-enq-name" className="block text-xs font-medium text-[#3D4340] mb-1">
                     Full Name <span className="text-red-600">*</span>
                   </label>
                   <input
+                    id="prop-enq-name"
                     ref={enquiryNameRef}
                     type="text"
+                    maxLength={120}
+                    autoComplete="name"
                     value={buyerName}
-                    onChange={(e) => setBuyerName(e.target.value)}
-                    required
-                    placeholder="Jane Cooper"
-                    className="w-full px-3.5 py-2.5 text-sm border border-[#D7C8D1] rounded-lg focus:outline-none focus:border-[#9B0B5E]"
+                    onChange={(e) => handleFieldChange('buyerName', e.target.value)}
+                    onBlur={(e) => handleFieldBlur('buyerName', e.target.value)}
+                    placeholder="Arjun Kumar"
+                    aria-invalid={Boolean(fieldErrors.buyerName)}
+                    aria-describedby={fieldErrors.buyerName ? 'prop-enq-name-error' : undefined}
+                    className={`w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none ${
+                      fieldErrors.buyerName
+                        ? 'border-red-500 focus:border-red-600'
+                        : 'border-[#D7C8D1] focus:border-[#9B0B5E]'
+                    }`}
                   />
+                  {fieldErrors.buyerName && (
+                    <p id="prop-enq-name-error" className="text-xs text-red-600 mt-1">
+                      {fieldErrors.buyerName}
+                    </p>
+                  )}
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-[#3D4340] mb-1">
-                    Phone Number <span className="text-red-600">*</span>
+                  <label htmlFor="prop-enq-phone" className="block text-xs font-medium text-[#3D4340] mb-1">
+                    Mobile Number <span className="text-red-600">*</span>
                   </label>
                   <input
+                    id="prop-enq-phone"
+                    ref={enquiryPhoneRef}
                     type="tel"
+                    inputMode="tel"
+                    autoComplete="tel"
+                    maxLength={20}
                     value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    required
-                    placeholder="+1 (555) 234-5678"
-                    className="w-full px-3.5 py-2.5 text-sm border border-[#D7C8D1] rounded-lg focus:outline-none focus:border-[#9B0B5E]"
+                    onChange={(e) => handleFieldChange('phone', e.target.value)}
+                    onBlur={(e) => handleFieldBlur('phone', e.target.value)}
+                    placeholder="+91 98765 43210"
+                    aria-invalid={Boolean(fieldErrors.phone)}
+                    aria-describedby={fieldErrors.phone ? 'prop-enq-phone-error' : undefined}
+                    className={`w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none ${
+                      fieldErrors.phone
+                        ? 'border-red-500 focus:border-red-600'
+                        : 'border-[#D7C8D1] focus:border-[#9B0B5E]'
+                    }`}
                   />
+                  {fieldErrors.phone && (
+                    <p id="prop-enq-phone-error" className="text-xs text-red-600 mt-1">
+                      {fieldErrors.phone}
+                    </p>
+                  )}
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-[#3D4340] mb-1">
+                  <label htmlFor="prop-enq-email" className="block text-xs font-medium text-[#3D4340] mb-1">
                     Email Address (Optional)
                   </label>
                   <input
+                    id="prop-enq-email"
+                    ref={enquiryEmailRef}
                     type="email"
+                    inputMode="email"
+                    autoComplete="email"
+                    maxLength={254}
                     value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="jane@example.com"
-                    className="w-full px-3.5 py-2.5 text-sm border border-[#D7C8D1] rounded-lg focus:outline-none focus:border-[#9B0B5E]"
+                    onChange={(e) => handleFieldChange('email', e.target.value)}
+                    onBlur={(e) => handleFieldBlur('email', e.target.value)}
+                    placeholder="arjun@example.com"
+                    aria-invalid={Boolean(fieldErrors.email)}
+                    aria-describedby={fieldErrors.email ? 'prop-enq-email-error' : undefined}
+                    className={`w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none ${
+                      fieldErrors.email
+                        ? 'border-red-500 focus:border-red-600'
+                        : 'border-[#D7C8D1] focus:border-[#9B0B5E]'
+                    }`}
                   />
+                  {fieldErrors.email && (
+                    <p id="prop-enq-email-error" className="text-xs text-red-600 mt-1">
+                      {fieldErrors.email}
+                    </p>
+                  )}
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-[#3D4340] mb-1">
+                  <label htmlFor="prop-enq-message" className="block text-xs font-medium text-[#3D4340] mb-1">
                     Enquiry Message <span className="text-red-600">*</span>
                   </label>
                   <textarea
+                    id="prop-enq-message"
+                    ref={enquiryMessageRef}
                     rows={4}
+                    maxLength={2000}
                     value={message}
-                    onChange={(e) => setMessage(e.target.value)}
-                    required
+                    onChange={(e) => handleFieldChange('message', e.target.value)}
+                    onBlur={(e) => handleFieldBlur('message', e.target.value)}
                     placeholder="I would like to schedule a viewing and review the title documents..."
-                    className="w-full px-3.5 py-2.5 text-sm border border-[#D7C8D1] rounded-lg focus:outline-none focus:border-[#9B0B5E]"
+                    aria-invalid={Boolean(fieldErrors.message)}
+                    aria-describedby={fieldErrors.message ? 'prop-enq-message-error' : undefined}
+                    className={`w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none ${
+                      fieldErrors.message
+                        ? 'border-red-500 focus:border-red-600'
+                        : 'border-[#D7C8D1] focus:border-[#9B0B5E]'
+                    }`}
                   />
+                  {fieldErrors.message && (
+                    <p id="prop-enq-message-error" className="text-xs text-red-600 mt-1">
+                      {fieldErrors.message}
+                    </p>
+                  )}
                 </div>
 
                 <button

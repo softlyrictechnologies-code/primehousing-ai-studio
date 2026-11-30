@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ExternalLink, Eye, Mail, Phone, Trash2, X } from 'lucide-react';
 import {
@@ -13,6 +13,8 @@ import type { BuyerEnquiry, EnquiryStatus } from '../../types/realEstate';
 import { formatDateTime } from '../../utils/formatters';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { useAdminAuth } from '../../admin/context/AdminAuthContext';
+import { sanitizeMailtoHref, sanitizeTelHref } from '../../utils/urlSecurity';
+import { validateEnum, validateTextLength } from '../../utils/validation';
 
 const STATUS_OPTIONS: EnquiryStatus[] = ['New', 'Contacted', 'Follow-up Required', 'Closed'];
 
@@ -29,7 +31,11 @@ export function AdminEnquiriesPage() {
   const [followUpNotes, setFollowUpNotes] = useState('');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const [modalError, setModalError] = useState('');
+  const [notesError, setNotesError] = useState('');
   const [deleteTarget, setDeleteTarget] = useState<BuyerEnquiry | null>(null);
+  const submitLockRef = useRef(false);
+  const notesRef = useRef<HTMLTextAreaElement>(null);
 
   const load = useCallback(async () => {
     try {
@@ -56,23 +62,49 @@ export function AdminEnquiriesPage() {
     setSelected(enq);
     setEditStatus(enq.enquiryStatus);
     setFollowUpNotes(enq.followUpNotes || '');
+    setModalError('');
+    setNotesError('');
+    submitLockRef.current = false;
   };
 
   const handleSave = async () => {
-    if (!selected || saving) return;
+    if (!selected || saving || submitLockRef.current) return;
+    setModalError('');
+    setNotesError('');
+
+    const statusCheck = validateEnum(editStatus, STATUS_OPTIONS, 'enquiry status');
+    if (!statusCheck.valid) {
+      setModalError(statusCheck.error || 'Select a valid enquiry status.');
+      return;
+    }
+
+    const notesCheck = validateTextLength(followUpNotes, 'Follow-up notes', {
+      required: false,
+      max: 2000,
+    });
+    if (!notesCheck.valid) {
+      setNotesError(notesCheck.error || 'Follow-up notes cannot exceed 2000 characters.');
+      setModalError(notesCheck.error || 'Follow-up notes cannot exceed 2000 characters.');
+      notesRef.current?.focus();
+      return;
+    }
+
+    submitLockRef.current = true;
     setSaving(true);
     setError('');
     try {
+      const cleanNotes = notesCheck.normalized ?? '';
       if (selected.isContactMessage) {
-        await updateContactMessageAdmin(selected.id, editStatus, followUpNotes.trim());
+        await updateContactMessageAdmin(selected.id, editStatus, cleanNotes);
       } else {
-        await updateInquiryAdmin(selected.id, editStatus, followUpNotes.trim());
+        await updateInquiryAdmin(selected.id, editStatus, cleanNotes);
       }
       setSelected(null);
       await load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to update enquiry.');
+      setModalError(err instanceof Error ? err.message : 'Unable to update enquiry.');
     } finally {
+      submitLockRef.current = false;
       setSaving(false);
     }
   };
@@ -310,22 +342,35 @@ export function AdminEnquiriesPage() {
                   ) : null}
                 </div>
                 <div className="flex flex-wrap gap-4 text-xs">
-                  <a
-                    href={`tel:${selected.phone}`}
-                    className="inline-flex items-center gap-1 text-[#9B0B5E] hover:underline font-medium"
-                  >
-                    <Phone className="w-3.5 h-3.5" />
-                    <span>{selected.phone}</span>
-                  </a>
-                  {selected.email && (
+                  {sanitizeTelHref(selected.phone) ? (
                     <a
-                      href={`mailto:${selected.email}`}
+                      href={sanitizeTelHref(selected.phone)}
                       className="inline-flex items-center gap-1 text-[#9B0B5E] hover:underline font-medium"
                     >
-                      <Mail className="w-3.5 h-3.5" />
-                      <span>{selected.email}</span>
+                      <Phone className="w-3.5 h-3.5" />
+                      <span>{selected.phone}</span>
                     </a>
+                  ) : (
+                    <span className="inline-flex items-center gap-1 text-[#3D4340] font-medium">
+                      <Phone className="w-3.5 h-3.5" />
+                      <span>{selected.phone}</span>
+                    </span>
                   )}
+                  {selected.email &&
+                    (sanitizeMailtoHref(selected.email) ? (
+                      <a
+                        href={sanitizeMailtoHref(selected.email)}
+                        className="inline-flex items-center gap-1 text-[#9B0B5E] hover:underline font-medium"
+                      >
+                        <Mail className="w-3.5 h-3.5" />
+                        <span>{selected.email}</span>
+                      </a>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 text-[#3D4340] font-medium">
+                        <Mail className="w-3.5 h-3.5" />
+                        <span>{selected.email}</span>
+                      </span>
+                    ))}
                 </div>
               </div>
 
@@ -336,6 +381,12 @@ export function AdminEnquiriesPage() {
                 </p>
               </div>
 
+              {modalError && (
+                <div role="alert" className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700">
+                  {modalError}
+                </div>
+              )}
+
               <div>
                 <label className="block text-xs font-medium text-[#3D4340] mb-1">
                   Enquiry Status
@@ -345,7 +396,10 @@ export function AdminEnquiriesPage() {
                     <button
                       key={st}
                       type="button"
-                      onClick={() => setEditStatus(st)}
+                      onClick={() => {
+                        setEditStatus(st);
+                        setModalError('');
+                      }}
                       className={`px-2.5 py-2 text-xs font-medium rounded-lg border transition-colors ${
                         editStatus === st
                           ? 'bg-[#9B0B5E] text-white border-[#9B0B5E]'
@@ -359,16 +413,41 @@ export function AdminEnquiriesPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[#3D4340] mb-1">
+                <label htmlFor="admin-followup-notes" className="block text-xs font-medium text-[#3D4340] mb-1">
                   Follow-up Notes
                 </label>
                 <textarea
+                  ref={notesRef}
+                  id="admin-followup-notes"
                   rows={3}
+                  maxLength={2000}
                   value={followUpNotes}
-                  onChange={(e) => setFollowUpNotes(e.target.value)}
+                  onChange={(e) => {
+                    setFollowUpNotes(e.target.value);
+                    if (notesError) setNotesError('');
+                    if (modalError) setModalError('');
+                  }}
+                  onBlur={() => {
+                    const check = validateTextLength(followUpNotes, 'Follow-up notes', {
+                      required: false,
+                      max: 2000,
+                    });
+                    setNotesError(check.valid ? '' : check.error || '');
+                  }}
+                  aria-invalid={Boolean(notesError)}
+                  aria-describedby={notesError ? 'admin-followup-notes-error' : undefined}
                   placeholder="Record call outcomes, scheduled site visits, or document requests..."
-                  className="w-full px-3.5 py-2 text-sm border border-[#D7C8D1] rounded-lg focus:outline-none focus:border-[#9B0B5E]"
+                  className={`w-full px-3.5 py-2 text-sm border rounded-lg focus:outline-none ${
+                    notesError
+                      ? 'border-red-500 focus:border-red-600'
+                      : 'border-[#D7C8D1] focus:border-[#9B0B5E]'
+                  }`}
                 />
+                {notesError && (
+                  <p id="admin-followup-notes-error" className="mt-1 text-xs text-red-600">
+                    {notesError}
+                  </p>
+                )}
               </div>
 
               <div className="flex items-center justify-end gap-3 pt-2">
@@ -383,7 +462,7 @@ export function AdminEnquiriesPage() {
                   type="button"
                   disabled={saving}
                   onClick={handleSave}
-                  className="px-5 py-2 text-xs font-medium text-white bg-[#9B0B5E] hover:bg-[#7A084A] rounded-lg"
+                  className="px-5 py-2 text-xs font-medium text-white bg-[#9B0B5E] hover:bg-[#7A084A] disabled:opacity-50 rounded-lg"
                 >
                   {saving ? 'Saving...' : 'Update Enquiry'}
                 </button>

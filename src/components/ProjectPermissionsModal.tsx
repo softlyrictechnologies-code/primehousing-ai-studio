@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Check, Lock, ShieldCheck, Unlock, Users, X } from 'lucide-react';
 import type {
   AdminRoleKey,
@@ -10,6 +10,7 @@ import {
   DEFAULT_PROJECT_EDIT_PERMISSIONS,
   normalizeProjectEditPermissions,
 } from '../services/projectService';
+import { validateTextLength } from '../utils/validation';
 
 interface ProjectPermissionsModalProps {
   open: boolean;
@@ -58,11 +59,16 @@ export function ProjectPermissionsModal({
   const [form, setForm] = useState<ProjectEditPermissions>(DEFAULT_PROJECT_EDIT_PERMISSIONS);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const [noteError, setNoteError] = useState('');
+  const submitLockRef = useRef(false);
+  const noteInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (open && project) {
       setForm(normalizeProjectEditPermissions(project.editPermissions));
       setError('');
+      setNoteError('');
+      submitLockRef.current = false;
     }
   }, [open, project]);
 
@@ -116,15 +122,38 @@ export function ProjectPermissionsModal({
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (saving || isLockedForCurrentUser) return;
+    if (saving || submitLockRef.current || isLockedForCurrentUser) return;
     setError('');
+    setNoteError('');
+
+    const noteCheck = validateTextLength(form.restrictedNote || '', 'Internal permission note', {
+      required: false,
+      max: 500,
+    });
+    if (!noteCheck.valid) {
+      setNoteError(noteCheck.error || 'Internal permission note cannot exceed 500 characters.');
+      setError(noteCheck.error || 'Please fix the highlighted fields.');
+      noteInputRef.current?.focus();
+      return;
+    }
+
+    if (form.accessMode === 'custom_roles' && form.allowedRoles.length === 0) {
+      setError('Select at least one allowed role for custom role mode.');
+      return;
+    }
+
+    submitLockRef.current = true;
     setSaving(true);
     try {
-      await onSave(project, form);
+      await onSave(project, {
+        ...form,
+        restrictedNote: noteCheck.normalized ?? '',
+      });
       onClose();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to save project permissions.');
     } finally {
+      submitLockRef.current = false;
       setSaving(false);
     }
   };
@@ -157,9 +186,9 @@ export function ProjectPermissionsModal({
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-6">
+        <form onSubmit={handleSubmit} noValidate className="p-6 space-y-6">
           {error && (
-            <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700">
+            <div role="alert" className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700">
               {error}
             </div>
           )}
@@ -321,19 +350,39 @@ export function ProjectPermissionsModal({
 
           {/* 4. Optional Restriction Note */}
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wide text-[#646B67] mb-1.5">
+            <label htmlFor="proj-perm-note" className="block text-xs font-semibold uppercase tracking-wide text-[#646B67] mb-1.5">
               4. Internal Permission Note (Optional)
             </label>
             <input
+              ref={noteInputRef}
+              id="proj-perm-note"
               type="text"
+              maxLength={500}
               value={form.restrictedNote || ''}
               disabled={isLockedForCurrentUser}
-              onChange={(e) =>
-                setForm((prev) => ({ ...prev, restrictedNote: e.target.value }))
-              }
+              onChange={(e) => {
+                setForm((prev) => ({ ...prev, restrictedNote: e.target.value }));
+                if (noteError) setNoteError('');
+              }}
+              onBlur={() => {
+                const check = validateTextLength(form.restrictedNote || '', 'Internal permission note', {
+                  required: false,
+                  max: 500,
+                });
+                setNoteError(check.valid ? '' : check.error || '');
+              }}
+              aria-invalid={Boolean(noteError)}
+              aria-describedby={noteError ? 'proj-perm-note-error' : undefined}
               placeholder="e.g. Live approved project — contact Super Admin before changing layout plan"
-              className="w-full px-3.5 py-2 text-xs border border-[#D7C8D1] rounded-lg focus:outline-none focus:border-[#9B0B5E] disabled:bg-[#FAF8F9]"
+              className={`w-full px-3.5 py-2 text-xs border rounded-lg focus:outline-none disabled:bg-[#FAF8F9] ${
+                noteError ? 'border-red-500 focus:border-red-600' : 'border-[#D7C8D1] focus:border-[#9B0B5E]'
+              }`}
             />
+            {noteError && (
+              <p id="proj-perm-note-error" className="mt-1 text-xs text-red-600">
+                {noteError}
+              </p>
+            )}
           </div>
 
           <div className="pt-2 border-t border-[#EAE1E6] flex items-center justify-end gap-2.5">

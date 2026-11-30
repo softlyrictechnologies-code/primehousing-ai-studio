@@ -1,3 +1,5 @@
+import { validateEmail, validateIndianMobile } from './validation';
+
 export function formatCurrency(amount: number): string {
   const numeric = Number.isFinite(amount) ? amount : 0;
   return new Intl.NumberFormat('en-IN', {
@@ -48,20 +50,9 @@ export function generateReference(prefix: string): string {
 }
 
 export function isValidPhone(phone: string): boolean {
-  const digits = phone.replace(/\D/g, '');
-  if (digits.length === 14 && digits.startsWith('0091')) {
-    return /^\d{10}$/.test(digits.slice(4));
-  }
-  if (digits.length === 12 && digits.startsWith('91')) {
-    return /^\d{10}$/.test(digits.slice(2));
-  }
-  if (digits.length === 11 && digits.startsWith('0')) {
-    return /^\d{10}$/.test(digits.slice(1));
-  }
-  return /^\d{10}$/.test(digits);
+  return validateIndianMobile(phone, { required: true }).valid;
 }
 
 export function isValidEmail(email: string): boolean {
-  if (!email.trim()) return true;
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+  return validateEmail(email, { required: false }).valid;
 }

@@ -1,21 +1,30 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Lock } from 'lucide-react';
 import { useAdminAuth } from '../../admin/context/AdminAuthContext';
+import { sanitizeAdminRedirectPath } from '../../utils/urlSecurity';
+import { focusFirstInvalidField, validateEmail } from '../../utils/validation';
 
 const LOGO_URL =
   'https://firebasestorage.googleapis.com/v0/b/prime-housing-72330.firebasestorage.app/o/logo.png?alt=media&token=1f4ff1d7-9db1-44dd-b7fb-92740bb7b1b7';
 
+type LoginField = 'email' | 'password';
+
 export function AdminLoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
-  const redirectTo = (location.state as { from?: string } | null)?.from || '/admin';
+  const redirectTo = sanitizeAdminRedirectPath((location.state as { from?: string } | null)?.from);
   const { isAuthorized, loading: authLoading, authError, login } = useAdminAuth();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<Partial<Record<LoginField, string>>>({});
   const [submitting, setSubmitting] = useState(false);
+
+  const submitLockRef = useRef(false);
+  const emailRef = useRef<HTMLInputElement>(null);
+  const passwordRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     document.title = 'Administrator Sign In — PRIME HOUSING';
@@ -24,17 +33,66 @@ export function AdminLoginPage() {
     }
   }, [authLoading, isAuthorized, navigate, redirectTo]);
 
+  const validateField = (field: LoginField, rawValue?: string): string | undefined => {
+    if (field === 'email') {
+      const res = validateEmail(rawValue ?? email, { required: true, label: 'administrator email' });
+      return res.valid ? undefined : res.error;
+    }
+    const pwd = rawValue ?? password;
+    if (!pwd.trim()) {
+      return 'Please enter your password.';
+    }
+    if (pwd.length > 256) {
+      return 'Password exceeds maximum allowed length.';
+    }
+    return undefined;
+  };
+
+  const handleFieldBlur = (field: LoginField) => {
+    const err = validateField(field);
+    setFieldErrors((prev) => ({ ...prev, [field]: err }));
+  };
+
+  const clearFieldError = (field: LoginField) => {
+    setError('');
+    setFieldErrors((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+  };
+
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (submitting) return;
+    if (submitting || submitLockRef.current) return;
     setError('');
+
+    const nextErrors: Partial<Record<LoginField, string>> = {};
+    const emailErr = validateField('email');
+    if (emailErr) nextErrors.email = emailErr;
+    const passwordErr = validateField('password');
+    if (passwordErr) nextErrors.password = passwordErr;
+
+    if (Object.keys(nextErrors).length > 0) {
+      setFieldErrors(nextErrors);
+      setError('Please fix the highlighted fields before signing in.');
+      focusFirstInvalidField(['email', 'password'], nextErrors, {
+        email: emailRef.current,
+        password: passwordRef.current,
+      });
+      return;
+    }
+
+    submitLockRef.current = true;
     setSubmitting(true);
     try {
-      await login(email, password);
+      await login(email.trim(), password);
       navigate(redirectTo, { replace: true });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Authentication failed.');
     } finally {
+      submitLockRef.current = false;
       setSubmitting(false);
     }
   };
@@ -83,40 +141,84 @@ export function AdminLoginPage() {
           </p>
 
           {displayError && (
-            <div className="mb-4 p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700">
+            <div
+              role="alert"
+              className="mb-4 p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700"
+            >
               {displayError}
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} noValidate className="space-y-4">
             <div>
-              <label className="block text-xs font-medium text-[#3D4340] mb-1">
-                Administrator Email
+              <label
+                htmlFor="admin-login-email"
+                className="block text-xs font-medium text-[#3D4340] mb-1"
+              >
+                Administrator Email <span className="text-red-600">*</span>
               </label>
               <input
+                ref={emailRef}
+                id="admin-login-email"
                 type="email"
+                inputMode="email"
+                maxLength={254}
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  clearFieldError('email');
+                }}
+                onBlur={() => handleFieldBlur('email')}
                 autoComplete="email"
-                placeholder="Enter administrator email"
-                className="w-full px-3.5 py-2.5 text-sm border border-[#D7C8D1] rounded-lg focus:outline-none focus:border-[#9B0B5E]"
+                placeholder="name@example.com"
+                aria-invalid={Boolean(fieldErrors.email)}
+                aria-describedby={fieldErrors.email ? 'admin-login-email-error' : undefined}
+                className={`w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none ${
+                  fieldErrors.email
+                    ? 'border-red-500 focus:border-red-600'
+                    : 'border-[#D7C8D1] focus:border-[#9B0B5E]'
+                }`}
               />
+              {fieldErrors.email && (
+                <p id="admin-login-email-error" className="mt-1 text-xs text-red-600">
+                  {fieldErrors.email}
+                </p>
+              )}
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-[#3D4340] mb-1">
-                Password
+              <label
+                htmlFor="admin-login-password"
+                className="block text-xs font-medium text-[#3D4340] mb-1"
+              >
+                Password <span className="text-red-600">*</span>
               </label>
               <input
+                ref={passwordRef}
+                id="admin-login-password"
                 type="password"
+                maxLength={256}
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
+                onChange={(e) => {
+                  setPassword(e.target.value);
+                  clearFieldError('password');
+                }}
+                onBlur={() => handleFieldBlur('password')}
                 autoComplete="current-password"
                 placeholder="••••••••••••"
-                className="w-full px-3.5 py-2.5 text-sm border border-[#D7C8D1] rounded-lg focus:outline-none focus:border-[#9B0B5E]"
+                aria-invalid={Boolean(fieldErrors.password)}
+                aria-describedby={fieldErrors.password ? 'admin-login-password-error' : undefined}
+                className={`w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none ${
+                  fieldErrors.password
+                    ? 'border-red-500 focus:border-red-600'
+                    : 'border-[#D7C8D1] focus:border-[#9B0B5E]'
+                }`}
               />
+              {fieldErrors.password && (
+                <p id="admin-login-password-error" className="mt-1 text-xs text-red-600">
+                  {fieldErrors.password}
+                </p>
+              )}
             </div>
 
             <button

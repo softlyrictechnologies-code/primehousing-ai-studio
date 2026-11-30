@@ -6,12 +6,54 @@ import { getActiveLocations } from '../../services/locationService';
 import { getPublicCategories } from '../../services/publicSiteContent';
 import { validateStorageFile } from '../../services/storageService';
 import type { AreaUnit, CategoryOption, LocationOption } from '../../types/realEstate';
-import { isValidEmail, isValidPhone } from '../../utils/formatters';
+import {
+  focusFirstInvalidField,
+  validateBooleanConsent,
+  validateEmail,
+  validateEnum,
+  validateFileCount,
+  validateIndianMobile,
+  validatePositiveNumber,
+  validateTextLength,
+} from '../../utils/validation';
 
 interface SelectedImageItem {
   file: File;
   previewUrl: string;
 }
+
+const ALLOWED_AREA_UNITS: readonly AreaUnit[] = ['Acres', 'Perches', 'Sq. Ft.', 'Hectares'];
+
+type SellerField =
+  | 'ownerName'
+  | 'phone'
+  | 'email'
+  | 'location'
+  | 'districtTownVillage'
+  | 'propertyType'
+  | 'area'
+  | 'expectedPrice'
+  | 'description'
+  | 'roadAccess'
+  | 'approvalDetails'
+  | 'additionalNotes'
+  | 'consentGiven';
+
+const SELLER_FIELD_ORDER: SellerField[] = [
+  'ownerName',
+  'phone',
+  'email',
+  'location',
+  'districtTownVillage',
+  'propertyType',
+  'area',
+  'expectedPrice',
+  'description',
+  'roadAccess',
+  'approvalDetails',
+  'additionalNotes',
+  'consentGiven',
+];
 
 export function SubmitLandPage() {
   const [locations, setLocations] = useState<LocationOption[]>([]);
@@ -34,6 +76,22 @@ export function SubmitLandPage() {
   const [additionalNotes, setAdditionalNotes] = useState('');
   const [consentGiven, setConsentGiven] = useState(false);
 
+  const [fieldErrors, setFieldErrors] = useState<Partial<Record<SellerField, string>>>({});
+  const ownerNameRef = useRef<HTMLInputElement>(null);
+  const phoneRef = useRef<HTMLInputElement>(null);
+  const emailRef = useRef<HTMLInputElement>(null);
+  const locationRef = useRef<HTMLSelectElement>(null);
+  const districtRef = useRef<HTMLInputElement>(null);
+  const propertyTypeRef = useRef<HTMLSelectElement>(null);
+  const areaRef = useRef<HTMLInputElement>(null);
+  const expectedPriceRef = useRef<HTMLInputElement>(null);
+  const descriptionRef = useRef<HTMLTextAreaElement>(null);
+  const roadAccessRef = useRef<HTMLInputElement>(null);
+  const approvalDetailsRef = useRef<HTMLInputElement>(null);
+  const additionalNotesRef = useRef<HTMLTextAreaElement>(null);
+  const consentRef = useRef<HTMLInputElement>(null);
+
+  const submitLockRef = useRef(false);
   const [error, setError] = useState('');
   const [imageError, setImageError] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -59,13 +117,161 @@ export function SubmitLandPage() {
     };
   }, []);
 
+  const validateSellerField = (field: SellerField, rawVal?: unknown): string | undefined => {
+    switch (field) {
+      case 'ownerName': {
+        const res = validateTextLength(rawVal ?? ownerName, 'the landowner full name', {
+          required: true,
+          min: 2,
+          max: 120,
+        });
+        return res.valid ? undefined : res.error;
+      }
+      case 'phone': {
+        const res = validateIndianMobile(rawVal ?? phone, { required: true });
+        return res.valid ? undefined : res.error;
+      }
+      case 'email': {
+        const res = validateEmail(rawVal ?? email, { required: false });
+        return res.valid ? undefined : res.error;
+      }
+      case 'location': {
+        const res = validateTextLength(rawVal ?? location, 'the primary location', {
+          required: true,
+          min: 2,
+          max: 160,
+        });
+        return res.valid ? undefined : res.error;
+      }
+      case 'districtTownVillage': {
+        const res = validateTextLength(
+          rawVal ?? districtTownVillage,
+          'district / town / village',
+          { required: true, min: 2, max: 160 }
+        );
+        return res.valid ? undefined : res.error;
+      }
+      case 'propertyType': {
+        const res = validateTextLength(rawVal ?? propertyType, 'a property category', {
+          required: true,
+          min: 2,
+          max: 80,
+        });
+        return res.valid ? undefined : res.error;
+      }
+      case 'area': {
+        const res = validatePositiveNumber(rawVal ?? area, 'Land area', { required: true });
+        return res.valid ? undefined : res.error;
+      }
+      case 'expectedPrice': {
+        const res = validatePositiveNumber(rawVal ?? expectedPrice, 'Expected selling price', {
+          required: true,
+        });
+        return res.valid ? undefined : res.error;
+      }
+      case 'description': {
+        const res = validateTextLength(rawVal ?? description, 'property description', {
+          required: true,
+          min: 20,
+          max: 2000,
+        });
+        return res.valid ? undefined : res.error;
+      }
+      case 'roadAccess': {
+        const res = validateTextLength(rawVal ?? roadAccess, 'road access information', {
+          required: false,
+          max: 160,
+        });
+        return res.valid ? undefined : res.error;
+      }
+      case 'approvalDetails': {
+        const res = validateTextLength(rawVal ?? approvalDetails, 'approval / title details', {
+          required: false,
+          max: 200,
+        });
+        return res.valid ? undefined : res.error;
+      }
+      case 'additionalNotes': {
+        const res = validateTextLength(rawVal ?? additionalNotes, 'additional notes', {
+          required: false,
+          max: 1000,
+        });
+        return res.valid ? undefined : res.error;
+      }
+      case 'consentGiven': {
+        const res = validateBooleanConsent(
+          rawVal ?? consentGiven,
+          'Please confirm consent for our advisory team to contact you regarding this submission.'
+        );
+        return res.valid ? undefined : res.error;
+      }
+    }
+  };
+
+  const handleFieldBlur = (field: SellerField, value?: unknown) => {
+    const err = validateSellerField(field, value);
+    setFieldErrors((prev) => ({ ...prev, [field]: err }));
+  };
+
+  const handleFieldChange = (field: SellerField, value: string | boolean) => {
+    switch (field) {
+      case 'ownerName':
+        setOwnerName(String(value));
+        break;
+      case 'phone':
+        setPhone(String(value));
+        break;
+      case 'email':
+        setEmail(String(value));
+        break;
+      case 'location':
+        setLocation(String(value));
+        break;
+      case 'districtTownVillage':
+        setDistrictTownVillage(String(value));
+        break;
+      case 'propertyType':
+        setPropertyType(String(value));
+        break;
+      case 'area':
+        setArea(String(value));
+        break;
+      case 'expectedPrice':
+        setExpectedPrice(String(value));
+        break;
+      case 'description':
+        setDescription(String(value));
+        break;
+      case 'roadAccess':
+        setRoadAccess(String(value));
+        break;
+      case 'approvalDetails':
+        setApprovalDetails(String(value));
+        break;
+      case 'additionalNotes':
+        setAdditionalNotes(String(value));
+        break;
+      case 'consentGiven':
+        setConsentGiven(Boolean(value));
+        break;
+    }
+
+    if (fieldErrors[field]) {
+      const err = validateSellerField(field, value);
+      setFieldErrors((prev) => ({ ...prev, [field]: err }));
+    }
+    if (error) setError('');
+  };
+
   const handleImageSelect = async (e: ChangeEvent<HTMLInputElement>) => {
     setImageError('');
     const files = Array.from(e.target.files || []);
     if (files.length === 0) return;
 
-    if (selectedImages.length + files.length > 6) {
-      setImageError('You may upload up to 6 property images per submission.');
+    const countRes = validateFileCount(selectedImages.length, files.length, 6);
+    if (!countRes.valid) {
+      setImageError(countRes.error || 'You may upload up to 6 property images per submission.');
+      e.target.value = '';
       return;
     }
 
@@ -100,56 +306,56 @@ export function SubmitLandPage() {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (submitting) return;
+    if (submitLockRef.current || submitting) return;
     setError('');
 
-    if (!ownerName.trim()) {
-      setError('Please enter the landowner full name.');
-      return;
+    const nextErrors: Partial<Record<SellerField, string>> = {};
+    for (const field of SELLER_FIELD_ORDER) {
+      nextErrors[field] = validateSellerField(field);
     }
-    if (!isValidPhone(phone)) {
-      setError('Please enter a valid 10-digit mobile number (e.g. 9876543210 or +91 9876543210).');
-      return;
-    }
-    if (!isValidEmail(email)) {
-      setError('Please enter a valid email address or leave the email field empty.');
-      return;
-    }
-    if (!location.trim() || !districtTownVillage.trim()) {
-      setError('Please specify both the primary location and district / town / village.');
-      return;
-    }
-    if (!propertyType.trim()) {
-      setError('Please select a property category.');
-      return;
-    }
-    const parsedArea = Number(area);
-    if (!Number.isFinite(parsedArea) || parsedArea <= 0) {
-      setError('Land area must be a positive number.');
-      return;
-    }
-    const parsedPrice = Number(expectedPrice);
-    if (!Number.isFinite(parsedPrice) || parsedPrice <= 0) {
-      setError('Expected selling price must be a positive number.');
-      return;
-    }
-    if (description.trim().length < 20) {
-      setError('Please provide a property description of at least 20 characters.');
-      return;
-    }
-    if (!consentGiven) {
-      setError('Please confirm consent for our advisory team to contact you regarding this submission.');
+    setFieldErrors(nextErrors);
+
+    const firstInvalid = SELLER_FIELD_ORDER.find((field) => Boolean(nextErrors[field]));
+    if (firstInvalid) {
+      setError(nextErrors[firstInvalid] || 'Please correct the highlighted fields.');
+      focusFirstInvalidField(SELLER_FIELD_ORDER, nextErrors, {
+        ownerName: ownerNameRef.current,
+        phone: phoneRef.current,
+        email: emailRef.current,
+        location: locationRef.current,
+        districtTownVillage: districtRef.current,
+        propertyType: propertyTypeRef.current,
+        area: areaRef.current,
+        expectedPrice: expectedPriceRef.current,
+        description: descriptionRef.current,
+        roadAccess: roadAccessRef.current,
+        approvalDetails: approvalDetailsRef.current,
+        additionalNotes: additionalNotesRef.current,
+        consentGiven: consentRef.current,
+      });
       return;
     }
 
+    const unitRes = validateEnum(areaUnit, ALLOWED_AREA_UNITS, 'area unit', { required: true });
+    if (!unitRes.valid) {
+      setError(unitRes.error || 'Please select a valid area unit.');
+      return;
+    }
+
+    const cleanPhone = validateIndianMobile(phone, { required: true }).normalized || phone.trim();
+    const cleanEmail = validateEmail(email, { required: false }).normalized || '';
+    const parsedArea = Number(area);
+    const parsedPrice = Number(expectedPrice);
+
+    submitLockRef.current = true;
     setSubmitting(true);
     try {
       const filesToUpload = selectedImages.map((item) => item.file);
       const saved = await createSellerSubmission(
         {
           ownerName: ownerName.trim(),
-          phone: phone.trim(),
-          email: email.trim(),
+          phone: cleanPhone,
+          email: cleanEmail,
           location: location.trim(),
           districtTownVillage: districtTownVillage.trim(),
           propertyType: propertyType.trim(),
@@ -173,6 +379,7 @@ export function SubmitLandPage() {
           : 'Unable to submit your property at this moment. Please try again.'
       );
     } finally {
+      submitLockRef.current = false;
       setSubmitting(false);
     }
   };
@@ -218,6 +425,8 @@ export function SubmitLandPage() {
                 setSelectedImages([]);
                 setAdditionalNotes('');
                 setConsentGiven(false);
+                setFieldErrors({});
+                setError('');
               }}
               className="px-5 py-2.5 text-sm font-medium text-[#1C1F1E] bg-[#FAF8F9] hover:bg-[#EAE1E6] rounded-lg"
             >
@@ -244,10 +453,14 @@ export function SubmitLandPage() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         <form
           onSubmit={handleSubmit}
+          noValidate
           className="lg:col-span-8 bg-white border border-[#EAE1E6] rounded-xl p-6 sm:p-8 space-y-6"
         >
           {error && (
-            <div className="p-3.5 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700">
+            <div
+              role="alert"
+              className="p-3.5 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700"
+            >
               {error}
             </div>
           )}
@@ -258,44 +471,92 @@ export function SubmitLandPage() {
               01. Landowner Contact Information
             </h2>
             <div>
-              <label className="block text-xs font-medium text-[#3D4340] mb-1">
+              <label htmlFor="sell-owner-name" className="block text-xs font-medium text-[#3D4340] mb-1">
                 Landowner Full Name <span className="text-red-600">*</span>
               </label>
               <input
+                id="sell-owner-name"
+                ref={ownerNameRef}
                 type="text"
+                maxLength={120}
+                autoComplete="name"
                 value={ownerName}
-                onChange={(e) => setOwnerName(e.target.value)}
-                required
+                onChange={(e) => handleFieldChange('ownerName', e.target.value)}
+                onBlur={(e) => handleFieldBlur('ownerName', e.target.value)}
                 placeholder="Full legal name"
-                className="w-full px-3.5 py-2.5 text-sm border border-[#D7C8D1] rounded-lg focus:outline-none focus:border-[#9B0B5E]"
+                aria-invalid={Boolean(fieldErrors.ownerName)}
+                aria-describedby={fieldErrors.ownerName ? 'sell-owner-name-error' : undefined}
+                className={`w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none ${
+                  fieldErrors.ownerName
+                    ? 'border-red-500 focus:border-red-600'
+                    : 'border-[#D7C8D1] focus:border-[#9B0B5E]'
+                }`}
               />
+              {fieldErrors.ownerName && (
+                <p id="sell-owner-name-error" className="text-xs text-red-600 mt-1">
+                  {fieldErrors.ownerName}
+                </p>
+              )}
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-medium text-[#3D4340] mb-1">
-                  Phone Number <span className="text-red-600">*</span>
+                <label htmlFor="sell-phone" className="block text-xs font-medium text-[#3D4340] mb-1">
+                  Mobile Number <span className="text-red-600">*</span>
                 </label>
                 <input
+                  id="sell-phone"
+                  ref={phoneRef}
                   type="tel"
+                  inputMode="tel"
+                  autoComplete="tel"
+                  maxLength={20}
                   value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  required
+                  onChange={(e) => handleFieldChange('phone', e.target.value)}
+                  onBlur={(e) => handleFieldBlur('phone', e.target.value)}
                   placeholder="+91 XXXXX XXXXX"
-                  className="w-full px-3.5 py-2.5 text-sm border border-[#D7C8D1] rounded-lg focus:outline-none focus:border-[#9B0B5E]"
+                  aria-invalid={Boolean(fieldErrors.phone)}
+                  aria-describedby={fieldErrors.phone ? 'sell-phone-error' : undefined}
+                  className={`w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none ${
+                    fieldErrors.phone
+                      ? 'border-red-500 focus:border-red-600'
+                      : 'border-[#D7C8D1] focus:border-[#9B0B5E]'
+                  }`}
                 />
+                {fieldErrors.phone && (
+                  <p id="sell-phone-error" className="text-xs text-red-600 mt-1">
+                    {fieldErrors.phone}
+                  </p>
+                )}
               </div>
               <div>
-                <label className="block text-xs font-medium text-[#3D4340] mb-1">
+                <label htmlFor="sell-email" className="block text-xs font-medium text-[#3D4340] mb-1">
                   Email Address (Optional)
                 </label>
                 <input
+                  id="sell-email"
+                  ref={emailRef}
                   type="email"
+                  inputMode="email"
+                  autoComplete="email"
+                  maxLength={254}
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  onChange={(e) => handleFieldChange('email', e.target.value)}
+                  onBlur={(e) => handleFieldBlur('email', e.target.value)}
                   placeholder="owner@example.com"
-                  className="w-full px-3.5 py-2.5 text-sm border border-[#D7C8D1] rounded-lg focus:outline-none focus:border-[#9B0B5E]"
+                  aria-invalid={Boolean(fieldErrors.email)}
+                  aria-describedby={fieldErrors.email ? 'sell-email-error' : undefined}
+                  className={`w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none ${
+                    fieldErrors.email
+                      ? 'border-red-500 focus:border-red-600'
+                      : 'border-[#D7C8D1] focus:border-[#9B0B5E]'
+                  }`}
                 />
+                {fieldErrors.email && (
+                  <p id="sell-email-error" className="text-xs text-red-600 mt-1">
+                    {fieldErrors.email}
+                  </p>
+                )}
               </div>
             </div>
           </div>
@@ -308,14 +569,22 @@ export function SubmitLandPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-medium text-[#3D4340] mb-1">
+                <label htmlFor="sell-location" className="block text-xs font-medium text-[#3D4340] mb-1">
                   Primary Location <span className="text-red-600">*</span>
                 </label>
                 <select
+                  id="sell-location"
+                  ref={locationRef}
                   value={location}
-                  onChange={(e) => setLocation(e.target.value)}
-                  required
-                  className="w-full px-3.5 py-2.5 text-sm border border-[#D7C8D1] rounded-lg focus:outline-none focus:border-[#9B0B5E]"
+                  onChange={(e) => handleFieldChange('location', e.target.value)}
+                  onBlur={(e) => handleFieldBlur('location', e.target.value)}
+                  aria-invalid={Boolean(fieldErrors.location)}
+                  aria-describedby={fieldErrors.location ? 'sell-location-error' : undefined}
+                  className={`w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none ${
+                    fieldErrors.location
+                      ? 'border-red-500 focus:border-red-600'
+                      : 'border-[#D7C8D1] focus:border-[#9B0B5E]'
+                  }`}
                 >
                   {locations.map((loc) => (
                     <option key={loc.id} value={loc.name}>
@@ -324,32 +593,61 @@ export function SubmitLandPage() {
                   ))}
                   <option value="Other">Other Location</option>
                 </select>
+                {fieldErrors.location && (
+                  <p id="sell-location-error" className="text-xs text-red-600 mt-1">
+                    {fieldErrors.location}
+                  </p>
+                )}
               </div>
               <div>
-                <label className="block text-xs font-medium text-[#3D4340] mb-1">
+                <label htmlFor="sell-district" className="block text-xs font-medium text-[#3D4340] mb-1">
                   District / Town / Village <span className="text-red-600">*</span>
                 </label>
                 <input
+                  id="sell-district"
+                  ref={districtRef}
                   type="text"
+                  maxLength={160}
                   value={districtTownVillage}
-                  onChange={(e) => setDistrictTownVillage(e.target.value)}
-                  required
-                  placeholder="e.g. Highland County / Greenvale"
-                  className="w-full px-3.5 py-2.5 text-sm border border-[#D7C8D1] rounded-lg focus:outline-none focus:border-[#9B0B5E]"
+                  onChange={(e) => handleFieldChange('districtTownVillage', e.target.value)}
+                  onBlur={(e) => handleFieldBlur('districtTownVillage', e.target.value)}
+                  placeholder="e.g. Pollachi / Coimbatore"
+                  aria-invalid={Boolean(fieldErrors.districtTownVillage)}
+                  aria-describedby={
+                    fieldErrors.districtTownVillage ? 'sell-district-error' : undefined
+                  }
+                  className={`w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none ${
+                    fieldErrors.districtTownVillage
+                      ? 'border-red-500 focus:border-red-600'
+                      : 'border-[#D7C8D1] focus:border-[#9B0B5E]'
+                  }`}
                 />
+                {fieldErrors.districtTownVillage && (
+                  <p id="sell-district-error" className="text-xs text-red-600 mt-1">
+                    {fieldErrors.districtTownVillage}
+                  </p>
+                )}
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
-                <label className="block text-xs font-medium text-[#3D4340] mb-1">
+                <label htmlFor="sell-type" className="block text-xs font-medium text-[#3D4340] mb-1">
                   Property Type <span className="text-red-600">*</span>
                 </label>
                 <select
+                  id="sell-type"
+                  ref={propertyTypeRef}
                   value={propertyType}
-                  onChange={(e) => setPropertyType(e.target.value)}
-                  required
-                  className="w-full px-3.5 py-2.5 text-sm border border-[#D7C8D1] rounded-lg focus:outline-none focus:border-[#9B0B5E]"
+                  onChange={(e) => handleFieldChange('propertyType', e.target.value)}
+                  onBlur={(e) => handleFieldBlur('propertyType', e.target.value)}
+                  aria-invalid={Boolean(fieldErrors.propertyType)}
+                  aria-describedby={fieldErrors.propertyType ? 'sell-type-error' : undefined}
+                  className={`w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none ${
+                    fieldErrors.propertyType
+                      ? 'border-red-500 focus:border-red-600'
+                      : 'border-[#D7C8D1] focus:border-[#9B0B5E]'
+                  }`}
                 >
                   {categories.map((cat) => (
                     <option key={cat.id} value={cat.name}>
@@ -357,24 +655,39 @@ export function SubmitLandPage() {
                     </option>
                   ))}
                 </select>
+                {fieldErrors.propertyType && (
+                  <p id="sell-type-error" className="text-xs text-red-600 mt-1">
+                    {fieldErrors.propertyType}
+                  </p>
+                )}
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[#3D4340] mb-1">
+                <label htmlFor="sell-area" className="block text-xs font-medium text-[#3D4340] mb-1">
                   Land Area <span className="text-red-600">*</span>
                 </label>
                 <div className="flex gap-2">
                   <input
+                    id="sell-area"
+                    ref={areaRef}
                     type="number"
+                    inputMode="decimal"
                     min="0.01"
                     step="any"
                     value={area}
-                    onChange={(e) => setArea(e.target.value)}
-                    required
+                    onChange={(e) => handleFieldChange('area', e.target.value)}
+                    onBlur={(e) => handleFieldBlur('area', e.target.value)}
                     placeholder="e.g. 5.5"
-                    className="w-full px-3 py-2.5 text-sm border border-[#D7C8D1] rounded-lg focus:outline-none focus:border-[#9B0B5E]"
+                    aria-invalid={Boolean(fieldErrors.area)}
+                    aria-describedby={fieldErrors.area ? 'sell-area-error' : undefined}
+                    className={`w-full px-3 py-2.5 text-sm border rounded-lg focus:outline-none ${
+                      fieldErrors.area
+                        ? 'border-red-500 focus:border-red-600'
+                        : 'border-[#D7C8D1] focus:border-[#9B0B5E]'
+                    }`}
                   />
                   <select
+                    aria-label="Land area unit"
                     value={areaUnit}
                     onChange={(e) => setAreaUnit(e.target.value as AreaUnit)}
                     className="px-2.5 py-2.5 text-sm border border-[#D7C8D1] rounded-lg focus:outline-none focus:border-[#9B0B5E]"
@@ -385,22 +698,41 @@ export function SubmitLandPage() {
                     <option value="Hectares">Hectares</option>
                   </select>
                 </div>
+                {fieldErrors.area && (
+                  <p id="sell-area-error" className="text-xs text-red-600 mt-1">
+                    {fieldErrors.area}
+                  </p>
+                )}
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[#3D4340] mb-1">
+                <label htmlFor="sell-price" className="block text-xs font-medium text-[#3D4340] mb-1">
                   Expected Price (₹) <span className="text-red-600">*</span>
                 </label>
                 <input
+                  id="sell-price"
+                  ref={expectedPriceRef}
                   type="number"
+                  inputMode="decimal"
                   min="1"
                   step="any"
                   value={expectedPrice}
-                  onChange={(e) => setExpectedPrice(e.target.value)}
-                  required
+                  onChange={(e) => handleFieldChange('expectedPrice', e.target.value)}
+                  onBlur={(e) => handleFieldBlur('expectedPrice', e.target.value)}
                   placeholder="e.g. 2500000"
-                  className="w-full px-3.5 py-2.5 text-sm border border-[#D7C8D1] rounded-lg focus:outline-none focus:border-[#9B0B5E]"
+                  aria-invalid={Boolean(fieldErrors.expectedPrice)}
+                  aria-describedby={fieldErrors.expectedPrice ? 'sell-price-error' : undefined}
+                  className={`w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none ${
+                    fieldErrors.expectedPrice
+                      ? 'border-red-500 focus:border-red-600'
+                      : 'border-[#D7C8D1] focus:border-[#9B0B5E]'
+                  }`}
                 />
+                {fieldErrors.expectedPrice && (
+                  <p id="sell-price-error" className="text-xs text-red-600 mt-1">
+                    {fieldErrors.expectedPrice}
+                  </p>
+                )}
               </div>
             </div>
           </div>
@@ -412,43 +744,87 @@ export function SubmitLandPage() {
             </h2>
 
             <div>
-              <label className="block text-xs font-medium text-[#3D4340] mb-1">
+              <label htmlFor="sell-description" className="block text-xs font-medium text-[#3D4340] mb-1">
                 Property Description <span className="text-red-600">*</span>
               </label>
               <textarea
+                id="sell-description"
+                ref={descriptionRef}
                 rows={4}
+                maxLength={2000}
                 value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                required
+                onChange={(e) => handleFieldChange('description', e.target.value)}
+                onBlur={(e) => handleFieldBlur('description', e.target.value)}
                 placeholder="Describe terrain, boundaries, utilities, water access, and surrounding neighborhood..."
-                className="w-full px-3.5 py-2.5 text-sm border border-[#D7C8D1] rounded-lg focus:outline-none focus:border-[#9B0B5E]"
+                aria-invalid={Boolean(fieldErrors.description)}
+                aria-describedby={fieldErrors.description ? 'sell-description-error' : undefined}
+                className={`w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none ${
+                  fieldErrors.description
+                    ? 'border-red-500 focus:border-red-600'
+                    : 'border-[#D7C8D1] focus:border-[#9B0B5E]'
+                }`}
               />
+              {fieldErrors.description && (
+                <p id="sell-description-error" className="text-xs text-red-600 mt-1">
+                  {fieldErrors.description}
+                </p>
+              )}
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-medium text-[#3D4340] mb-1">
+                <label htmlFor="sell-road" className="block text-xs font-medium text-[#3D4340] mb-1">
                   Road Access Information
                 </label>
                 <input
+                  id="sell-road"
+                  ref={roadAccessRef}
                   type="text"
+                  maxLength={160}
                   value={roadAccess}
-                  onChange={(e) => setRoadAccess(e.target.value)}
+                  onChange={(e) => handleFieldChange('roadAccess', e.target.value)}
+                  onBlur={(e) => handleFieldBlur('roadAccess', e.target.value)}
                   placeholder="e.g. 20-ft paved road frontage"
-                  className="w-full px-3.5 py-2.5 text-sm border border-[#D7C8D1] rounded-lg focus:outline-none focus:border-[#9B0B5E]"
+                  aria-invalid={Boolean(fieldErrors.roadAccess)}
+                  aria-describedby={fieldErrors.roadAccess ? 'sell-road-error' : undefined}
+                  className={`w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none ${
+                    fieldErrors.roadAccess
+                      ? 'border-red-500 focus:border-red-600'
+                      : 'border-[#D7C8D1] focus:border-[#9B0B5E]'
+                  }`}
                 />
+                {fieldErrors.roadAccess && (
+                  <p id="sell-road-error" className="text-xs text-red-600 mt-1">
+                    {fieldErrors.roadAccess}
+                  </p>
+                )}
               </div>
               <div>
-                <label className="block text-xs font-medium text-[#3D4340] mb-1">
+                <label htmlFor="sell-approval" className="block text-xs font-medium text-[#3D4340] mb-1">
                   Approval / Title Details
                 </label>
                 <input
+                  id="sell-approval"
+                  ref={approvalDetailsRef}
                   type="text"
+                  maxLength={200}
                   value={approvalDetails}
-                  onChange={(e) => setApprovalDetails(e.target.value)}
-                  placeholder="e.g. Freehold deed, 2024 survey plan"
-                  className="w-full px-3.5 py-2.5 text-sm border border-[#D7C8D1] rounded-lg focus:outline-none focus:border-[#9B0B5E]"
+                  onChange={(e) => handleFieldChange('approvalDetails', e.target.value)}
+                  onBlur={(e) => handleFieldBlur('approvalDetails', e.target.value)}
+                  placeholder="e.g. Clear Patta, DTCP approval, 2024 survey plan"
+                  aria-invalid={Boolean(fieldErrors.approvalDetails)}
+                  aria-describedby={fieldErrors.approvalDetails ? 'sell-approval-error' : undefined}
+                  className={`w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none ${
+                    fieldErrors.approvalDetails
+                      ? 'border-red-500 focus:border-red-600'
+                      : 'border-[#D7C8D1] focus:border-[#9B0B5E]'
+                  }`}
                 />
+                {fieldErrors.approvalDetails && (
+                  <p id="sell-approval-error" className="text-xs text-red-600 mt-1">
+                    {fieldErrors.approvalDetails}
+                  </p>
+                )}
               </div>
             </div>
 
@@ -473,7 +849,11 @@ export function SubmitLandPage() {
                   className="hidden"
                 />
               </label>
-              {imageError && <p className="text-xs text-red-600 mt-1.5">{imageError}</p>}
+              {imageError && (
+                <p role="alert" className="text-xs text-red-600 mt-1.5">
+                  {imageError}
+                </p>
+              )}
 
               {selectedImages.length > 0 && (
                 <div className="grid grid-cols-3 sm:grid-cols-6 gap-3 mt-3">
@@ -502,32 +882,60 @@ export function SubmitLandPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-[#3D4340] mb-1">
+              <label htmlFor="sell-notes" className="block text-xs font-medium text-[#3D4340] mb-1">
                 Additional Notes
               </label>
               <textarea
+                id="sell-notes"
+                ref={additionalNotesRef}
                 rows={2}
+                maxLength={1000}
                 value={additionalNotes}
-                onChange={(e) => setAdditionalNotes(e.target.value)}
+                onChange={(e) => handleFieldChange('additionalNotes', e.target.value)}
+                onBlur={(e) => handleFieldBlur('additionalNotes', e.target.value)}
                 placeholder="Preferred inspection times or additional context..."
-                className="w-full px-3.5 py-2.5 text-sm border border-[#D7C8D1] rounded-lg focus:outline-none focus:border-[#9B0B5E]"
+                aria-invalid={Boolean(fieldErrors.additionalNotes)}
+                aria-describedby={fieldErrors.additionalNotes ? 'sell-notes-error' : undefined}
+                className={`w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none ${
+                  fieldErrors.additionalNotes
+                    ? 'border-red-500 focus:border-red-600'
+                    : 'border-[#D7C8D1] focus:border-[#9B0B5E]'
+                }`}
               />
+              {fieldErrors.additionalNotes && (
+                <p id="sell-notes-error" className="text-xs text-red-600 mt-1">
+                  {fieldErrors.additionalNotes}
+                </p>
+              )}
             </div>
           </div>
 
           {/* Consent & Submit */}
           <div className="pt-2 space-y-4">
-            <label className="flex items-start gap-3 text-xs text-[#3D4340] cursor-pointer">
-              <input
-                type="checkbox"
-                checked={consentGiven}
-                onChange={(e) => setConsentGiven(e.target.checked)}
-                className="mt-0.5 w-4 h-4 accent-[#9B0B5E]"
-              />
-              <span>
-                I confirm that I am authorized to submit this property and consent to PRIME HOUSING contacting me to verify ownership documentation and listing terms.
-              </span>
-            </label>
+            <div>
+              <label className="flex items-start gap-3 text-xs text-[#3D4340] cursor-pointer">
+                <input
+                  id="sell-consent"
+                  ref={consentRef}
+                  type="checkbox"
+                  checked={consentGiven}
+                  onChange={(e) => handleFieldChange('consentGiven', e.target.checked)}
+                  onBlur={(e) => handleFieldBlur('consentGiven', e.target.checked)}
+                  aria-invalid={Boolean(fieldErrors.consentGiven)}
+                  aria-describedby={fieldErrors.consentGiven ? 'sell-consent-error' : undefined}
+                  className="mt-0.5 w-4 h-4 accent-[#9B0B5E]"
+                />
+                <span>
+                  I confirm that I am authorized to submit this property and consent to PRIME HOUSING contacting me to verify ownership documentation and listing terms.{' '}
+                  <span className="text-red-600">*</span>
+                </span>
+              </label>
+              {fieldErrors.consentGiven && (
+                <p id="sell-consent-error" className="text-xs text-red-600 mt-1.5 ml-7">
+                  {fieldErrors.consentGiven}
+                </p>
+              )}
+            </div>
 
             <button
               type="submit"

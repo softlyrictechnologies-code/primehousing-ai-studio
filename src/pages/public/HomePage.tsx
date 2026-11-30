@@ -19,6 +19,8 @@ import type { CategoryOption, LocationOption, Property, WebsiteContent } from '.
 import { PropertyCard } from '../../components/PropertyCard';
 import { EnquiryModal } from '../../components/EnquiryModal';
 import { ResilientImage } from '../../components/ResilientImage';
+import { sanitizeMailtoHref, sanitizeTelHref } from '../../utils/urlSecurity';
+import { validateAreaRange, validatePriceRange } from '../../utils/validation';
 
 export function HomePage() {
   const navigate = useNavigate();
@@ -43,6 +45,7 @@ export function HomePage() {
   const [searchAvailability, setSearchAvailability] = useState('all_public');
   const [searchSort, setSearchSort] = useState('newest');
   const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
+  const [searchFilterError, setSearchFilterError] = useState('');
 
   useEffect(() => {
     const brandName =
@@ -150,10 +153,27 @@ export function HomePage() {
   const applyBudgetPreset = (min: string, max: string) => {
     setSearchMinPrice(min);
     setSearchMaxPrice(max);
+    setSearchFilterError('');
   };
 
   const handleHeroSearch = (e: FormEvent) => {
     e.preventDefault();
+    setSearchFilterError('');
+
+    const priceRes = validatePriceRange(searchMinPrice, searchMaxPrice);
+    if (!priceRes.valid) {
+      setShowAdvancedFilters(true);
+      setSearchFilterError(priceRes.error || 'Please enter a valid price range.');
+      return;
+    }
+
+    const areaRes = validateAreaRange(searchMinArea, searchMaxArea);
+    if (!areaRes.valid) {
+      setShowAdvancedFilters(true);
+      setSearchFilterError(areaRes.error || 'Please enter a valid size range.');
+      return;
+    }
+
     const params = new URLSearchParams();
     if (searchKeyword.trim()) params.set('q', searchKeyword.trim());
     if (searchLocation !== 'all') params.set('location', searchLocation);
@@ -221,8 +241,18 @@ export function HomePage() {
           {/* Prominent Property Search Bar */}
           <form
             onSubmit={handleHeroSearch}
+            noValidate
             className="mt-12 bg-white text-[#1C1F1E] rounded-xl p-4 sm:p-5 shadow-xl border border-[#EAE1E6] space-y-4"
           >
+            {searchFilterError && (
+              <div
+                role="alert"
+                className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700"
+              >
+                {searchFilterError}
+              </div>
+            )}
+
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4 items-end">
               <div className="lg:col-span-4">
                 <label className="block text-xs font-medium text-[#646B67] mb-1.5">
@@ -232,6 +262,7 @@ export function HomePage() {
                   <Search className="w-4 h-4 text-[#646B67] absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
                     type="text"
+                    maxLength={120}
                     placeholder="Place, neighbourhood, plot or Ref ID..."
                     value={searchKeyword}
                     onChange={(e) => setSearchKeyword(e.target.value)}
@@ -309,10 +340,15 @@ export function HomePage() {
                     </label>
                     <input
                       type="number"
+                      min="0"
+                      inputMode="decimal"
                       step="any"
                       placeholder="e.g. 1500000"
                       value={searchMinPrice}
-                      onChange={(e) => setSearchMinPrice(e.target.value)}
+                      onChange={(e) => {
+                        setSearchMinPrice(e.target.value);
+                        if (searchFilterError) setSearchFilterError('');
+                      }}
                       className="w-full px-3 py-2 text-sm bg-[#FAF8F9] border border-[#EAE1E6] rounded-lg focus:outline-none focus:border-[#9B0B5E]"
                     />
                   </div>
@@ -322,10 +358,15 @@ export function HomePage() {
                     </label>
                     <input
                       type="number"
+                      min="0"
+                      inputMode="decimal"
                       step="any"
                       placeholder="e.g. 25000000"
                       value={searchMaxPrice}
-                      onChange={(e) => setSearchMaxPrice(e.target.value)}
+                      onChange={(e) => {
+                        setSearchMaxPrice(e.target.value);
+                        if (searchFilterError) setSearchFilterError('');
+                      }}
                       className="w-full px-3 py-2 text-sm bg-[#FAF8F9] border border-[#EAE1E6] rounded-lg focus:outline-none focus:border-[#9B0B5E]"
                     />
                   </div>
@@ -335,10 +376,15 @@ export function HomePage() {
                     </label>
                     <input
                       type="number"
+                      min="0"
+                      inputMode="decimal"
                       step="any"
                       placeholder="e.g. 600"
                       value={searchMinArea}
-                      onChange={(e) => setSearchMinArea(e.target.value)}
+                      onChange={(e) => {
+                        setSearchMinArea(e.target.value);
+                        if (searchFilterError) setSearchFilterError('');
+                      }}
                       className="w-full px-3 py-2 text-sm bg-[#FAF8F9] border border-[#EAE1E6] rounded-lg focus:outline-none focus:border-[#9B0B5E]"
                     />
                   </div>
@@ -348,10 +394,15 @@ export function HomePage() {
                     </label>
                     <input
                       type="number"
+                      min="0"
+                      inputMode="decimal"
                       step="any"
                       placeholder="e.g. 10000"
                       value={searchMaxArea}
-                      onChange={(e) => setSearchMaxArea(e.target.value)}
+                      onChange={(e) => {
+                        setSearchMaxArea(e.target.value);
+                        if (searchFilterError) setSearchFilterError('');
+                      }}
                       className="w-full px-3 py-2 text-sm bg-[#FAF8F9] border border-[#EAE1E6] rounded-lg focus:outline-none focus:border-[#9B0B5E]"
                     />
                   </div>
@@ -653,20 +704,34 @@ export function HomePage() {
             <p className="text-sm text-[#646B67] mt-1">{content.contactAddress}</p>
           </div>
           <div className="flex flex-wrap items-center gap-6 text-sm text-[#1C1F1E]">
-            <a
-              href={`tel:${content.contactPhone}`}
-              className="inline-flex items-center gap-2 font-medium hover:text-[#9B0B5E]"
-            >
-              <Phone className="w-4 h-4 text-[#9B0B5E]" />
-              <span>{content.contactPhone}</span>
-            </a>
-            <a
-              href={`mailto:${content.contactEmail}`}
-              className="inline-flex items-center gap-2 font-medium hover:text-[#9B0B5E]"
-            >
-              <Mail className="w-4 h-4 text-[#9B0B5E]" />
-              <span>{content.contactEmail}</span>
-            </a>
+            {sanitizeTelHref(content.contactPhone) ? (
+              <a
+                href={sanitizeTelHref(content.contactPhone)}
+                className="inline-flex items-center gap-2 font-medium hover:text-[#9B0B5E]"
+              >
+                <Phone className="w-4 h-4 text-[#9B0B5E]" />
+                <span>{content.contactPhone}</span>
+              </a>
+            ) : content.contactPhone ? (
+              <span className="inline-flex items-center gap-2 font-medium">
+                <Phone className="w-4 h-4 text-[#9B0B5E]" />
+                <span>{content.contactPhone}</span>
+              </span>
+            ) : null}
+            {sanitizeMailtoHref(content.contactEmail) ? (
+              <a
+                href={sanitizeMailtoHref(content.contactEmail)}
+                className="inline-flex items-center gap-2 font-medium hover:text-[#9B0B5E]"
+              >
+                <Mail className="w-4 h-4 text-[#9B0B5E]" />
+                <span>{content.contactEmail}</span>
+              </a>
+            ) : content.contactEmail ? (
+              <span className="inline-flex items-center gap-2 font-medium">
+                <Mail className="w-4 h-4 text-[#9B0B5E]" />
+                <span>{content.contactEmail}</span>
+              </span>
+            ) : null}
           </div>
         </div>
       </section>

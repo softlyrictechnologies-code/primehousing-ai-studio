@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Mountain } from 'lucide-react';
+import { sanitizeImageUrl } from '../utils/urlSecurity';
 
 interface ResilientImageProps {
   src?: string;
@@ -17,8 +18,9 @@ export function ResilientImage({
   fallbackTitle,
 }: ResilientImageProps) {
   const [hasError, setHasError] = useState(false);
+  const safeSrc = sanitizeImageUrl(src);
 
-  if (!src || hasError) {
+  if (!safeSrc || hasError) {
     return (
       <div
         role="img"
@@ -37,7 +39,7 @@ export function ResilientImage({
 
   return (
     <img
-      src={src}
+      src={safeSrc}
       alt={alt}
       loading={loading}
       referrerPolicy="no-referrer"

@@ -1,7 +1,9 @@
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
+  useRef,
   useState,
   type ReactNode,
 } from 'react';
@@ -13,14 +15,14 @@ import {
 } from 'firebase/auth';
 import { doc, getDoc } from 'firebase/firestore';
 import { auth, db } from '../../firebase';
+import {
+  ADMIN_LOGOUT_STORAGE_KEY,
+  evaluateAdminAuthorization,
+  mapAuthErrorMessage,
+  type AdminUserProfile,
+} from '../utils/adminAuthVerification';
 
-export interface AdminUserProfile {
-  uid: string;
-  email: string;
-  name: string;
-  role: string;
-  claims: Record<string, unknown>;
-}
+export type { AdminUserProfile };
 
 interface AdminAuthContextValue {
   currentUser: User | null;
@@ -35,91 +37,44 @@ interface AdminAuthContextValue {
 
 const AdminAuthContext = createContext<AdminAuthContextValue | null>(null);
 
-const ALLOWED_STAFF_ROLES = ['admin', 'super_admin', 'super-admin', 'editor', 'support'];
-
-function mapAuthErrorMessage(error: unknown): string {
-  const code = (error as { code?: string })?.code || '';
-  const rawMessage = (error as { message?: string })?.message || '';
-
-  if (code === 'auth/wrong-password' || code === 'auth/invalid-credential') {
-    return 'Incorrect email or password. Please check your credentials and try again.';
-  }
-  if (code === 'auth/user-not-found') {
-    return 'No administrator account was found for that email address.';
-  }
-  if (code === 'auth/too-many-requests') {
-    return 'Too many failed sign-in attempts. Please wait a few minutes before trying again.';
-  }
-  if (code === 'auth/unauthorized-domain') {
-    return 'This domain is not authorized in Firebase Authentication. Add it under Authorized domains in the Firebase Console.';
-  }
-  if (code === 'auth/invalid-email') {
-    return 'Please enter a valid email address.';
-  }
-  if (code === 'auth/user-disabled') {
-    return 'This administrator account has been disabled.';
-  }
-  if (code === 'auth/network-request-failed') {
-    return 'Network error while connecting to Firebase Authentication.';
-  }
-  return rawMessage || 'Authentication failed. Please try again.';
-}
-
-async function verifyAdminClaimsAndDoc(user: User): Promise<AdminUserProfile | null> {
-  const tokenResult = await user.getIdTokenResult(true);
+async function verifyAdminClaimsAndDoc(
+  user: User,
+  forceRefreshToken = true
+): Promise<{ authorized: true; profile: AdminUserProfile } | { authorized: false; reason: string }> {
+  const tokenResult = await user.getIdTokenResult(forceRefreshToken);
   const claims = (tokenResult?.claims || {}) as Record<string, unknown>;
 
-  const claimRole = typeof claims.role === 'string' ? claims.role.toLowerCase() : '';
-  const hasAdminClaim =
-    claims.admin === true ||
-    claims.superAdmin === true ||
-    ALLOWED_STAFF_ROLES.includes(claimRole);
+  let adminDocExists = false;
+  let adminDocData: Record<string, unknown> | null = null;
+  let adminDocReadErrorCode: string | null = null;
 
-  let hasAdminDoc = false;
-  let adminDocName = '';
-  let adminDocRole = '';
-  let isDeactivatedInRegistry = false;
   try {
     const adminSnap = await getDoc(doc(db, 'admins', user.uid));
     if (adminSnap.exists()) {
-      const data = adminSnap.data() || {};
-      adminDocName = typeof data.name === 'string' ? data.name : '';
-      const rawDocRole =
-        typeof data.role === 'string' ? data.role.trim().toLowerCase().replace('-', '_') : '';
-      if (data.active === false) {
-        isDeactivatedInRegistry = true;
-      } else if (!rawDocRole || ALLOWED_STAFF_ROLES.includes(rawDocRole)) {
-        hasAdminDoc = true;
-        adminDocRole = rawDocRole || 'admin';
-      }
+      adminDocExists = true;
+      adminDocData = (adminSnap.data() || {}) as Record<string, unknown>;
     }
-  } catch {
-    // Rules may block reading admins/{uid} for non-admins; rely on claims if readable
+  } catch (err) {
+    adminDocReadErrorCode = (err as { code?: string })?.code || 'unknown';
   }
 
-  if (isDeactivatedInRegistry || (!hasAdminClaim && !hasAdminDoc)) {
-    return null;
-  }
-
-  let resolvedRole = 'admin';
-  const normalizedClaimRole = claimRole.replace('-', '_');
-  if (claims.superAdmin === true || normalizedClaimRole === 'super_admin') {
-    resolvedRole = 'super_admin';
-  } else if (claims.admin === true || normalizedClaimRole === 'admin') {
-    resolvedRole = 'admin';
-  } else if (normalizedClaimRole && ALLOWED_STAFF_ROLES.includes(normalizedClaimRole)) {
-    resolvedRole = normalizedClaimRole;
-  } else if (hasAdminDoc && adminDocRole) {
-    resolvedRole = adminDocRole;
-  }
-
-  return {
+  return evaluateAdminAuthorization({
     uid: user.uid,
-    email: user.email || '',
-    name: user.displayName || adminDocName || (user.email ? user.email.split('@')[0] : 'Administrator'),
-    role: resolvedRole,
+    email: user.email,
+    displayName: user.displayName,
     claims,
-  };
+    adminDocExists,
+    adminDocData,
+    adminDocReadErrorCode,
+  });
+}
+
+function broadcastCrossTabLogout() {
+  try {
+    window.localStorage.setItem(ADMIN_LOGOUT_STORAGE_KEY, String(Date.now()));
+  } catch {
+    // Ignore storage unavailability
+  }
 }
 
 export function AdminAuthProvider({ children }: { children: ReactNode }) {
@@ -127,9 +82,21 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
   const [adminProfile, setAdminProfile] = useState<AdminUserProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [authError, setAuthError] = useState('');
+  const lastFocusVerifyRef = useRef(0);
+
+  const forceClearUnauthorized = useCallback(async (message: string) => {
+    await signOut(auth).catch(() => undefined);
+    setCurrentUser(null);
+    setAdminProfile(null);
+    setAuthError(message);
+  }, []);
 
   useEffect(() => {
+    let active = true;
+
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
+      if (!active) return;
+
       if (!user) {
         setCurrentUser(null);
         setAdminProfile(null);
@@ -139,29 +106,69 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
 
       setLoading(true);
       try {
-        const verified = await verifyAdminClaimsAndDoc(user);
-        if (!verified) {
-          await signOut(auth);
-          setCurrentUser(null);
-          setAdminProfile(null);
-          setAuthError('Access denied: this account does not have administrator permissions.');
+        const verification = await verifyAdminClaimsAndDoc(user, true);
+        if (!active) return;
+
+        if (!verification.authorized) {
+          await forceClearUnauthorized(verification.reason);
         } else {
           setCurrentUser(user);
-          setAdminProfile(verified);
+          setAdminProfile(verification.profile);
           setAuthError('');
         }
       } catch (err) {
         console.error('[AdminAuth:verify]', err);
-        await signOut(auth).catch(() => undefined);
-        setCurrentUser(null);
-        setAdminProfile(null);
+        if (!active) return;
+        await forceClearUnauthorized('Unable to verify administrator session. Please sign in again.');
       } finally {
-        setLoading(false);
+        if (active) {
+          setLoading(false);
+        }
       }
     });
 
-    return () => unsubscribe();
-  }, []);
+    return () => {
+      active = false;
+      unsubscribe();
+    };
+  }, [forceClearUnauthorized]);
+
+  useEffect(() => {
+    const handleStorage = (event: StorageEvent) => {
+      if (event.key === ADMIN_LOGOUT_STORAGE_KEY && event.newValue) {
+        void forceClearUnauthorized('');
+      }
+    };
+
+    const handleVisibilityOrFocus = () => {
+      if (document.visibilityState === 'hidden') return;
+      const user = auth.currentUser;
+      if (!user) return;
+      const now = Date.now();
+      if (now - lastFocusVerifyRef.current < 15000) return;
+      lastFocusVerifyRef.current = now;
+
+      void verifyAdminClaimsAndDoc(user, true)
+        .then((verification) => {
+          if (!verification.authorized) {
+            return forceClearUnauthorized(verification.reason);
+          }
+          setCurrentUser(user);
+          setAdminProfile(verification.profile);
+          return undefined;
+        })
+        .catch(() => forceClearUnauthorized('Administrator session expired. Please sign in again.'));
+    };
+
+    window.addEventListener('storage', handleStorage);
+    window.addEventListener('focus', handleVisibilityOrFocus);
+    document.addEventListener('visibilitychange', handleVisibilityOrFocus);
+    return () => {
+      window.removeEventListener('storage', handleStorage);
+      window.removeEventListener('focus', handleVisibilityOrFocus);
+      document.removeEventListener('visibilitychange', handleVisibilityOrFocus);
+    };
+  }, [forceClearUnauthorized]);
 
   const login = async (emailInput: string, passwordInput: string): Promise<AdminUserProfile> => {
     setAuthError('');
@@ -170,16 +177,16 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
 
     try {
       const credential = await signInWithEmailAndPassword(auth, email, password);
-      const verified = await verifyAdminClaimsAndDoc(credential.user);
-      if (!verified) {
-        await signOut(auth);
-        throw new Error(
-          'Access denied: signed-in account lacks required administrator custom claims or admin registry entry.'
-        );
+      const verification = await verifyAdminClaimsAndDoc(credential.user, true);
+      if (!verification.authorized) {
+        await signOut(auth).catch(() => undefined);
+        setCurrentUser(null);
+        setAdminProfile(null);
+        throw new Error(verification.reason);
       }
       setCurrentUser(credential.user);
-      setAdminProfile(verified);
-      return verified;
+      setAdminProfile(verification.profile);
+      return verification.profile;
     } catch (error) {
       const friendly = mapAuthErrorMessage(error);
       setAuthError(friendly);
@@ -191,6 +198,7 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
     setLoading(true);
     try {
       await signOut(auth);
+      broadcastCrossTabLogout();
       setCurrentUser(null);
       setAdminProfile(null);
       setAuthError('');
@@ -199,13 +207,19 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  const isAuthorized = Boolean(
+    currentUser &&
+      adminProfile &&
+      currentUser.uid === adminProfile.uid
+  );
+
   return (
     <AdminAuthContext.Provider
       value={{
         currentUser,
         adminProfile,
-        isAuthorized: Boolean(currentUser && adminProfile),
-        role: adminProfile?.role || null,
+        isAuthorized,
+        role: isAuthorized ? adminProfile?.role || null : null,
         loading,
         authError,
         login,

@@ -9,10 +9,12 @@ import {
 } from 'firebase/firestore';
 import { db } from '../../firebase';
 import { formatFirebaseError, toIsoString } from '../../services/firebaseUtils';
+import { validateEnum, validateTextLength } from '../../utils/validation';
 import { logAdminAction } from './adminLogService';
 import { savePropertyAdmin } from './adminPropertyService';
 
 const SELLER_SUBMISSIONS_COLLECTION = 'sellerSubmissions';
+const ALLOWED_REVIEW_STATUSES = ['pending', 'clarification_requested', 'approved', 'rejected'];
 
 /**
  * @param {any} docSnap
@@ -68,12 +70,18 @@ export async function updateSubmissionReviewAdmin(
   adminNotes,
   convertedPropertyId
 ) {
+  if (!submissionId) throw new Error('Submission ID is required.');
+  const statusCheck = validateEnum(reviewStatus, ALLOWED_REVIEW_STATUSES, 'review status');
+  if (!statusCheck.valid) throw new Error(statusCheck.error);
+  const notesCheck = validateTextLength(adminNotes, 'Review notes', { required: false, min: 0, max: 2000 });
+  if (!notesCheck.valid) throw new Error(notesCheck.error);
+
   try {
     const docRef = doc(db, SELLER_SUBMISSIONS_COLLECTION, submissionId);
     const payload = {
       status: reviewStatus,
       reviewStatus,
-      adminNotes: (adminNotes || '').trim(),
+      adminNotes: notesCheck.normalized || '',
       reviewedAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
     };

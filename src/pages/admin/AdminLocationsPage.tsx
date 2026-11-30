@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import {
   addCategoryAdmin,
@@ -13,6 +13,9 @@ import {
 import type { CategoryOption, LocationOption } from '../../types/realEstate';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { useAdminAuth } from '../../admin/context/AdminAuthContext';
+import { focusFirstInvalidField, validateEnum, validateTextLength } from '../../utils/validation';
+
+const LOCATION_TYPES: readonly LocationOption['type'][] = ['District', 'Town', 'Village'];
 
 export function AdminLocationsPage() {
   const { role } = useAdminAuth();
@@ -27,10 +30,24 @@ export function AdminLocationsPage() {
   const [locName, setLocName] = useState('');
   const [locDistrict, setLocDistrict] = useState('');
   const [locType, setLocType] = useState<LocationOption['type']>('District');
+  const [savingLoc, setSavingLoc] = useState(false);
+  const [locErrors, setLocErrors] = useState<
+    Partial<Record<'locName' | 'locDistrict' | 'locType', string>>
+  >({});
 
   // Category Form
   const [catName, setCatName] = useState('');
   const [catDesc, setCatDesc] = useState('');
+  const [savingCat, setSavingCat] = useState(false);
+  const [catErrors, setCatErrors] = useState<Partial<Record<'catName' | 'catDesc', string>>>({});
+
+  const locSubmitLockRef = useRef(false);
+  const catSubmitLockRef = useRef(false);
+  const locNameRef = useRef<HTMLInputElement>(null);
+  const locDistrictRef = useRef<HTMLInputElement>(null);
+  const locTypeRef = useRef<HTMLSelectElement>(null);
+  const catNameRef = useRef<HTMLInputElement>(null);
+  const catDescRef = useRef<HTMLInputElement>(null);
 
   const [deleteLocTarget, setDeleteLocTarget] = useState<LocationOption | null>(null);
   const [deleteCatTarget, setDeleteCatTarget] = useState<CategoryOption | null>(null);
@@ -51,10 +68,66 @@ export function AdminLocationsPage() {
     load();
   }, [load]);
 
+  const validateLocField = (field: 'locName' | 'locDistrict' | 'locType'): string | undefined => {
+    if (field === 'locName') {
+      const res = validateTextLength(locName, 'Location name', { required: true, min: 2, max: 100 });
+      if (!res.valid) return res.error;
+      const exists = locations.some(
+        (loc) => loc.name.trim().toLowerCase() === res.normalized!.toLowerCase()
+      );
+      return exists ? 'This location name already exists.' : undefined;
+    }
+    if (field === 'locDistrict') {
+      const res = validateTextLength(locDistrict, 'Parent district', {
+        required: true,
+        min: 2,
+        max: 100,
+      });
+      return res.valid ? undefined : res.error;
+    }
+    const res = validateEnum(locType, LOCATION_TYPES, 'location type');
+    return res.valid ? undefined : res.error;
+  };
+
+  const validateCatField = (field: 'catName' | 'catDesc'): string | undefined => {
+    if (field === 'catName') {
+      const res = validateTextLength(catName, 'Category name', { required: true, min: 2, max: 100 });
+      if (!res.valid) return res.error;
+      const exists = categories.some(
+        (cat) => cat.name.trim().toLowerCase() === res.normalized!.toLowerCase()
+      );
+      return exists ? 'This property category already exists.' : undefined;
+    }
+    const res = validateTextLength(catDesc, 'Category description', {
+      required: false,
+      max: 300,
+    });
+    return res.valid ? undefined : res.error;
+  };
+
   const handleAddLocation = async (e: FormEvent) => {
     e.preventDefault();
-    if (!canMutate || !locName.trim() || !locDistrict.trim()) return;
+    if (!canMutate || savingLoc || locSubmitLockRef.current) return;
     setError('');
+
+    const nextErrors: Partial<Record<'locName' | 'locDistrict' | 'locType', string>> = {};
+    (['locName', 'locDistrict', 'locType'] as const).forEach((field) => {
+      const err = validateLocField(field);
+      if (err) nextErrors[field] = err;
+    });
+
+    if (Object.keys(nextErrors).length > 0) {
+      setLocErrors(nextErrors);
+      focusFirstInvalidField(['locName', 'locDistrict', 'locType'], nextErrors, {
+        locName: locNameRef.current,
+        locDistrict: locDistrictRef.current,
+        locType: locTypeRef.current,
+      });
+      return;
+    }
+
+    locSubmitLockRef.current = true;
+    setSavingLoc(true);
     try {
       await addLocationAdmin({
         name: locName.trim(),
@@ -64,16 +137,38 @@ export function AdminLocationsPage() {
       });
       setLocName('');
       setLocDistrict('');
+      setLocErrors({});
       await load();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to add location.');
+    } finally {
+      locSubmitLockRef.current = false;
+      setSavingLoc(false);
     }
   };
 
   const handleAddCategory = async (e: FormEvent) => {
     e.preventDefault();
-    if (!canMutate || !catName.trim()) return;
+    if (!canMutate || savingCat || catSubmitLockRef.current) return;
     setError('');
+
+    const nextErrors: Partial<Record<'catName' | 'catDesc', string>> = {};
+    (['catName', 'catDesc'] as const).forEach((field) => {
+      const err = validateCatField(field);
+      if (err) nextErrors[field] = err;
+    });
+
+    if (Object.keys(nextErrors).length > 0) {
+      setCatErrors(nextErrors);
+      focusFirstInvalidField(['catName', 'catDesc'], nextErrors, {
+        catName: catNameRef.current,
+        catDesc: catDescRef.current,
+      });
+      return;
+    }
+
+    catSubmitLockRef.current = true;
+    setSavingCat(true);
     try {
       await addCategoryAdmin({
         name: catName.trim(),
@@ -82,9 +177,13 @@ export function AdminLocationsPage() {
       });
       setCatName('');
       setCatDesc('');
+      setCatErrors({});
       await load();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to add category.');
+    } finally {
+      catSubmitLockRef.current = false;
+      setSavingCat(false);
     }
   };
 
@@ -100,7 +199,7 @@ export function AdminLocationsPage() {
       </div>
 
       {error && (
-        <div className="p-3.5 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700">
+        <div role="alert" className="p-3.5 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700">
           {error}
         </div>
       )}
@@ -110,40 +209,90 @@ export function AdminLocationsPage() {
         <section className="bg-white border border-[#EAE1E6] rounded-xl p-6 space-y-5">
           <h2 className="text-base font-semibold text-[#1C1F1E]">Approved Locations</h2>
 
-          <form onSubmit={handleAddLocation} className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-            <input
-              type="text"
-              value={locName}
-              onChange={(e) => setLocName(e.target.value)}
-              placeholder="Location name"
-              required
-              className="px-3 py-2 text-xs border border-[#D7C8D1] rounded-lg"
-            />
-            <input
-              type="text"
-              value={locDistrict}
-              onChange={(e) => setLocDistrict(e.target.value)}
-              placeholder="Parent district"
-              required
-              className="px-3 py-2 text-xs border border-[#D7C8D1] rounded-lg"
-            />
-            <div className="flex gap-2">
-              <select
-                value={locType}
-                onChange={(e) => setLocType(e.target.value as LocationOption['type'])}
-                className="px-2 py-2 text-xs border border-[#D7C8D1] rounded-lg flex-1"
-              >
-                <option value="District">District</option>
-                <option value="Town">Town</option>
-                <option value="Village">Village</option>
-              </select>
-              <button
-                type="submit"
-                disabled={!canMutate}
-                className="inline-flex items-center justify-center px-3 py-2 text-xs font-medium text-white bg-[#9B0B5E] hover:bg-[#7A084A] disabled:opacity-45 disabled:cursor-not-allowed rounded-lg"
-              >
-                <Plus className="w-4 h-4" />
-              </button>
+          <form onSubmit={handleAddLocation} noValidate className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 items-start">
+            <div>
+              <input
+                ref={locNameRef}
+                type="text"
+                maxLength={100}
+                value={locName}
+                onChange={(e) => {
+                  setLocName(e.target.value);
+                  if (locErrors.locName) setLocErrors((prev) => ({ ...prev, locName: undefined }));
+                }}
+                onBlur={() => setLocErrors((prev) => ({ ...prev, locName: validateLocField('locName') }))}
+                placeholder="Location name"
+                aria-label="Location name"
+                aria-invalid={Boolean(locErrors.locName)}
+                aria-describedby={locErrors.locName ? 'loc-name-error' : undefined}
+                className={`w-full px-3 py-2 text-xs border rounded-lg focus:outline-none ${
+                  locErrors.locName
+                    ? 'border-red-500 focus:border-red-600'
+                    : 'border-[#D7C8D1] focus:border-[#9B0B5E]'
+                }`}
+              />
+              {locErrors.locName && (
+                <p id="loc-name-error" className="mt-1 text-[11px] text-red-600">
+                  {locErrors.locName}
+                </p>
+              )}
+            </div>
+            <div>
+              <input
+                ref={locDistrictRef}
+                type="text"
+                maxLength={100}
+                value={locDistrict}
+                onChange={(e) => {
+                  setLocDistrict(e.target.value);
+                  if (locErrors.locDistrict) {
+                    setLocErrors((prev) => ({ ...prev, locDistrict: undefined }));
+                  }
+                }}
+                onBlur={() =>
+                  setLocErrors((prev) => ({ ...prev, locDistrict: validateLocField('locDistrict') }))
+                }
+                placeholder="Parent district"
+                aria-label="Parent district"
+                aria-invalid={Boolean(locErrors.locDistrict)}
+                aria-describedby={locErrors.locDistrict ? 'loc-district-error' : undefined}
+                className={`w-full px-3 py-2 text-xs border rounded-lg focus:outline-none ${
+                  locErrors.locDistrict
+                    ? 'border-red-500 focus:border-red-600'
+                    : 'border-[#D7C8D1] focus:border-[#9B0B5E]'
+                }`}
+              />
+              {locErrors.locDistrict && (
+                <p id="loc-district-error" className="mt-1 text-[11px] text-red-600">
+                  {locErrors.locDistrict}
+                </p>
+              )}
+            </div>
+            <div>
+              <div className="flex gap-2">
+                <select
+                  ref={locTypeRef}
+                  value={locType}
+                  aria-label="Location type"
+                  onChange={(e) => setLocType(e.target.value as LocationOption['type'])}
+                  className="px-2 py-2 text-xs border border-[#D7C8D1] rounded-lg flex-1"
+                >
+                  <option value="District">District</option>
+                  <option value="Town">Town</option>
+                  <option value="Village">Village</option>
+                </select>
+                <button
+                  type="submit"
+                  disabled={!canMutate || savingLoc}
+                  aria-label="Add location"
+                  className="inline-flex items-center justify-center px-3 py-2 text-xs font-medium text-white bg-[#9B0B5E] hover:bg-[#7A084A] disabled:opacity-45 disabled:cursor-not-allowed rounded-lg"
+                >
+                  <Plus className="w-4 h-4" />
+                </button>
+              </div>
+              {locErrors.locType && (
+                <p className="mt-1 text-[11px] text-red-600">{locErrors.locType}</p>
+              )}
             </div>
           </form>
 
@@ -196,32 +345,75 @@ export function AdminLocationsPage() {
         <section className="bg-white border border-[#EAE1E6] rounded-xl p-6 space-y-5">
           <h2 className="text-base font-semibold text-[#1C1F1E]">Property Categories</h2>
 
-          <form onSubmit={handleAddCategory} className="space-y-2.5">
-            <div className="flex gap-2.5">
-              <input
-                type="text"
-                value={catName}
-                onChange={(e) => setCatName(e.target.value)}
-                placeholder="Category name (e.g. Vineyard Estate)"
-                required
-                className="flex-1 px-3 py-2 text-xs border border-[#D7C8D1] rounded-lg"
-              />
+          <form onSubmit={handleAddCategory} noValidate className="space-y-2.5">
+            <div className="flex gap-2.5 items-start">
+              <div className="flex-1">
+                <input
+                  ref={catNameRef}
+                  type="text"
+                  maxLength={100}
+                  value={catName}
+                  onChange={(e) => {
+                    setCatName(e.target.value);
+                    if (catErrors.catName) setCatErrors((prev) => ({ ...prev, catName: undefined }));
+                  }}
+                  onBlur={() =>
+                    setCatErrors((prev) => ({ ...prev, catName: validateCatField('catName') }))
+                  }
+                  placeholder="Category name (e.g. Residential Plots)"
+                  aria-label="Category name"
+                  aria-invalid={Boolean(catErrors.catName)}
+                  aria-describedby={catErrors.catName ? 'cat-name-error' : undefined}
+                  className={`w-full px-3 py-2 text-xs border rounded-lg focus:outline-none ${
+                    catErrors.catName
+                      ? 'border-red-500 focus:border-red-600'
+                      : 'border-[#D7C8D1] focus:border-[#9B0B5E]'
+                  }`}
+                />
+                {catErrors.catName && (
+                  <p id="cat-name-error" className="mt-1 text-[11px] text-red-600">
+                    {catErrors.catName}
+                  </p>
+                )}
+              </div>
               <button
                 type="submit"
-                disabled={!canMutate}
-                className="inline-flex items-center gap-1 px-3.5 py-2 text-xs font-medium text-white bg-[#9B0B5E] hover:bg-[#7A084A] disabled:opacity-45 disabled:cursor-not-allowed rounded-lg"
+                disabled={!canMutate || savingCat}
+                className="inline-flex items-center gap-1 px-3.5 py-2 text-xs font-medium text-white bg-[#9B0B5E] hover:bg-[#7A084A] disabled:opacity-45 disabled:cursor-not-allowed rounded-lg shrink-0"
               >
                 <Plus className="w-3.5 h-3.5" />
-                <span>Add</span>
+                <span>{savingCat ? 'Adding...' : 'Add'}</span>
               </button>
             </div>
-            <input
-              type="text"
-              value={catDesc}
-              onChange={(e) => setCatDesc(e.target.value)}
-              placeholder="Brief category description"
-              className="w-full px-3 py-2 text-xs border border-[#D7C8D1] rounded-lg"
-            />
+            <div>
+              <input
+                ref={catDescRef}
+                type="text"
+                maxLength={300}
+                value={catDesc}
+                onChange={(e) => {
+                  setCatDesc(e.target.value);
+                  if (catErrors.catDesc) setCatErrors((prev) => ({ ...prev, catDesc: undefined }));
+                }}
+                onBlur={() =>
+                  setCatErrors((prev) => ({ ...prev, catDesc: validateCatField('catDesc') }))
+                }
+                placeholder="Brief category description"
+                aria-label="Category description"
+                aria-invalid={Boolean(catErrors.catDesc)}
+                aria-describedby={catErrors.catDesc ? 'cat-desc-error' : undefined}
+                className={`w-full px-3 py-2 text-xs border rounded-lg focus:outline-none ${
+                  catErrors.catDesc
+                    ? 'border-red-500 focus:border-red-600'
+                    : 'border-[#D7C8D1] focus:border-[#9B0B5E]'
+                }`}
+              />
+              {catErrors.catDesc && (
+                <p id="cat-desc-error" className="mt-1 text-[11px] text-red-600">
+                  {catErrors.catDesc}
+                </p>
+              )}
+            </div>
           </form>
 
           <div className="divide-y divide-[#EAE1E6] border-t border-[#EAE1E6]">

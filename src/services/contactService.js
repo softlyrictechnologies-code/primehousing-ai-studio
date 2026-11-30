@@ -1,6 +1,7 @@
 import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
 import { db } from '../firebase';
-import { formatFirebaseError, normalizePhone } from './firebaseUtils';
+import { formatFirebaseError } from './firebaseUtils';
+import { validateEmail, validateIndianMobile, validateTextLength } from '../utils/validation';
 
 const CONTACT_MESSAGES_COLLECTION = 'contactMessages';
 
@@ -12,24 +13,32 @@ export async function createContactMessage({
   message,
   source = 'contact-page',
 }) {
-  const cleanName = String(name || '').trim().slice(0, 120);
-  const cleanPhone = normalizePhone(phone);
-  const cleanMessage = String(message || '').trim().slice(0, 2000);
-
-  if (!cleanName) {
+  const nameCheck = validateTextLength(name, 'your full name', { required: true, min: 1, max: 120 });
+  if (!nameCheck.valid) {
     throw new Error('Please enter your full name.');
   }
-  if (!/^[0-9]{10}$/.test(cleanPhone)) {
-    throw new Error('Please provide a valid 10-digit mobile number.');
+  const phoneCheck = validateIndianMobile(phone, { required: true });
+  if (!phoneCheck.valid || !phoneCheck.normalized) {
+    throw new Error(phoneCheck.error || 'Please provide a valid 10-digit mobile number.');
   }
-  if (!cleanMessage) {
+  const emailCheck = validateEmail(email, { required: false });
+  if (!emailCheck.valid) {
+    throw new Error('Please provide a valid email address or leave blank.');
+  }
+  const messageCheck = validateTextLength(message, 'your message', { required: true, min: 1, max: 2000 });
+  if (!messageCheck.valid) {
     throw new Error('Please enter your message.');
   }
+
+  const cleanName = nameCheck.normalized;
+  const cleanPhone = phoneCheck.normalized;
+  const cleanEmail = emailCheck.normalized || '';
+  const cleanMessage = messageCheck.normalized;
 
   try {
     const payload = {
       name: cleanName,
-      email: String(email || '').trim().slice(0, 254),
+      email: cleanEmail,
       phone: cleanPhone,
       subject: String(subject || 'General Contact Enquiry').trim().slice(0, 200),
       message: cleanMessage,

@@ -1,3 +1,5 @@
+import { validateIndianMobile } from '../utils/validation';
+
 export function toIsoString(val) {
   if (!val) return '';
   if (typeof val === 'string') return val;
@@ -12,20 +14,14 @@ export function toIsoString(val) {
 
 export function normalizePhone(rawPhone) {
   const raw = String(rawPhone || '').trim();
-  const digits = raw.replace(/\D/g, '');
-  if (digits.length === 14 && digits.startsWith('0091')) {
-    return digits.slice(4);
+  if (!raw || !/^[0-9+\s()-]+$/.test(raw)) {
+    return '';
   }
-  if (digits.length === 12 && digits.startsWith('91')) {
-    return digits.slice(2);
+  const res = validateIndianMobile(raw, { required: true });
+  if (res.valid && res.normalized) {
+    return res.normalized;
   }
-  if (digits.length === 11 && digits.startsWith('0')) {
-    return digits.slice(1);
-  }
-  if (digits.length === 10) {
-    return digits;
-  }
-  return raw;
+  return raw.replace(/[\s()-]/g, '');
 }
 
 export function formatFirebaseError(error, contextLabel, collectionName) {

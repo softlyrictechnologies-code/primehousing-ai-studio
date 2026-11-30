@@ -32,18 +32,30 @@ service firebase.storage {
       return !hasDoc ? 0 : (role == '' ? 3 : rankOfRole(role));
     }
 
-    function isAdminDocInactive(uid) {
+    function isAdminDocValid(uid) {
       let path = /databases/(default)/documents/admins/$(uid);
-      return firestore.exists(path) && firestore.get(path).data.get('active', true) == false;
+      let hasDoc = firestore.exists(path);
+      let data = hasDoc ? firestore.get(path).data : {};
+      let docUid = data.get('uid', uid);
+      let docEmail = data.get('email', '');
+      let tokenEmail = request.auth != null ? request.auth.token.get('email', '') : '';
+      return !hasDoc || (
+        data.get('active', true) != false
+        && docUid == uid
+        && (docEmail == '' || tokenEmail == '' || docEmail.lower() == tokenEmail.lower())
+      );
     }
 
     function roleRank() {
       let signedIn = request.auth != null;
       let uid = signedIn ? request.auth.uid : '__none__';
-      let inactive = signedIn && isAdminDocInactive(uid);
-      let cRank = signedIn && !inactive ? claimRank() : 0;
-      let dRank = signedIn && !inactive ? docRank() : 0;
-      return cRank > dRank ? cRank : dRank;
+      let path = /databases/(default)/documents/admins/$(uid);
+      let hasDoc = signedIn && firestore.exists(path);
+      let docValid = signedIn && isAdminDocValid(uid);
+      let cRank = signedIn && docValid ? claimRank() : 0;
+      let dRank = signedIn && docValid ? docRank() : 0;
+      let conflict = hasDoc && cRank > 0 && dRank != cRank;
+      return (!docValid || conflict) ? 0 : (cRank > dRank ? cRank : dRank);
     }
 
     function isAdminOrSuperAdmin() {
@@ -79,17 +91,19 @@ service firebase.storage {
       allow write: if false;
     }
 
-    // Property images & fallback project assets (public read; editor/admin write & delete)
+    // Property images & fallback project assets (public direct asset get; staff-only folder listing; editor/admin write & delete)
     match /properties/{propertyId}/{fileName} {
-      allow read: if true;
+      allow get: if true;
+      allow list: if isStaff();
       allow create, update: if isEditorOrAbove()
         && (isValidImage() || (propertyId.matches('^project_.*') && isValidPdf()));
       allow delete: if isEditorOrAbove();
     }
 
-    // Project images & PDF documents (public read; editor/admin write & delete)
+    // Project images & PDF documents (public direct asset get; staff-only folder listing; editor/admin write & delete)
     match /projects/{projectId}/{folderCategory}/{fileName} {
-      allow read: if true;
+      allow get: if true;
+      allow list: if isStaff();
       allow create, update: if isEditorOrAbove()
         && (isValidImage() || isValidPdf());
       allow delete: if isEditorOrAbove();

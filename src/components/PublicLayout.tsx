@@ -5,6 +5,7 @@ import { EMPTY_WEBSITE_CONTENT, getPublicSiteContent } from '../services/publicS
 import { PROJECTS_UPDATED_EVENT, getPublishedProjects } from '../services/projectService';
 import type { Project, WebsiteContent } from '../types/realEstate';
 import { SocialSidebar } from './SocialSidebar';
+import { sanitizeMailtoHref, sanitizeTelHref } from '../utils/urlSecurity';
 
 const BRAND_NAME = 'PRIME HOUSING';
 const LOGO_URL =
@@ -403,22 +404,30 @@ export function PublicLayout() {
                 {content.contactAddress && <p>{content.contactAddress}</p>}
                 {content.contactPhone && (
                   <p>
-                    <a
-                      href={`tel:${content.contactPhone}`}
-                      className="hover:text-white transition-colors"
-                    >
-                      {content.contactPhone}
-                    </a>
+                    {sanitizeTelHref(content.contactPhone) ? (
+                      <a
+                        href={sanitizeTelHref(content.contactPhone)}
+                        className="hover:text-white transition-colors"
+                      >
+                        {content.contactPhone}
+                      </a>
+                    ) : (
+                      <span>{content.contactPhone}</span>
+                    )}
                   </p>
                 )}
                 {content.contactEmail && (
                   <p>
-                    <a
-                      href={`mailto:${content.contactEmail}`}
-                      className="hover:text-white transition-colors"
-                    >
-                      {content.contactEmail}
-                    </a>
+                    {sanitizeMailtoHref(content.contactEmail) ? (
+                      <a
+                        href={sanitizeMailtoHref(content.contactEmail)}
+                        className="hover:text-white transition-colors"
+                      >
+                        {content.contactEmail}
+                      </a>
+                    ) : (
+                      <span>{content.contactEmail}</span>
+                    )}
                   </p>
                 )}
                 {content.officeHours && (

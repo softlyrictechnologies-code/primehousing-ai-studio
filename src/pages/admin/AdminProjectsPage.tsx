@@ -85,12 +85,16 @@ export function AdminProjectsPage() {
 
   useEffect(() => {
     if (searchParams.get('new') === '1') {
-      setEditingProject(null);
-      setFormOpen(true);
+      if (canCreateProject) {
+        setEditingProject(null);
+        setFormOpen(true);
+      } else {
+        setActionError('Your role (Support) does not have permission to create projects.');
+      }
       searchParams.delete('new');
       setSearchParams(searchParams, { replace: true });
     }
-  }, [searchParams, setSearchParams]);
+  }, [canCreateProject, searchParams, setSearchParams]);
 
   const totalProjects = projects.length;
   const publishedProjects = projects.filter((p) => p.status === 'published').length;

@@ -274,6 +274,8 @@ describe('Firestore Security Rules & RBAC', () => {
     // Invalid project-detail / inquiry payloads must fail
     await assertFails(anonDb.collection('inquiries').add(validInquiryPayload({ phone: '12345' })));
     await assertFails(anonDb.collection('inquiries').add(validInquiryPayload({ email: 'not-an-email' })));
+    await assertFails(anonDb.collection('inquiries').add(validInquiryPayload({ email: 'a..b@example.com' })));
+    await assertFails(anonDb.collection('inquiries').add(validInquiryPayload({ email: '.user@example.com' })));
     await assertFails(anonDb.collection('inquiries').add(validInquiryPayload({ status: 'closed' })));
     await assertFails(anonDb.collection('inquiries').add(validInquiryPayload({ extraAdminFlag: true })));
     await assertFails(
@@ -376,6 +378,19 @@ describe('Firestore Security Rules & RBAC', () => {
         createdAt: serverTs(),
       })
     );
+
+    // Claim-vs-doc disagreement must fail closed in both directions
+    const escalatedConflictDb = testEnv
+      .authenticatedContext('support-uid', { admin: true, role: 'admin' })
+      .firestore();
+    await assertFails(escalatedConflictDb.doc('properties/prop-draft').get());
+    await assertFails(escalatedConflictDb.doc('properties/prop-pub').delete());
+
+    const downgradedConflictDb = testEnv
+      .authenticatedContext('super-uid', { role: 'support' })
+      .firestore();
+    await assertFails(downgradedConflictDb.doc('properties/prop-draft').get());
+    await assertFails(downgradedConflictDb.doc('admins/new-staff').set({ role: 'editor', active: true }));
   });
 
   it('enforces support, editor, admin, and super_admin permissions accurately', async () => {
@@ -417,9 +432,42 @@ describe('Firestore Security Rules & RBAC', () => {
     await assertFails(adminDb.doc('admins/new-admin-created').set({ role: 'support', active: true }));
     await assertFails(adminDb.doc('admins/support-uid').delete());
 
-    // Super Admin: full access including locked projects and admins registry
+    // Super Admin: full access including locked projects and validated admins registry writes
     await assertSucceeds(superDb.doc('projects/proj-locked').update({ name: 'Super Admin Unlocked' }));
-    await assertSucceeds(superDb.doc('admins/new-staff').set({ role: 'editor', active: true }));
+    await assertSucceeds(
+      superDb.doc('admins/new-staff').set({
+        uid: 'new-staff',
+        email: 'new-staff@example.com',
+        role: 'editor',
+        active: true,
+      })
+    );
+    await assertFails(
+      superDb.doc('admins/bad-role').set({
+        uid: 'bad-role',
+        email: 'bad@example.com',
+        role: 'system_root',
+        active: true,
+      })
+    );
+    await assertFails(
+      superDb.doc('admins/forged-uid').set({
+        uid: 'different-uid',
+        email: 'forged@example.com',
+        role: 'editor',
+        active: true,
+      })
+    );
+    await assertFails(
+      superDb.doc('admins/upper-email').set({
+        uid: 'upper-email',
+        email: 'UpperCase@Example.com',
+        role: 'editor',
+        active: true,
+      })
+    );
+    await assertFails(superDb.doc('admins/super-uid').delete());
+    await assertSucceeds(superDb.doc('admins/support-uid').delete());
     await assertSucceeds(superDb.doc('projects/proj-locked').delete());
   });
 
@@ -457,5 +505,62 @@ describe('Firestore Security Rules & RBAC', () => {
     // Update & delete denied even for super_admin
     await assertFails(superDb.doc('adminLogs/log-1').update({ action: 'TAMPERED' }));
     await assertFails(superDb.doc('adminLogs/log-1').delete());
+
+    // Oversized details map (> 10 keys) rejected
+    const oversizedDetails: Record<string, string> = {};
+    for (let i = 0; i < 11; i += 1) {
+      oversizedDetails[`k${i}`] = 'v';
+    }
+    await assertFails(
+      editorDb.collection('adminLogs').add({
+        action: 'OVERSIZED_LOG',
+        target: 'properties',
+        targetId: 'prop-pub',
+        details: oversizedDetails,
+        adminEmail: 'editor@example.com',
+        adminUid: 'editor-uid',
+        userId: 'editor-uid',
+        createdAt: serverTs(),
+      })
+    );
+  });
+
+  it('prevents staff from altering customer PII fields on inquiries, contactMessages, and sellerSubmissions', async () => {
+    const supportDb = testEnv.authenticatedContext('support-uid').firestore();
+    const adminDb = testEnv.authenticatedContext('admin-uid').firestore();
+
+    // Legitimate triage updates succeed
+    await assertSucceeds(
+      supportDb.doc('inquiries/inq-1').update({
+        status: 'contacted',
+        adminNotes: 'Called customer at 4 PM',
+        updatedAt: serverTs(),
+      })
+    );
+    await assertSucceeds(
+      supportDb.doc('contactMessages/msg-1').update({
+        status: 'closed',
+        adminNotes: 'Resolved',
+        updatedAt: serverTs(),
+      })
+    );
+    await assertSucceeds(
+      adminDb.doc('sellerSubmissions/sub-1').update({
+        status: 'approved',
+        reviewStatus: 'approved',
+        adminNotes: 'Title verified',
+        convertedPropertyId: 'prop-draft',
+        reviewedAt: serverTs(),
+        updatedAt: serverTs(),
+      })
+    );
+
+    // Tampering with visitor/landowner PII fields or invalid status fails even for admin
+    await assertFails(adminDb.doc('inquiries/inq-1').update({ phone: '9999999999' }));
+    await assertFails(supportDb.doc('inquiries/inq-1').update({ message: 'Altered message' }));
+    await assertFails(supportDb.doc('inquiries/inq-1').update({ status: 'hacked' }));
+    await assertFails(adminDb.doc('contactMessages/msg-1').update({ email: 'spoof@example.com' }));
+    await assertFails(adminDb.doc('sellerSubmissions/sub-1').update({ sellerPhone: '9999999999' }));
+    await assertFails(adminDb.doc('sellerSubmissions/sub-1').update({ consentToContact: false }));
   });
 });

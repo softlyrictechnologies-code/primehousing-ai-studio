@@ -13,6 +13,16 @@ import {
 } from '../admin/services/adminInquiryService';
 import { validateStorageFile } from '../services/storageService';
 import { generateReference } from '../utils/formatters';
+import { sanitizeImageUrl } from '../utils/urlSecurity';
+import {
+  focusFirstInvalidField,
+  validateEnum,
+  validateFileCount,
+  validateLatitude,
+  validateLongitude,
+  validatePositiveNumber,
+  validateTextLength,
+} from '../utils/validation';
 
 export type PropertyDraftInput = Omit<Property, 'id' | 'createdAt' | 'updatedAt'> & {
   id?: string;
@@ -31,6 +41,21 @@ interface PropertyFormModalProps {
   onSave: (data: PropertyDraftInput, imageFiles: File[]) => Promise<void>;
   onClose: () => void;
 }
+
+type PropertyField =
+  | 'title'
+  | 'propertyRef'
+  | 'price'
+  | 'area'
+  | 'areaUnit'
+  | 'latitude'
+  | 'longitude'
+  | 'description'
+  | 'status';
+
+const AREA_UNIT_VALUES: readonly AreaUnit[] = ['Acres', 'Perches', 'Sq. Ft.', 'Hectares'];
+const PROPERTY_STATUS_VALUES: readonly PropertyStatus[] = ['draft', 'published', 'sold', 'unavailable'];
+const MAX_PROPERTY_IMAGES = 12;
 
 export function PropertyFormModal({
   open,
@@ -67,7 +92,19 @@ export function PropertyFormModal({
   const [status, setStatus] = useState<PropertyStatus>('draft');
 
   const [error, setError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<Partial<Record<PropertyField, string>>>({});
   const [saving, setSaving] = useState(false);
+  const submitLockRef = useRef(false);
+
+  const titleRef = useRef<HTMLInputElement>(null);
+  const propertyRefInputRef = useRef<HTMLInputElement>(null);
+  const priceRef = useRef<HTMLInputElement>(null);
+  const areaRef = useRef<HTMLInputElement>(null);
+  const areaUnitRef = useRef<HTMLSelectElement>(null);
+  const latitudeRef = useRef<HTMLInputElement>(null);
+  const longitudeRef = useRef<HTMLInputElement>(null);
+  const descriptionRef = useRef<HTMLTextAreaElement>(null);
+  const statusRef = useRef<HTMLSelectElement>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -114,6 +151,8 @@ export function PropertyFormModal({
     setIsFeatured(Boolean(initialData?.isFeatured));
     setStatus(initialData?.status || 'draft');
     setError('');
+    setFieldErrors({});
+    submitLockRef.current = false;
 
     return () => {
       previewUrlsRef.current.forEach((url) => URL.revokeObjectURL(url));
@@ -123,8 +162,80 @@ export function PropertyFormModal({
 
   if (!open) return null;
 
+  const validateSingleField = (field: PropertyField): string | undefined => {
+    switch (field) {
+      case 'title': {
+        const res = validateTextLength(title, 'Property title', { required: true, min: 2, max: 200 });
+        return res.valid ? undefined : res.error;
+      }
+      case 'propertyRef': {
+        const res = validateTextLength(propertyRef, 'Reference ID', { required: true, min: 2, max: 60 });
+        return res.valid ? undefined : res.error;
+      }
+      case 'price': {
+        const res = validatePositiveNumber(price, 'Asking price');
+        return res.valid ? undefined : res.error;
+      }
+      case 'area': {
+        const res = validatePositiveNumber(area, 'Land area');
+        return res.valid ? undefined : res.error;
+      }
+      case 'areaUnit': {
+        const res = validateEnum(areaUnit, AREA_UNIT_VALUES, 'area unit');
+        return res.valid ? undefined : res.error;
+      }
+      case 'latitude': {
+        const res = validateLatitude(latitude);
+        return res.valid ? undefined : res.error;
+      }
+      case 'longitude': {
+        const res = validateLongitude(longitude);
+        return res.valid ? undefined : res.error;
+      }
+      case 'description': {
+        const res = validateTextLength(description, 'Property description', {
+          required: true,
+          min: 10,
+          max: 5000,
+        });
+        return res.valid ? undefined : res.error;
+      }
+      case 'status': {
+        const res = validateEnum(status, PROPERTY_STATUS_VALUES, 'listing status');
+        return res.valid ? undefined : res.error;
+      }
+    }
+  };
+
+  const handleFieldBlur = (field: PropertyField) => {
+    const err = validateSingleField(field);
+    setFieldErrors((prev) => ({ ...prev, [field]: err }));
+  };
+
+  const clearFieldError = (field: PropertyField) => {
+    setFieldErrors((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+  };
+
   const handleImageUpload = async (e: ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || []);
+    e.target.value = '';
+    if (files.length === 0) return;
+
+    const countCheck = validateFileCount(
+      images.length + pendingFiles.length,
+      files.length,
+      MAX_PROPERTY_IMAGES
+    );
+    if (!countCheck.valid) {
+      setError(countCheck.error || `Maximum ${MAX_PROPERTY_IMAGES} property images allowed.`);
+      return;
+    }
+
     const added: PendingImageFile[] = [];
     for (const file of files) {
       const check = validateStorageFile(file);
@@ -139,7 +250,6 @@ export function PropertyFormModal({
     if (added.length > 0) {
       setPendingFiles((prev) => [...prev, ...added]);
     }
-    e.target.value = '';
   };
 
   const removeExistingImage = (idx: number) => {
@@ -159,32 +269,56 @@ export function PropertyFormModal({
 
   const handleSubmit = async (e: FormEvent, overrideStatus?: PropertyStatus) => {
     e.preventDefault();
-    if (saving) return;
+    if (saving || submitLockRef.current) return;
     setError('');
+
+    const nextStatus = overrideStatus ?? status;
+    const fieldsToCheck: PropertyField[] = [
+      'title',
+      'propertyRef',
+      'price',
+      'area',
+      'areaUnit',
+      'latitude',
+      'longitude',
+      'description',
+      'status',
+    ];
+    const nextErrors: Partial<Record<PropertyField, string>> = {};
+    for (const field of fieldsToCheck) {
+      const err =
+        field === 'status'
+          ? (() => {
+              const res = validateEnum(nextStatus, PROPERTY_STATUS_VALUES, 'listing status');
+              return res.valid ? undefined : res.error;
+            })()
+          : validateSingleField(field);
+      if (err) nextErrors[field] = err;
+    }
+
+    if (Object.keys(nextErrors).length > 0) {
+      setFieldErrors(nextErrors);
+      setError('Please fix the highlighted property fields before saving.');
+      focusFirstInvalidField(fieldsToCheck, nextErrors, {
+        title: titleRef.current,
+        propertyRef: propertyRefInputRef.current,
+        price: priceRef.current,
+        area: areaRef.current,
+        areaUnit: areaUnitRef.current,
+        latitude: latitudeRef.current,
+        longitude: longitudeRef.current,
+        description: descriptionRef.current,
+        status: statusRef.current,
+      });
+      return;
+    }
 
     const parsedArea = Number(area);
     const parsedPrice = Number(price);
-
-    if (!title.trim() || !propertyRef.trim()) {
-      setError('Property title and reference ID are required.');
-      return;
-    }
-    if (!Number.isFinite(parsedArea) || parsedArea <= 0) {
-      setError('Land area must be a positive number.');
-      return;
-    }
-    if (!Number.isFinite(parsedPrice) || parsedPrice <= 0) {
-      setError('Asking price must be a positive number.');
-      return;
-    }
-    if (!description.trim()) {
-      setError('Property description is required.');
-      return;
-    }
-
     const parsedLat = latitude.trim() ? Number(latitude) : undefined;
     const parsedLng = longitude.trim() ? Number(longitude) : undefined;
 
+    submitLockRef.current = true;
     setSaving(true);
     try {
       await onSave(
@@ -214,7 +348,7 @@ export function PropertyFormModal({
           isFeatured,
           verified: initialData?.verified,
           sourceSubmissionId: initialData?.sourceSubmissionId,
-          status: overrideStatus ?? status,
+          status: nextStatus,
         },
         pendingFiles.map((item) => item.file)
       );
@@ -222,6 +356,7 @@ export function PropertyFormModal({
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to save property.');
     } finally {
+      submitLockRef.current = false;
       setSaving(false);
     }
   };
@@ -234,50 +369,88 @@ export function PropertyFormModal({
           <button
             type="button"
             onClick={onClose}
+            aria-label="Close property modal"
             className="p-1.5 rounded-lg text-[#646B67] hover:bg-[#FAF8F9]"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <form onSubmit={(e) => handleSubmit(e)} className="p-6 max-h-[80vh] overflow-y-auto space-y-5">
+        <form onSubmit={(e) => handleSubmit(e)} noValidate className="p-6 max-h-[80vh] overflow-y-auto space-y-5">
           {error && (
-            <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700">
+            <div role="alert" className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700">
               {error}
             </div>
           )}
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="sm:col-span-2">
-              <label className="block text-xs font-medium text-[#3D4340] mb-1">
+              <label htmlFor="prop-title" className="block text-xs font-medium text-[#3D4340] mb-1">
                 Property Title <span className="text-red-600">*</span>
               </label>
               <input
+                ref={titleRef}
+                id="prop-title"
                 type="text"
+                maxLength={200}
                 value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                required
-                className="w-full px-3 py-2 text-sm border border-[#D7C8D1] rounded-lg focus:outline-none focus:border-[#9B0B5E]"
+                onChange={(e) => {
+                  setTitle(e.target.value);
+                  clearFieldError('title');
+                }}
+                onBlur={() => handleFieldBlur('title')}
+                aria-invalid={Boolean(fieldErrors.title)}
+                aria-describedby={fieldErrors.title ? 'prop-title-error' : undefined}
+                className={`w-full px-3 py-2 text-sm border rounded-lg focus:outline-none ${
+                  fieldErrors.title
+                    ? 'border-red-500 focus:border-red-600'
+                    : 'border-[#D7C8D1] focus:border-[#9B0B5E]'
+                }`}
               />
+              {fieldErrors.title && (
+                <p id="prop-title-error" className="mt-1 text-xs text-red-600">
+                  {fieldErrors.title}
+                </p>
+              )}
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#3D4340] mb-1">
+              <label htmlFor="prop-ref" className="block text-xs font-medium text-[#3D4340] mb-1">
                 Reference ID <span className="text-red-600">*</span>
               </label>
               <input
+                ref={propertyRefInputRef}
+                id="prop-ref"
                 type="text"
+                maxLength={60}
                 value={propertyRef}
-                onChange={(e) => setPropertyRef(e.target.value)}
-                required
-                className="w-full px-3 py-2 text-sm font-mono border border-[#D7C8D1] rounded-lg focus:outline-none focus:border-[#9B0B5E]"
+                onChange={(e) => {
+                  setPropertyRef(e.target.value);
+                  clearFieldError('propertyRef');
+                }}
+                onBlur={() => handleFieldBlur('propertyRef')}
+                aria-invalid={Boolean(fieldErrors.propertyRef)}
+                aria-describedby={fieldErrors.propertyRef ? 'prop-ref-error' : undefined}
+                className={`w-full px-3 py-2 text-sm font-mono border rounded-lg focus:outline-none ${
+                  fieldErrors.propertyRef
+                    ? 'border-red-500 focus:border-red-600'
+                    : 'border-[#D7C8D1] focus:border-[#9B0B5E]'
+                }`}
               />
+              {fieldErrors.propertyRef && (
+                <p id="prop-ref-error" className="mt-1 text-xs text-red-600">
+                  {fieldErrors.propertyRef}
+                </p>
+              )}
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
-              <label className="block text-xs font-medium text-[#3D4340] mb-1">Property Type</label>
+              <label htmlFor="prop-type" className="block text-xs font-medium text-[#3D4340] mb-1">
+                Property Type
+              </label>
               <select
+                id="prop-type"
                 value={propertyType}
                 onChange={(e) => setPropertyType(e.target.value)}
                 className="w-full px-3 py-2 text-sm border border-[#D7C8D1] rounded-lg focus:outline-none focus:border-[#9B0B5E]"
@@ -290,37 +463,73 @@ export function PropertyFormModal({
               </select>
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#3D4340] mb-1">
+              <label htmlFor="prop-price" className="block text-xs font-medium text-[#3D4340] mb-1">
                 Asking Price (₹) <span className="text-red-600">*</span>
               </label>
               <input
+                ref={priceRef}
+                id="prop-price"
                 type="number"
+                inputMode="decimal"
                 min="1"
                 step="any"
                 value={price}
-                onChange={(e) => setPrice(e.target.value)}
-                required
-                className="w-full px-3 py-2 text-sm border border-[#D7C8D1] rounded-lg focus:outline-none focus:border-[#9B0B5E]"
+                onChange={(e) => {
+                  setPrice(e.target.value);
+                  clearFieldError('price');
+                }}
+                onBlur={() => handleFieldBlur('price')}
+                aria-invalid={Boolean(fieldErrors.price)}
+                aria-describedby={fieldErrors.price ? 'prop-price-error' : undefined}
+                className={`w-full px-3 py-2 text-sm border rounded-lg focus:outline-none ${
+                  fieldErrors.price
+                    ? 'border-red-500 focus:border-red-600'
+                    : 'border-[#D7C8D1] focus:border-[#9B0B5E]'
+                }`}
               />
+              {fieldErrors.price && (
+                <p id="prop-price-error" className="mt-1 text-xs text-red-600">
+                  {fieldErrors.price}
+                </p>
+              )}
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#3D4340] mb-1">
+              <label htmlFor="prop-area" className="block text-xs font-medium text-[#3D4340] mb-1">
                 Land Area <span className="text-red-600">*</span>
               </label>
               <div className="flex gap-2">
                 <input
+                  ref={areaRef}
+                  id="prop-area"
                   type="number"
+                  inputMode="decimal"
                   min="0.01"
                   step="any"
                   value={area}
-                  onChange={(e) => setArea(e.target.value)}
-                  required
-                  className="w-full px-3 py-2 text-sm border border-[#D7C8D1] rounded-lg focus:outline-none focus:border-[#9B0B5E]"
+                  onChange={(e) => {
+                    setArea(e.target.value);
+                    clearFieldError('area');
+                  }}
+                  onBlur={() => handleFieldBlur('area')}
+                  aria-invalid={Boolean(fieldErrors.area)}
+                  aria-describedby={fieldErrors.area ? 'prop-area-error' : undefined}
+                  className={`w-full px-3 py-2 text-sm border rounded-lg focus:outline-none ${
+                    fieldErrors.area
+                      ? 'border-red-500 focus:border-red-600'
+                      : 'border-[#D7C8D1] focus:border-[#9B0B5E]'
+                  }`}
                 />
                 <select
+                  ref={areaUnitRef}
+                  aria-label="Area unit"
                   value={areaUnit}
-                  onChange={(e) => setAreaUnit(e.target.value as AreaUnit)}
-                  className="px-2 py-2 text-sm border border-[#D7C8D1] rounded-lg"
+                  onChange={(e) => {
+                    setAreaUnit(e.target.value as AreaUnit);
+                    clearFieldError('areaUnit');
+                  }}
+                  className={`px-2 py-2 text-sm border rounded-lg ${
+                    fieldErrors.areaUnit ? 'border-red-500' : 'border-[#D7C8D1]'
+                  }`}
                 >
                   <option value="Acres">Acres</option>
                   <option value="Perches">Perches</option>
@@ -328,13 +537,21 @@ export function PropertyFormModal({
                   <option value="Hectares">Hectares</option>
                 </select>
               </div>
+              {(fieldErrors.area || fieldErrors.areaUnit) && (
+                <p id="prop-area-error" className="mt-1 text-xs text-red-600">
+                  {fieldErrors.area || fieldErrors.areaUnit}
+                </p>
+              )}
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
             <div>
-              <label className="block text-xs font-medium text-[#3D4340] mb-1">Location</label>
+              <label htmlFor="prop-location" className="block text-xs font-medium text-[#3D4340] mb-1">
+                Location
+              </label>
               <select
+                id="prop-location"
                 value={location}
                 onChange={(e) => {
                   const chosen = locations.find((l) => l.name === e.target.value);
@@ -351,27 +568,39 @@ export function PropertyFormModal({
               </select>
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#3D4340] mb-1">District</label>
+              <label htmlFor="prop-district" className="block text-xs font-medium text-[#3D4340] mb-1">
+                District
+              </label>
               <input
+                id="prop-district"
                 type="text"
+                maxLength={120}
                 value={district}
                 onChange={(e) => setDistrict(e.target.value)}
                 className="w-full px-3 py-2 text-sm border border-[#D7C8D1] rounded-lg"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#3D4340] mb-1">Town</label>
+              <label htmlFor="prop-town" className="block text-xs font-medium text-[#3D4340] mb-1">
+                Town
+              </label>
               <input
+                id="prop-town"
                 type="text"
+                maxLength={120}
                 value={town}
                 onChange={(e) => setTown(e.target.value)}
                 className="w-full px-3 py-2 text-sm border border-[#D7C8D1] rounded-lg"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#3D4340] mb-1">Village</label>
+              <label htmlFor="prop-village" className="block text-xs font-medium text-[#3D4340] mb-1">
+                Village
+              </label>
               <input
+                id="prop-village"
                 type="text"
+                maxLength={120}
                 value={village}
                 onChange={(e) => setVillage(e.target.value)}
                 className="w-full px-3 py-2 text-sm border border-[#D7C8D1] rounded-lg"
@@ -381,11 +610,13 @@ export function PropertyFormModal({
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="sm:col-span-2">
-              <label className="block text-xs font-medium text-[#3D4340] mb-1">
+              <label htmlFor="prop-full-address" className="block text-xs font-medium text-[#3D4340] mb-1">
                 Full Address / Location Description
               </label>
               <input
+                id="prop-full-address"
                 type="text"
+                maxLength={300}
                 value={fullAddress}
                 onChange={(e) => setFullAddress(e.target.value)}
                 className="w-full px-3 py-2 text-sm border border-[#D7C8D1] rounded-lg"
@@ -393,57 +624,116 @@ export function PropertyFormModal({
             </div>
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="block text-xs font-medium text-[#3D4340] mb-1">Lat (Opt.)</label>
+                <label htmlFor="prop-lat" className="block text-xs font-medium text-[#3D4340] mb-1">
+                  Lat (Opt.)
+                </label>
                 <input
+                  ref={latitudeRef}
+                  id="prop-lat"
                   type="number"
+                  inputMode="decimal"
                   step="any"
                   value={latitude}
-                  onChange={(e) => setLatitude(e.target.value)}
-                  className="w-full px-2.5 py-2 text-sm border border-[#D7C8D1] rounded-lg"
+                  onChange={(e) => {
+                    setLatitude(e.target.value);
+                    clearFieldError('latitude');
+                  }}
+                  onBlur={() => handleFieldBlur('latitude')}
+                  aria-invalid={Boolean(fieldErrors.latitude)}
+                  aria-describedby={fieldErrors.latitude ? 'prop-lat-error' : undefined}
+                  className={`w-full px-2.5 py-2 text-sm border rounded-lg ${
+                    fieldErrors.latitude ? 'border-red-500' : 'border-[#D7C8D1]'
+                  }`}
                 />
+                {fieldErrors.latitude && (
+                  <p id="prop-lat-error" className="mt-1 text-[11px] text-red-600">
+                    {fieldErrors.latitude}
+                  </p>
+                )}
               </div>
               <div>
-                <label className="block text-xs font-medium text-[#3D4340] mb-1">Lng (Opt.)</label>
+                <label htmlFor="prop-lng" className="block text-xs font-medium text-[#3D4340] mb-1">
+                  Lng (Opt.)
+                </label>
                 <input
+                  ref={longitudeRef}
+                  id="prop-lng"
                   type="number"
+                  inputMode="decimal"
                   step="any"
                   value={longitude}
-                  onChange={(e) => setLongitude(e.target.value)}
-                  className="w-full px-2.5 py-2 text-sm border border-[#D7C8D1] rounded-lg"
+                  onChange={(e) => {
+                    setLongitude(e.target.value);
+                    clearFieldError('longitude');
+                  }}
+                  onBlur={() => handleFieldBlur('longitude')}
+                  aria-invalid={Boolean(fieldErrors.longitude)}
+                  aria-describedby={fieldErrors.longitude ? 'prop-lng-error' : undefined}
+                  className={`w-full px-2.5 py-2 text-sm border rounded-lg ${
+                    fieldErrors.longitude ? 'border-red-500' : 'border-[#D7C8D1]'
+                  }`}
                 />
+                {fieldErrors.longitude && (
+                  <p id="prop-lng-error" className="mt-1 text-[11px] text-red-600">
+                    {fieldErrors.longitude}
+                  </p>
+                )}
               </div>
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-[#3D4340] mb-1">
+            <label htmlFor="prop-description" className="block text-xs font-medium text-[#3D4340] mb-1">
               Description <span className="text-red-600">*</span>
             </label>
             <textarea
+              ref={descriptionRef}
+              id="prop-description"
               rows={3}
+              maxLength={5000}
               value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              required
-              className="w-full px-3 py-2 text-sm border border-[#D7C8D1] rounded-lg focus:outline-none focus:border-[#9B0B5E]"
+              onChange={(e) => {
+                setDescription(e.target.value);
+                clearFieldError('description');
+              }}
+              onBlur={() => handleFieldBlur('description')}
+              aria-invalid={Boolean(fieldErrors.description)}
+              aria-describedby={fieldErrors.description ? 'prop-description-error' : undefined}
+              className={`w-full px-3 py-2 text-sm border rounded-lg focus:outline-none ${
+                fieldErrors.description
+                  ? 'border-red-500 focus:border-red-600'
+                  : 'border-[#D7C8D1] focus:border-[#9B0B5E]'
+              }`}
             />
+            {fieldErrors.description && (
+              <p id="prop-description-error" className="mt-1 text-xs text-red-600">
+                {fieldErrors.description}
+              </p>
+            )}
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-medium text-[#3D4340] mb-1">Road Access</label>
+              <label htmlFor="prop-road" className="block text-xs font-medium text-[#3D4340] mb-1">
+                Road Access
+              </label>
               <input
+                id="prop-road"
                 type="text"
+                maxLength={160}
                 value={roadAccess}
                 onChange={(e) => setRoadAccess(e.target.value)}
                 className="w-full px-3 py-2 text-sm border border-[#D7C8D1] rounded-lg"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#3D4340] mb-1">
+              <label htmlFor="prop-approval" className="block text-xs font-medium text-[#3D4340] mb-1">
                 Approval &amp; Documentation Status
               </label>
               <input
+                id="prop-approval"
                 type="text"
+                maxLength={200}
                 value={approvalDetails}
                 onChange={(e) => setApprovalDetails(e.target.value)}
                 className="w-full px-3 py-2 text-sm border border-[#D7C8D1] rounded-lg"
@@ -452,11 +742,13 @@ export function PropertyFormModal({
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-[#3D4340] mb-1">
+            <label htmlFor="prop-features" className="block text-xs font-medium text-[#3D4340] mb-1">
               Property Features (one per line)
             </label>
             <textarea
+              id="prop-features"
               rows={3}
+              maxLength={2000}
               value={featuresText}
               onChange={(e) => setFeaturesText(e.target.value)}
               placeholder={'Freehold clear deed\n24-ft paved road frontage\nWater & power available'}
@@ -468,7 +760,7 @@ export function PropertyFormModal({
           <div>
             <div className="flex items-center justify-between mb-2">
               <label className="text-xs font-medium text-[#3D4340]">
-                Property Images ({images.length + pendingFiles.length})
+                Property Images ({images.length + pendingFiles.length}/{MAX_PROPERTY_IMAGES})
               </label>
               <label className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#9B0B5E] bg-[#F7E8F1] hover:bg-[#EED4E3] rounded-lg cursor-pointer">
                 <ImagePlus className="w-3.5 h-3.5" />
@@ -484,21 +776,26 @@ export function PropertyFormModal({
             </div>
             {(images.length > 0 || pendingFiles.length > 0) && (
               <div className="grid grid-cols-4 sm:grid-cols-6 gap-2.5">
-                {images.map((img, i) => (
-                  <div
-                    key={`saved-${i}`}
-                    className="relative aspect-square rounded-lg overflow-hidden border border-[#EAE1E6]"
-                  >
-                    <img src={img} alt={`Property ${i + 1}`} className="w-full h-full object-cover" />
-                    <button
-                      type="button"
-                      onClick={() => removeExistingImage(i)}
-                      className="absolute top-1 right-1 p-1 rounded bg-black/70 text-white hover:bg-red-600"
+                {images.map((img, i) => {
+                  const safeImg = sanitizeImageUrl(img);
+                  if (!safeImg) return null;
+                  return (
+                    <div
+                      key={`saved-${i}`}
+                      className="relative aspect-square rounded-lg overflow-hidden border border-[#EAE1E6]"
                     >
-                      <Trash2 className="w-3 h-3" />
-                    </button>
-                  </div>
-                ))}
+                      <img src={safeImg} alt={`Property ${i + 1}`} className="w-full h-full object-cover" />
+                      <button
+                        type="button"
+                        onClick={() => removeExistingImage(i)}
+                        aria-label={`Remove saved image ${i + 1}`}
+                        className="absolute top-1 right-1 p-1 rounded bg-black/70 text-white hover:bg-red-600"
+                      >
+                        <Trash2 className="w-3 h-3" />
+                      </button>
+                    </div>
+                  );
+                })}
                 {pendingFiles.map((item, i) => (
                   <div
                     key={item.previewUrl}
@@ -512,6 +809,7 @@ export function PropertyFormModal({
                     <button
                       type="button"
                       onClick={() => removePendingFile(i)}
+                      aria-label={`Remove pending image ${i + 1}`}
                       className="absolute top-1 right-1 p-1 rounded bg-black/70 text-white hover:bg-red-600"
                     >
                       <Trash2 className="w-3 h-3" />
@@ -525,12 +823,18 @@ export function PropertyFormModal({
           {/* Publication Status & Featured Flag */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-[#EAE1E6]">
             <div>
-              <label className="block text-xs font-medium text-[#3D4340] mb-1">
+              <label htmlFor="prop-status" className="block text-xs font-medium text-[#3D4340] mb-1">
                 Listing Status
               </label>
               <select
+                ref={statusRef}
+                id="prop-status"
                 value={status}
-                onChange={(e) => setStatus(e.target.value as PropertyStatus)}
+                onChange={(e) => {
+                  setStatus(e.target.value as PropertyStatus);
+                  clearFieldError('status');
+                }}
+                aria-invalid={Boolean(fieldErrors.status)}
                 className="w-full px-3 py-2 text-sm border border-[#D7C8D1] rounded-lg"
               >
                 <option value="draft">Draft (Hidden from Public)</option>
@@ -538,6 +842,9 @@ export function PropertyFormModal({
                 <option value="sold">Sold</option>
                 <option value="unavailable">Unavailable</option>
               </select>
+              {fieldErrors.status && (
+                <p className="mt-1 text-xs text-red-600">{fieldErrors.status}</p>
+              )}
             </div>
             <div className="flex items-end pb-2">
               <label className="inline-flex items-center gap-2.5 text-sm text-[#1C1F1E] cursor-pointer">
@@ -564,14 +871,14 @@ export function PropertyFormModal({
               type="button"
               disabled={saving}
               onClick={(e) => handleSubmit(e, 'draft')}
-              className="px-4 py-2 text-sm font-medium text-[#1C1F1E] bg-[#FAF8F9] hover:bg-[#EAE1E6] rounded-lg"
+              className="px-4 py-2 text-sm font-medium text-[#1C1F1E] bg-[#FAF8F9] hover:bg-[#EAE1E6] disabled:opacity-50 rounded-lg"
             >
               Save as Draft
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="px-5 py-2 text-sm font-medium text-white bg-[#9B0B5E] hover:bg-[#7A084A] rounded-lg"
+              className="px-5 py-2 text-sm font-medium text-white bg-[#9B0B5E] hover:bg-[#7A084A] disabled:opacity-50 rounded-lg"
             >
               {saving ? 'Saving...' : submitLabel}
             </button>

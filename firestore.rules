@@ -36,18 +36,30 @@ service cloud.firestore {
       return !hasDoc ? 0 : (role == '' ? 3 : rankOfRole(role));
     }
 
-    function isAdminDocInactive(uid) {
+    function isAdminDocValid(uid) {
       let path = /databases/$(database)/documents/admins/$(uid);
-      return exists(path) && get(path).data.get('active', true) == false;
+      let hasDoc = exists(path);
+      let data = hasDoc ? get(path).data : {};
+      let docUid = data.get('uid', uid);
+      let docEmail = data.get('email', '');
+      let tokenEmail = request.auth != null ? request.auth.token.get('email', '') : '';
+      return !hasDoc || (
+        data.get('active', true) != false
+        && docUid == uid
+        && (docEmail == '' || tokenEmail == '' || docEmail.lower() == tokenEmail.lower())
+      );
     }
 
     function roleRank() {
       let signedIn = request.auth != null;
       let uid = signedIn ? request.auth.uid : '__none__';
-      let inactive = signedIn && isAdminDocInactive(uid);
-      let cRank = signedIn && !inactive ? claimRank() : 0;
-      let dRank = signedIn && !inactive ? docRank() : 0;
-      return cRank > dRank ? cRank : dRank;
+      let path = /databases/$(database)/documents/admins/$(uid);
+      let hasDoc = signedIn && exists(path);
+      let docValid = signedIn && isAdminDocValid(uid);
+      let cRank = signedIn && docValid ? claimRank() : 0;
+      let dRank = signedIn && docValid ? docRank() : 0;
+      let conflict = hasDoc && cRank > 0 && dRank != cRank;
+      return (!docValid || conflict) ? 0 : (cRank > dRank ? cRank : dRank);
     }
 
     function isSuperAdmin() {
@@ -78,8 +90,23 @@ service cloud.firestore {
       return !(field in data) || (
         data[field] is string
         && data[field].size() <= 254
-        && (data[field] == '' || data[field].matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$'))
+        && (
+          data[field] == '' || (
+            data[field].matches('^[A-Za-z0-9.!#$%&\'*+/=?^_`{|}~-]+@[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)*\\.[A-Za-z]{2,}$')
+            && !data[field].matches('.*\\.\\..*')
+            && !data[field].matches('^\\..*|.*\\.@.*|.*@\\..*|.*\\.$')
+            && !data[field].matches('.*@-.*|.*-@.*|.*-\\..*|.*\\.-.*')
+          )
+        )
       );
+    }
+
+    function isValidInquiryStatus(status) {
+      return status in ['new', 'contacted', 'follow-up required', 'closed'];
+    }
+
+    function isValidSubmissionStatus(status) {
+      return status in ['pending', 'clarification_requested', 'approved', 'rejected'];
     }
 
     function isProjectLockedToSuperAdmin(projData) {
@@ -189,7 +216,13 @@ service cloud.firestore {
         ))
         && request.resource.data.status == 'new'
         && request.resource.data.createdAt == request.time;
-      allow read, update: if isStaff();
+      allow read: if isStaff();
+      allow update: if isStaff()
+        && resource != null
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'adminNotes', 'updatedAt'])
+        && isValidInquiryStatus(request.resource.data.status)
+        && isValidOptionalString(request.resource.data, 'adminNotes', 2000)
+        && (!('updatedAt' in request.resource.data.diff(resource.data).affectedKeys()) || request.resource.data.updatedAt == request.time);
       allow delete: if isAdminOrSuperAdmin();
     }
 
@@ -210,7 +243,13 @@ service cloud.firestore {
         && isValidOptionalString(request.resource.data, 'source', 80)
         && request.resource.data.status == 'new'
         && request.resource.data.createdAt == request.time;
-      allow read, update: if isStaff();
+      allow read: if isStaff();
+      allow update: if isStaff()
+        && resource != null
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'adminNotes', 'updatedAt'])
+        && isValidInquiryStatus(request.resource.data.status)
+        && isValidOptionalString(request.resource.data, 'adminNotes', 2000)
+        && (!('updatedAt' in request.resource.data.diff(resource.data).affectedKeys()) || request.resource.data.updatedAt == request.time);
       allow delete: if isAdminOrSuperAdmin();
     }
 
@@ -262,15 +301,51 @@ service cloud.firestore {
         && (!('sellerId' in request.resource.data) || (isSignedIn() && request.resource.data.sellerId == request.auth.uid))
         && request.resource.data.createdAt == request.time
         && request.resource.data.updatedAt == request.time;
-      allow read, update: if isStaff();
+      allow read: if isStaff();
+      allow update: if isStaff()
+        && resource != null
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'status', 'reviewStatus', 'adminNotes', 'reviewedAt', 'updatedAt', 'convertedPropertyId'
+        ])
+        && (!('status' in request.resource.data.diff(resource.data).affectedKeys()) || isValidSubmissionStatus(request.resource.data.status))
+        && (!('reviewStatus' in request.resource.data.diff(resource.data).affectedKeys()) || isValidSubmissionStatus(request.resource.data.reviewStatus))
+        && isValidOptionalString(request.resource.data, 'adminNotes', 2000)
+        && isValidOptionalString(request.resource.data, 'convertedPropertyId', 120)
+        && (!('reviewedAt' in request.resource.data.diff(resource.data).affectedKeys()) || request.resource.data.reviewedAt == request.time)
+        && (!('updatedAt' in request.resource.data.diff(resource.data).affectedKeys()) || request.resource.data.updatedAt == request.time);
       allow delete: if isAdminOrSuperAdmin();
     }
 
-    // Staff & admin registry (strictly super_admin managed)
+    // Staff & admin registry (strictly super_admin managed; unique UID binding & normalized email checks)
     match /admins/{uid} {
       allow get: if isSignedIn() && (request.auth.uid == uid || isStaff());
       allow list: if isStaff();
-      allow create, update, delete: if isSuperAdmin();
+      allow create: if isSuperAdmin()
+        && request.resource.data.keys().hasOnly([
+          'uid', 'email', 'name', 'role', 'active', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.get('uid', uid) == uid
+        && (!('email' in request.resource.data) || request.resource.data.email == '' || (
+          isValidOptionalEmail(request.resource.data, 'email')
+          && request.resource.data.email == request.resource.data.email.lower()
+        ))
+        && isValidOptionalString(request.resource.data, 'name', 120)
+        && request.resource.data.role in ['super_admin', 'admin', 'editor', 'support']
+        && request.resource.data.get('active', true) is bool;
+      allow update: if isSuperAdmin()
+        && resource != null
+        && request.resource.data.keys().hasOnly([
+          'uid', 'email', 'name', 'role', 'active', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.get('uid', uid) == uid
+        && (!('email' in request.resource.data) || request.resource.data.email == '' || (
+          isValidOptionalEmail(request.resource.data, 'email')
+          && request.resource.data.email == request.resource.data.email.lower()
+        ))
+        && isValidOptionalString(request.resource.data, 'name', 120)
+        && request.resource.data.role in ['super_admin', 'admin', 'editor', 'support']
+        && request.resource.data.get('active', true) is bool;
+      allow delete: if isSuperAdmin() && uid != request.auth.uid;
     }
 
     // Authenticated user profiles (owners cannot elevate roles or write disallowed keys)
@@ -315,7 +390,7 @@ service cloud.firestore {
         && isValidOptionalString(request.resource.data, 'target', 80)
         && isValidOptionalString(request.resource.data, 'targetId', 160)
         && isValidOptionalString(request.resource.data, 'adminEmail', 254)
-        && (!('details' in request.resource.data) || request.resource.data.details is map)
+        && (!('details' in request.resource.data) || (request.resource.data.details is map && request.resource.data.details.keys().size() <= 10))
         && request.resource.data.createdAt == request.time;
       allow update, delete: if false;
     }

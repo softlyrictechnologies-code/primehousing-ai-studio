@@ -14,6 +14,22 @@ import type {
 import { PropertyCard } from '../../components/PropertyCard';
 import { EnquiryModal } from '../../components/EnquiryModal';
 import { formatCurrency } from '../../utils/formatters';
+import {
+  normalizeQueryParamEnum,
+  validateAreaRange,
+  validatePriceRange,
+} from '../../utils/validation';
+
+const ALLOWED_AVAILABILITY = ['all_public', 'published', 'sold'] as const;
+const ALLOWED_SORTS = [
+  'newest',
+  'featured',
+  'price_asc',
+  'price_desc',
+  'area_asc',
+  'area_desc',
+  'oldest',
+] as const;
 
 export function PropertiesPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -31,19 +47,34 @@ export function PropertiesPage() {
   const [error, setError] = useState('');
   const [enquireProperty, setEnquireProperty] = useState<Property | null>(null);
 
-  // Filter values synced with URL query parameters
+  // Filter values synced with URL query parameters (strictly normalized/allowlisted)
   const locationFilter = searchParams.get('location') || 'all';
   const typeFilter = searchParams.get('type') || 'all';
-  const availabilityFilter =
-    (searchParams.get('availability') as PropertyQueryFilters['availability']) || 'all_public';
+  const availabilityFilter = normalizeQueryParamEnum(
+    searchParams.get('availability'),
+    ALLOWED_AVAILABILITY,
+    'all_public'
+  ) as NonNullable<PropertyQueryFilters['availability']>;
   const minPrice = searchParams.get('minPrice') || '';
   const maxPrice = searchParams.get('maxPrice') || '';
   const minArea = searchParams.get('minArea') || '';
   const maxArea = searchParams.get('maxArea') || '';
-  const sortBy = (searchParams.get('sort') as PropertyQueryFilters['sortBy']) || 'newest';
+  const sortBy = normalizeQueryParamEnum(
+    searchParams.get('sort'),
+    ALLOWED_SORTS,
+    'newest'
+  ) as NonNullable<PropertyQueryFilters['sortBy']>;
   const keyword = searchParams.get('q') || '';
   const parsedPage = Number(searchParams.get('page') || '1');
   const page = Number.isFinite(parsedPage) ? Math.max(1, Math.floor(parsedPage)) : 1;
+
+  const priceRangeCheck = useMemo(() => validatePriceRange(minPrice, maxPrice), [minPrice, maxPrice]);
+  const areaRangeCheck = useMemo(() => validateAreaRange(minArea, maxArea), [minArea, maxArea]);
+  const filterValidationError = !priceRangeCheck.valid
+    ? priceRangeCheck.error || 'Please enter a valid non-negative price range.'
+    : !areaRangeCheck.valid
+      ? areaRangeCheck.error || 'Please enter a valid non-negative size range.'
+      : '';
 
   useEffect(() => {
     document.title = 'Properties Catalogue — PRIME HOUSING';
@@ -85,15 +116,28 @@ export function PropertiesPage() {
     const runQuery = async () => {
       setLoading(true);
       setError('');
+      if (filterValidationError) {
+        if (active) {
+          setResult({
+            items: [],
+            total: 0,
+            page: 1,
+            pageSize: 6,
+            totalPages: 1,
+          });
+          setLoading(false);
+        }
+        return;
+      }
       try {
         const res = await queryProperties({
           location: locationFilter,
           propertyType: typeFilter,
           availability: availabilityFilter,
-          minPrice: parseNumericFilter(minPrice),
-          maxPrice: parseNumericFilter(maxPrice),
-          minArea: parseNumericFilter(minArea),
-          maxArea: parseNumericFilter(maxArea),
+          minPrice: priceRangeCheck.normalized?.min,
+          maxPrice: priceRangeCheck.normalized?.max,
+          minArea: areaRangeCheck.normalized?.min,
+          maxArea: areaRangeCheck.normalized?.max,
           sortBy,
           search: keyword,
           page,
@@ -121,10 +165,9 @@ export function PropertiesPage() {
     locationFilter,
     typeFilter,
     availabilityFilter,
-    minPrice,
-    maxPrice,
-    minArea,
-    maxArea,
+    priceRangeCheck,
+    areaRangeCheck,
+    filterValidationError,
     sortBy,
     keyword,
     page,
@@ -207,6 +250,14 @@ export function PropertiesPage() {
 
       {/* Combined Filter Panel */}
       <section className="bg-white border border-[#EAE1E6] rounded-xl p-5 mb-8">
+        {filterValidationError && (
+          <div
+            role="alert"
+            className="mb-4 p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700"
+          >
+            {filterValidationError}
+          </div>
+        )}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div>
             <label className="block text-xs font-medium text-[#646B67] mb-1">Keyword or Ref ID</label>
@@ -271,11 +322,18 @@ export function PropertiesPage() {
             <label className="block text-xs font-medium text-[#646B67] mb-1">Min Price (₹)</label>
             <input
               type="number"
+              min="0"
+              inputMode="decimal"
               step="any"
               value={minPrice}
               onChange={(e) => updateParam('minPrice', e.target.value)}
               placeholder="0"
-              className="w-full px-3 py-2 text-sm bg-[#FAF8F9] border border-[#EAE1E6] rounded-lg focus:outline-none focus:border-[#9B0B5E]"
+              aria-invalid={!priceRangeCheck.valid}
+              className={`w-full px-3 py-2 text-sm bg-[#FAF8F9] border rounded-lg focus:outline-none ${
+                !priceRangeCheck.valid
+                  ? 'border-red-500 focus:border-red-600'
+                  : 'border-[#EAE1E6] focus:border-[#9B0B5E]'
+              }`}
             />
           </div>
 
@@ -283,11 +341,18 @@ export function PropertiesPage() {
             <label className="block text-xs font-medium text-[#646B67] mb-1">Max Price (₹)</label>
             <input
               type="number"
+              min="0"
+              inputMode="decimal"
               step="any"
               value={maxPrice}
               onChange={(e) => updateParam('maxPrice', e.target.value)}
               placeholder="Any"
-              className="w-full px-3 py-2 text-sm bg-[#FAF8F9] border border-[#EAE1E6] rounded-lg focus:outline-none focus:border-[#9B0B5E]"
+              aria-invalid={!priceRangeCheck.valid}
+              className={`w-full px-3 py-2 text-sm bg-[#FAF8F9] border rounded-lg focus:outline-none ${
+                !priceRangeCheck.valid
+                  ? 'border-red-500 focus:border-red-600'
+                  : 'border-[#EAE1E6] focus:border-[#9B0B5E]'
+              }`}
             />
           </div>
 
@@ -296,22 +361,36 @@ export function PropertiesPage() {
               <label className="block text-xs font-medium text-[#646B67] mb-1">Min Size (Sq. Ft.)</label>
               <input
                 type="number"
+                min="0"
+                inputMode="decimal"
                 step="any"
                 value={minArea}
                 onChange={(e) => updateParam('minArea', e.target.value)}
                 placeholder="0"
-                className="w-full px-3 py-2 text-sm bg-[#FAF8F9] border border-[#EAE1E6] rounded-lg focus:outline-none focus:border-[#9B0B5E]"
+                aria-invalid={!areaRangeCheck.valid}
+                className={`w-full px-3 py-2 text-sm bg-[#FAF8F9] border rounded-lg focus:outline-none ${
+                  !areaRangeCheck.valid
+                    ? 'border-red-500 focus:border-red-600'
+                    : 'border-[#EAE1E6] focus:border-[#9B0B5E]'
+                }`}
               />
             </div>
             <div>
               <label className="block text-xs font-medium text-[#646B67] mb-1">Max Size (Sq. Ft.)</label>
               <input
                 type="number"
+                min="0"
+                inputMode="decimal"
                 step="any"
                 value={maxArea}
                 onChange={(e) => updateParam('maxArea', e.target.value)}
                 placeholder="Any"
-                className="w-full px-3 py-2 text-sm bg-[#FAF8F9] border border-[#EAE1E6] rounded-lg focus:outline-none focus:border-[#9B0B5E]"
+                aria-invalid={!areaRangeCheck.valid}
+                className={`w-full px-3 py-2 text-sm bg-[#FAF8F9] border rounded-lg focus:outline-none ${
+                  !areaRangeCheck.valid
+                    ? 'border-red-500 focus:border-red-600'
+                    : 'border-[#EAE1E6] focus:border-[#9B0B5E]'
+                }`}
               />
             </div>
           </div>

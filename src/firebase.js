@@ -2,6 +2,7 @@ import { initializeApp, getApps } from 'firebase/app';
 import { getFirestore } from 'firebase/firestore';
 import { getAuth } from 'firebase/auth';
 import { getStorage } from 'firebase/storage';
+import { initializeAppCheck, ReCaptchaV3Provider } from 'firebase/app-check';
 
 const getEnv = (key) => {
   if (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env[key]) {
@@ -11,6 +12,14 @@ const getEnv = (key) => {
     return process.env[key];
   }
   return '';
+};
+
+export const resolveAppCheckSiteKey = (rawKey = getEnv('VITE_FIREBASE_APP_CHECK_SITE_KEY')) => {
+  const clean = String(rawKey || '').trim();
+  if (!clean || clean.startsWith('MY_') || clean.startsWith('YOUR_')) {
+    return '';
+  }
+  return clean;
 };
 
 const firebaseConfig = {
@@ -28,3 +37,18 @@ export const app = existingApps.length > 0 ? existingApps[0] : initializeApp(fir
 export const db = getFirestore(app);
 export const auth = getAuth(app);
 export const storage = getStorage(app);
+
+let appCheckInstance = null;
+const appCheckSiteKey = resolveAppCheckSiteKey();
+if (typeof window !== 'undefined' && appCheckSiteKey) {
+  try {
+    appCheckInstance = initializeAppCheck(app, {
+      provider: new ReCaptchaV3Provider(appCheckSiteKey),
+      isTokenAutoRefreshEnabled: true,
+    });
+  } catch (error) {
+    console.warn('[Firebase:AppCheck] Initialization skipped:', error);
+  }
+}
+
+export const appCheck = appCheckInstance;

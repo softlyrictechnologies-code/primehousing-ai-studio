@@ -14,6 +14,11 @@ import {
 import { db } from '../../firebase';
 import { formatFirebaseError, toIsoString } from '../../services/firebaseUtils';
 import { DEFAULT_PROPERTY_CATEGORIES } from '../../services/publicSiteContent';
+import {
+  validateEmail,
+  validateEnum,
+  validateTextLength,
+} from '../../utils/validation';
 import { logAdminAction } from './adminLogService';
 
 const INQUIRIES_COLLECTION = 'inquiries';
@@ -75,13 +80,21 @@ export async function getAllInquiriesAdmin() {
   }
 }
 
+const ALLOWED_UI_STATUSES = ['New', 'Contacted', 'Follow-up Required', 'Closed', 'new', 'contacted', 'follow-up required', 'closed'];
+
 export async function updateInquiryAdmin(enquiryId, uiStatus, adminNotes) {
+  if (!enquiryId) throw new Error('Enquiry ID is required.');
+  const statusCheck = validateEnum(String(uiStatus || 'New'), ALLOWED_UI_STATUSES, 'enquiry status');
+  if (!statusCheck.valid) throw new Error(statusCheck.error);
+  const notesCheck = validateTextLength(adminNotes, 'Follow-up notes', { required: false, min: 0, max: 2000 });
+  if (!notesCheck.valid) throw new Error(notesCheck.error);
+
   try {
     const status = mapStatusToFirestore(uiStatus);
     const docRef = doc(db, INQUIRIES_COLLECTION, enquiryId);
     await updateDoc(docRef, {
       status,
-      adminNotes: (adminNotes || '').trim(),
+      adminNotes: notesCheck.normalized || '',
       updatedAt: serverTimestamp(),
     });
 
@@ -144,11 +157,17 @@ export async function getAllContactMessagesAdmin() {
 }
 
 export async function updateContactMessageAdmin(messageId, uiStatus, adminNotes) {
+  if (!messageId) throw new Error('Message ID is required.');
+  const statusCheck = validateEnum(String(uiStatus || 'New'), ALLOWED_UI_STATUSES, 'enquiry status');
+  if (!statusCheck.valid) throw new Error(statusCheck.error);
+  const notesCheck = validateTextLength(adminNotes, 'Follow-up notes', { required: false, min: 0, max: 2000 });
+  if (!notesCheck.valid) throw new Error(notesCheck.error);
+
   try {
     const status = mapStatusToFirestore(uiStatus);
     await updateDoc(doc(db, CONTACT_MESSAGES_COLLECTION, messageId), {
       status,
-      adminNotes: (adminNotes || '').trim(),
+      adminNotes: notesCheck.normalized || '',
       updatedAt: serverTimestamp(),
     });
     await logAdminAction({
@@ -197,17 +216,23 @@ export async function getAllLocationsAdmin() {
 }
 
 export async function addLocationAdmin(payload) {
+  const nameCheck = validateTextLength(payload?.name, 'Location name', { required: true, min: 2, max: 120 });
+  if (!nameCheck.valid) throw new Error(nameCheck.error);
+  const districtCheck = validateTextLength(payload?.district, 'Parent district', { required: true, min: 2, max: 120 });
+  if (!districtCheck.valid) throw new Error(districtCheck.error);
+  const typeCheck = validateEnum(payload?.type || 'District', ['District', 'Town', 'Village'], 'location type');
+  if (!typeCheck.valid) throw new Error(typeCheck.error);
+
   try {
-    const slug = (payload.name || '')
-      .trim()
+    const slug = nameCheck.normalized
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/(^-|-$)/g, '');
     const docPayload = {
-      name: (payload.name || '').trim(),
+      name: nameCheck.normalized,
       slug,
-      district: (payload.district || '').trim(),
-      type: payload.type || 'District',
+      district: districtCheck.normalized,
+      type: typeCheck.normalized,
       featured: Boolean(payload.featured),
       avgPricePerSqft: Number(payload.avgPricePerSqft || 0),
       active: payload.active !== false,
@@ -292,12 +317,17 @@ async function saveCategoriesList(categories, action, summary) {
 }
 
 export async function addCategoryAdmin(payload) {
+  const nameCheck = validateTextLength(payload?.name, 'Category name', { required: true, min: 2, max: 100 });
+  if (!nameCheck.valid) throw new Error(nameCheck.error);
+  const descCheck = validateTextLength(payload?.description, 'Category description', { required: false, min: 0, max: 300 });
+  if (!descCheck.valid) throw new Error(descCheck.error);
+
   try {
     const existing = await getAllCategoriesAdmin();
     const newItem = {
       id: `cat-${Date.now()}`,
-      name: (payload.name || '').trim(),
-      description: (payload.description || '').trim(),
+      name: nameCheck.normalized,
+      description: descCheck.normalized || '',
       active: payload.active !== false,
     };
     const next = [...existing, newItem];
@@ -332,12 +362,18 @@ export async function deleteCategoryAdmin(categoryId) {
 
 // Website Content & Site Settings
 export async function updateWebsiteContentAdmin(content) {
+  const companyCheck = validateTextLength(content?.companyName, 'Company Name', { required: true, min: 2, max: 120 });
+  if (!companyCheck.valid) throw new Error(companyCheck.error);
+
+  const emailCheck = validateEmail(content?.contactEmail, { required: false, label: 'Contact Email' });
+  if (!emailCheck.valid) throw new Error(emailCheck.error);
+
   try {
     const contentDocRef = doc(db, WEBSITE_CONTENT_COLLECTION, 'main');
     const settingsDocRef = doc(db, SITE_SETTINGS_COLLECTION, 'main');
 
     const contentPayload = {
-      companyName: content.companyName || '',
+      companyName: companyCheck.normalized,
       tagline: content.tagline || '',
       trustLine: content.tagline || '',
       heroTitle: content.heroHeadline || '',

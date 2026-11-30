@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { CheckCircle2, Eye, HelpCircle, Phone, Mail, X, XCircle } from 'lucide-react';
 import {
   approveSubmissionAndCreatePropertyAdmin,
@@ -10,6 +10,8 @@ import { formatArea, formatCurrency, formatDate, generateReference } from '../..
 import { PropertyFormModal, type PropertyDraftInput } from '../../components/PropertyFormModal';
 import { ResilientImage } from '../../components/ResilientImage';
 import { useAdminAuth } from '../../admin/context/AdminAuthContext';
+import { sanitizeMailtoHref, sanitizeTelHref } from '../../utils/urlSecurity';
+import { validateTextLength } from '../../utils/validation';
 
 export function AdminSubmissionsPage() {
   const { role } = useAdminAuth();
@@ -22,7 +24,10 @@ export function AdminSubmissionsPage() {
   const [adminNotes, setAdminNotes] = useState('');
   const [actionError, setActionError] = useState('');
   const [loadError, setLoadError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
   const [approvalModalOpen, setApprovalModalOpen] = useState(false);
+  const submitLockRef = useRef(false);
+  const notesRef = useRef<HTMLTextAreaElement>(null);
 
   const load = useCallback(async () => {
     try {
@@ -45,6 +50,7 @@ export function AdminSubmissionsPage() {
     setSelected(sub);
     setAdminNotes(sub.adminNotes || '');
     setActionError('');
+    submitLockRef.current = false;
   };
 
   const filtered = submissions.filter((s) => {
@@ -61,49 +67,99 @@ export function AdminSubmissionsPage() {
   });
 
   const handleRequestClarification = async () => {
-    if (!selected) return;
-    if (!adminNotes.trim()) {
-      setActionError('Please enter internal notes describing what clarification is needed.');
+    if (!selected || submitting || submitLockRef.current) return;
+    const notesCheck = validateTextLength(adminNotes, 'Internal review notes', {
+      required: true,
+      min: 3,
+      max: 2000,
+    });
+    if (!notesCheck.valid) {
+      setActionError(
+        adminNotes.trim()
+          ? notesCheck.error || 'Internal review notes are invalid.'
+          : 'Please enter internal notes describing what clarification is needed.'
+      );
+      notesRef.current?.focus();
       return;
     }
+    submitLockRef.current = true;
+    setSubmitting(true);
     try {
-      await updateSubmissionReviewAdmin(selected.id, 'clarification_requested', adminNotes.trim());
+      const cleanNotes = notesCheck.normalized!;
+      await updateSubmissionReviewAdmin(selected.id, 'clarification_requested', cleanNotes);
       setSelected((prev) =>
-        prev ? { ...prev, reviewStatus: 'clarification_requested', adminNotes: adminNotes.trim() } : null
+        prev ? { ...prev, reviewStatus: 'clarification_requested', adminNotes: cleanNotes } : null
       );
       setActionError('');
       await load();
     } catch (err) {
       setActionError(err instanceof Error ? err.message : 'Unable to update submission.');
+    } finally {
+      submitLockRef.current = false;
+      setSubmitting(false);
     }
   };
 
   const handleReject = async () => {
-    if (!selected) return;
-    if (!adminNotes.trim()) {
-      setActionError('Please record an internal rejection reason in the notes field.');
+    if (!selected || submitting || submitLockRef.current) return;
+    const notesCheck = validateTextLength(adminNotes, 'Rejection reason', {
+      required: true,
+      min: 3,
+      max: 2000,
+    });
+    if (!notesCheck.valid) {
+      setActionError(
+        adminNotes.trim()
+          ? notesCheck.error || 'Rejection reason is invalid.'
+          : 'Please record an internal rejection reason in the notes field.'
+      );
+      notesRef.current?.focus();
       return;
     }
+    submitLockRef.current = true;
+    setSubmitting(true);
     try {
-      await updateSubmissionReviewAdmin(selected.id, 'rejected', adminNotes.trim());
+      const cleanNotes = notesCheck.normalized!;
+      await updateSubmissionReviewAdmin(selected.id, 'rejected', cleanNotes);
       setSelected((prev) =>
-        prev ? { ...prev, reviewStatus: 'rejected', adminNotes: adminNotes.trim() } : null
+        prev ? { ...prev, reviewStatus: 'rejected', adminNotes: cleanNotes } : null
       );
       setActionError('');
       await load();
     } catch (err) {
       setActionError(err instanceof Error ? err.message : 'Unable to reject submission.');
+    } finally {
+      submitLockRef.current = false;
+      setSubmitting(false);
     }
   };
 
   const handleSaveNotesOnly = async () => {
-    if (!selected) return;
+    if (!selected || submitting || submitLockRef.current) return;
+    const notesCheck = validateTextLength(adminNotes, 'Internal review notes', {
+      required: false,
+      max: 2000,
+    });
+    if (!notesCheck.valid) {
+      setActionError(notesCheck.error || 'Internal review notes cannot exceed 2000 characters.');
+      notesRef.current?.focus();
+      return;
+    }
+    submitLockRef.current = true;
+    setSubmitting(true);
     try {
-      await updateSubmissionReviewAdmin(selected.id, selected.reviewStatus, adminNotes.trim());
+      await updateSubmissionReviewAdmin(
+        selected.id,
+        selected.reviewStatus,
+        notesCheck.normalized ?? ''
+      );
       setActionError('');
       await load();
     } catch (err) {
       setActionError(err instanceof Error ? err.message : 'Unable to save notes.');
+    } finally {
+      submitLockRef.current = false;
+      setSubmitting(false);
     }
   };
 
@@ -293,22 +349,35 @@ export function AdminSubmissionsPage() {
                     {selected.ownerName}
                   </p>
                   <div className="flex flex-wrap gap-3 mt-1.5">
-                    <a
-                      href={`tel:${selected.phone}`}
-                      className="inline-flex items-center gap-1 text-[#9B0B5E] hover:underline font-medium"
-                    >
-                      <Phone className="w-3.5 h-3.5" />
-                      <span>{selected.phone}</span>
-                    </a>
-                    {selected.email && (
+                    {sanitizeTelHref(selected.phone) ? (
                       <a
-                        href={`mailto:${selected.email}`}
+                        href={sanitizeTelHref(selected.phone)}
                         className="inline-flex items-center gap-1 text-[#9B0B5E] hover:underline font-medium"
                       >
-                        <Mail className="w-3.5 h-3.5" />
-                        <span>{selected.email}</span>
+                        <Phone className="w-3.5 h-3.5" />
+                        <span>{selected.phone}</span>
                       </a>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 text-[#3D4340] font-medium">
+                        <Phone className="w-3.5 h-3.5" />
+                        <span>{selected.phone}</span>
+                      </span>
                     )}
+                    {selected.email &&
+                      (sanitizeMailtoHref(selected.email) ? (
+                        <a
+                          href={sanitizeMailtoHref(selected.email)}
+                          className="inline-flex items-center gap-1 text-[#9B0B5E] hover:underline font-medium"
+                        >
+                          <Mail className="w-3.5 h-3.5" />
+                          <span>{selected.email}</span>
+                        </a>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 text-[#3D4340] font-medium">
+                          <Mail className="w-3.5 h-3.5" />
+                          <span>{selected.email}</span>
+                        </span>
+                      ))}
                   </div>
                 </div>
                 <div>
@@ -373,17 +442,33 @@ export function AdminSubmissionsPage() {
 
               {/* Internal Admin Notes */}
               <div className="pt-4 border-t border-[#EAE1E6] space-y-2">
-                <label className="block text-xs font-medium text-[#3D4340]">
+                <label htmlFor="sub-admin-notes" className="block text-xs font-medium text-[#3D4340]">
                   Internal Review Notes / Rejection Reason
                 </label>
                 <textarea
+                  ref={notesRef}
+                  id="sub-admin-notes"
                   rows={3}
+                  maxLength={2000}
                   value={adminNotes}
-                  onChange={(e) => setAdminNotes(e.target.value)}
+                  onChange={(e) => {
+                    setAdminNotes(e.target.value);
+                    if (actionError) setActionError('');
+                  }}
+                  aria-invalid={Boolean(actionError)}
+                  aria-describedby={actionError ? 'sub-admin-notes-error' : undefined}
                   placeholder="Record verification status, missing documents, or rejection reason..."
-                  className="w-full px-3.5 py-2 text-sm border border-[#D7C8D1] rounded-lg focus:outline-none focus:border-[#9B0B5E]"
+                  className={`w-full px-3.5 py-2 text-sm border rounded-lg focus:outline-none ${
+                    actionError
+                      ? 'border-red-500 focus:border-red-600'
+                      : 'border-[#D7C8D1] focus:border-[#9B0B5E]'
+                  }`}
                 />
-                {actionError && <p className="text-xs text-red-600">{actionError}</p>}
+                {actionError && (
+                  <p id="sub-admin-notes-error" role="alert" className="text-xs text-red-600">
+                    {actionError}
+                  </p>
+                )}
               </div>
 
               {/* Decision Controls */}
@@ -391,23 +476,26 @@ export function AdminSubmissionsPage() {
                 <div className="flex flex-wrap items-center gap-2">
                   <button
                     type="button"
+                    disabled={submitting}
                     onClick={handleSaveNotesOnly}
-                    className="px-3.5 py-2 text-xs font-medium text-[#3D4340] bg-[#FAF8F9] hover:bg-[#EAE1E6] rounded-lg"
+                    className="px-3.5 py-2 text-xs font-medium text-[#3D4340] bg-[#FAF8F9] hover:bg-[#EAE1E6] disabled:opacity-50 rounded-lg"
                   >
-                    Save Notes
+                    {submitting ? 'Saving...' : 'Save Notes'}
                   </button>
                   <button
                     type="button"
+                    disabled={submitting}
                     onClick={handleRequestClarification}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#9A6B2F] bg-amber-50 hover:bg-amber-100 rounded-lg"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#9A6B2F] bg-amber-50 hover:bg-amber-100 disabled:opacity-50 rounded-lg"
                   >
                     <HelpCircle className="w-3.5 h-3.5" />
                     <span>Request Clarification</span>
                   </button>
                   <button
                     type="button"
+                    disabled={submitting}
                     onClick={handleReject}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-red-700 bg-red-50 hover:bg-red-100 rounded-lg"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-red-700 bg-red-50 hover:bg-red-100 disabled:opacity-50 rounded-lg"
                   >
                     <XCircle className="w-3.5 h-3.5" />
                     <span>Reject</span>
@@ -416,7 +504,7 @@ export function AdminSubmissionsPage() {
 
                 <button
                   type="button"
-                  disabled={!canConvertToProperty}
+                  disabled={!canConvertToProperty || submitting}
                   onClick={() => setApprovalModalOpen(true)}
                   className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#9B0B5E] hover:bg-[#7A084A] disabled:opacity-45 disabled:cursor-not-allowed rounded-lg"
                 >
