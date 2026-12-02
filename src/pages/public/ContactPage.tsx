@@ -156,72 +156,72 @@ export function ContactPage() {
   return (
     <div className="max-w-[1140px] mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
       <div className="max-w-2xl mb-10">
-        <p className="text-xs font-medium text-[#5B105C] mb-1.5">Advisory Desk</p>
-        <h1 className="font-display text-3xl sm:text-4xl font-medium text-[#181826] tracking-tight">
+        <p className="text-xs font-medium text-[#0F766E] mb-1.5">Advisory Desk</p>
+        <h1 className="font-display text-3xl sm:text-4xl font-medium text-[#0C2D6B] tracking-tight">
           Contact {displayBrandName}
         </h1>
-        <p className="text-sm text-[#626078] mt-2 leading-relaxed">
+        <p className="text-sm text-[#4B5563] mt-2 leading-relaxed">
           Reach out for property site visits, title due diligence questions, or private land valuation consultations.
         </p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Office Details */}
-        <div className="lg:col-span-5 bg-white border border-[#E5E3EC] rounded-xl p-6 sm:p-8 space-y-6">
+        <div className="lg:col-span-5 bg-white border border-[#E7E0D8] rounded-xl p-6 sm:p-8 space-y-6">
           <div>
-            <h2 className="font-display text-xl font-medium text-[#181826] mb-1">
+            <h2 className="font-display text-xl font-medium text-[#0C2D6B] mb-1">
               {content.companyName}
             </h2>
-            <p className="text-xs text-[#626078]">{content.tagline}</p>
+            <p className="text-xs text-[#4B5563]">{content.tagline}</p>
           </div>
 
-          <div className="space-y-4 pt-4 border-t border-[#E5E3EC] text-sm text-[#3E3D52]">
+          <div className="space-y-4 pt-4 border-t border-[#E7E0D8] text-sm text-[#374151]">
             <div className="flex items-start gap-3">
-              <MapPin className="w-4 h-4 text-[#5B105C] shrink-0 mt-1" />
+              <MapPin className="w-4 h-4 text-[#0F766E] shrink-0 mt-1" />
               <div>
-                <p className="text-xs font-medium text-[#626078]">Office Address</p>
+                <p className="text-xs font-medium text-[#4B5563]">Office Address</p>
                 <p className="mt-0.5">{content.contactAddress}</p>
               </div>
             </div>
 
             <div className="flex items-start gap-3">
-              <Phone className="w-4 h-4 text-[#5B105C] shrink-0 mt-1" />
+              <Phone className="w-4 h-4 text-[#0F766E] shrink-0 mt-1" />
               <div>
-                <p className="text-xs font-medium text-[#626078]">Phone</p>
+                <p className="text-xs font-medium text-[#4B5563]">Phone</p>
                 {sanitizeTelHref(content.contactPhone) ? (
                   <a
                     href={sanitizeTelHref(content.contactPhone)}
-                    className="mt-0.5 block font-medium text-[#181826] hover:text-[#5B105C]"
+                    className="mt-0.5 block font-medium text-[#1F2937] hover:text-[#0C2D6B]"
                   >
                     {content.contactPhone}
                   </a>
                 ) : (
-                  <p className="mt-0.5 font-medium text-[#181826]">{content.contactPhone}</p>
+                  <p className="mt-0.5 font-medium text-[#1F2937]">{content.contactPhone}</p>
                 )}
               </div>
             </div>
 
             <div className="flex items-start gap-3">
-              <Mail className="w-4 h-4 text-[#5B105C] shrink-0 mt-1" />
+              <Mail className="w-4 h-4 text-[#0F766E] shrink-0 mt-1" />
               <div>
-                <p className="text-xs font-medium text-[#626078]">Email</p>
+                <p className="text-xs font-medium text-[#4B5563]">Email</p>
                 {sanitizeMailtoHref(content.contactEmail) ? (
                   <a
                     href={sanitizeMailtoHref(content.contactEmail)}
-                    className="mt-0.5 block font-medium text-[#181826] hover:text-[#5B105C]"
+                    className="mt-0.5 block font-medium text-[#1F2937] hover:text-[#0C2D6B]"
                   >
                     {content.contactEmail}
                   </a>
                 ) : (
-                  <p className="mt-0.5 font-medium text-[#181826]">{content.contactEmail}</p>
+                  <p className="mt-0.5 font-medium text-[#1F2937]">{content.contactEmail}</p>
                 )}
               </div>
             </div>
 
             <div className="flex items-start gap-3">
-              <Clock className="w-4 h-4 text-[#5B105C] shrink-0 mt-1" />
+              <Clock className="w-4 h-4 text-[#0F766E] shrink-0 mt-1" />
               <div>
-                <p className="text-xs font-medium text-[#626078]">Office Hours</p>
+                <p className="text-xs font-medium text-[#4B5563]">Office Hours</p>
                 <p className="mt-0.5">{content.officeHours}</p>
               </div>
             </div>
@@ -229,25 +229,25 @@ export function ContactPage() {
         </div>
 
         {/* Contact Form */}
-        <div className="lg:col-span-7 bg-white border border-[#E5E3EC] rounded-xl p-6 sm:p-8">
-          <h2 className="font-display text-2xl font-medium text-[#181826] mb-2">
+        <div className="lg:col-span-7 bg-white border border-[#E7E0D8] rounded-xl p-6 sm:p-8">
+          <h2 className="font-display text-2xl font-medium text-[#0C2D6B] mb-2">
             Send Us a Message
           </h2>
-          <p className="text-xs text-[#626078] mb-6">
+          <p className="text-xs text-[#4B5563] mb-6">
             Your enquiry is recorded directly for follow-up by our advisory staff.
           </p>
 
           {submittedRef ? (
-            <div className="p-6 rounded-xl bg-[#F9F8FC] border border-[#5B105C]/20 space-y-3">
-              <CheckCircle2 className="w-9 h-9 text-[#5B105C]" />
-              <h3 className="text-lg font-semibold text-[#181826]">Message Received</h3>
-              <p className="text-sm text-[#3E3D52]">
+            <div className="p-6 rounded-xl bg-[#EBF7F5] border border-[#0F766E]/30 space-y-3">
+              <CheckCircle2 className="w-9 h-9 text-[#0F766E]" />
+              <h3 className="text-lg font-semibold text-[#0C2D6B]">Message Received</h3>
+              <p className="text-sm text-[#374151]">
                 Thank you for contacting {content.companyName}. Our team will respond during office hours.
               </p>
               <button
                 type="button"
                 onClick={() => setSubmittedRef(null)}
-                className="text-xs font-medium text-[#5B105C] hover:underline pt-1"
+                className="text-xs font-medium text-[#0F766E] hover:underline pt-1"
               >
                 Send another message
               </button>
@@ -264,7 +264,7 @@ export function ContactPage() {
               )}
 
               <div>
-                <label htmlFor="contact-name" className="block text-xs font-medium text-[#3E3D52] mb-1">
+                <label htmlFor="contact-name" className="block text-xs font-medium text-[#374151] mb-1">
                   Full Name <span className="text-red-600">*</span>
                 </label>
                 <input
@@ -282,7 +282,7 @@ export function ContactPage() {
                   className={`w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none ${
                     fieldErrors.buyerName
                       ? 'border-red-500 focus:border-red-600'
-                      : 'border-[#D2CEDE] focus:border-[#5B105C]'
+                      : 'border-[#D1C9BF] focus:border-[#0C2D6B]'
                   }`}
                 />
                 {fieldErrors.buyerName && (
@@ -294,7 +294,7 @@ export function ContactPage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label htmlFor="contact-phone" className="block text-xs font-medium text-[#3E3D52] mb-1">
+                  <label htmlFor="contact-phone" className="block text-xs font-medium text-[#374151] mb-1">
                     Mobile Number <span className="text-red-600">*</span>
                   </label>
                   <input
@@ -313,7 +313,7 @@ export function ContactPage() {
                     className={`w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none ${
                       fieldErrors.phone
                         ? 'border-red-500 focus:border-red-600'
-                        : 'border-[#D2CEDE] focus:border-[#5B105C]'
+                        : 'border-[#D1C9BF] focus:border-[#0C2D6B]'
                     }`}
                   />
                   {fieldErrors.phone && (
@@ -323,7 +323,7 @@ export function ContactPage() {
                   )}
                 </div>
                 <div>
-                  <label htmlFor="contact-email" className="block text-xs font-medium text-[#3E3D52] mb-1">
+                  <label htmlFor="contact-email" className="block text-xs font-medium text-[#374151] mb-1">
                     Email Address (Optional)
                   </label>
                   <input
@@ -342,7 +342,7 @@ export function ContactPage() {
                     className={`w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none ${
                       fieldErrors.email
                         ? 'border-red-500 focus:border-red-600'
-                        : 'border-[#D2CEDE] focus:border-[#5B105C]'
+                        : 'border-[#D1C9BF] focus:border-[#0C2D6B]'
                     }`}
                   />
                   {fieldErrors.email && (
@@ -354,7 +354,7 @@ export function ContactPage() {
               </div>
 
               <div>
-                <label htmlFor="contact-message" className="block text-xs font-medium text-[#3E3D52] mb-1">
+                <label htmlFor="contact-message" className="block text-xs font-medium text-[#374151] mb-1">
                   How Can We Help? <span className="text-red-600">*</span>
                 </label>
                 <textarea
@@ -371,7 +371,7 @@ export function ContactPage() {
                   className={`w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none ${
                     fieldErrors.message
                       ? 'border-red-500 focus:border-red-600'
-                      : 'border-[#D2CEDE] focus:border-[#5B105C]'
+                      : 'border-[#D1C9BF] focus:border-[#0C2D6B]'
                   }`}
                 />
                 {fieldErrors.message && (
@@ -384,7 +384,7 @@ export function ContactPage() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="px-6 py-3 text-sm font-semibold btn-brand-gradient disabled:opacity-60 rounded-lg"
+                className="px-6 py-3 text-sm font-semibold text-white bg-[#0C2D6B] hover:bg-[#092252] disabled:opacity-60 rounded-lg transition-colors"
               >
                 {submitting ? 'Sending Message...' : 'Send Message'}
               </button>

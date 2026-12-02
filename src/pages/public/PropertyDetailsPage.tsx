@@ -186,7 +186,7 @@ export function PropertyDetailsPage() {
   if (loading) {
     return (
       <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="h-[460px] rounded-xl bg-white border border-[#E5E3EC] animate-pulse" />
+        <div className="h-[460px] rounded-xl bg-white border border-[#E7E0D8] animate-pulse" />
       </div>
     );
   }
@@ -194,16 +194,16 @@ export function PropertyDetailsPage() {
   if (!property) {
     return (
       <div className="max-w-xl mx-auto px-4 py-20 text-center">
-        <h1 className="font-display text-3xl font-medium text-[#181826] mb-3">
+        <h1 className="font-display text-3xl font-medium text-[#0C2D6B] mb-3">
           {loadError ? 'Unable to Load Property' : 'Property Not Found'}
         </h1>
-        <p className="text-sm text-[#626078] mb-6">
+        <p className="text-sm text-[#4B5563] mb-6">
           {loadError ||
             'This listing may have been removed or is not currently published for public viewing.'}
         </p>
         <Link
           to="/properties"
-          className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold btn-brand-gradient rounded-lg"
+          className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#0C2D6B] hover:bg-[#092252] rounded-lg transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Back to Properties</span>
@@ -219,7 +219,7 @@ export function PropertyDetailsPage() {
       <div className="mb-6">
         <Link
           to="/properties"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-[#3E3D52] hover:text-[#5B105C]"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-[#0F766E] hover:underline"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Back to Properties</span>
@@ -227,26 +227,28 @@ export function PropertyDetailsPage() {
       </div>
 
       {/* Title & Summary Header */}
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-6 border-b border-[#E5E3EC] mb-8">
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-6 border-b border-[#E7E0D8] mb-8">
         <div>
-          <div className="flex flex-wrap items-center gap-2.5 text-xs text-[#626078] mb-2">
-            <span className="font-mono text-[#5B105C] font-medium">{property.propertyRef}</span>
+          <div className="flex flex-wrap items-center gap-2.5 text-xs text-[#4B5563] mb-2">
+            <span className="font-mono text-[#0F766E] font-medium">{property.propertyRef}</span>
             <span aria-hidden="true">·</span>
-            <span>{property.propertyType}</span>
+            <span className="px-2 py-0.5 rounded bg-[#EBF7F5] text-[#0F766E] font-medium">
+              {property.propertyType}
+            </span>
             <span aria-hidden="true">·</span>
             <span>
               {property.location}, {property.district}
             </span>
           </div>
-          <h1 className="font-display text-3xl sm:text-4xl font-medium text-[#181826] tracking-tight">
+          <h1 className="font-display text-3xl sm:text-4xl font-medium text-[#0C2D6B] tracking-tight">
             {property.title}
           </h1>
         </div>
 
         <div className="flex flex-wrap items-center gap-6 shrink-0">
           <div>
-            <p className="text-xs text-[#626078]">Asking Price</p>
-            <p className="text-2xl sm:text-3xl font-semibold text-[#181826] tabular-nums">
+            <p className="text-xs text-[#4B5563] mb-1">Asking Price</p>
+            <p className="inline-flex items-center px-3 py-1 rounded-lg bg-[#FEF3E9] border border-[#F47C1C]/35 text-2xl sm:text-3xl font-semibold text-[#9A3412] tabular-nums">
               {formatCurrency(property.price)}
             </p>
           </div>
@@ -256,8 +258,8 @@ export function PropertyDetailsPage() {
             disabled={property.status === 'sold'}
             className={`px-6 py-3 text-sm font-semibold rounded-lg transition-colors ${
               property.status === 'sold'
-                ? 'bg-[#D2CEDE] text-[#626078] cursor-not-allowed'
-                : 'btn-brand-gradient'
+                ? 'bg-[#D1C9BF] text-[#4B5563] cursor-not-allowed'
+                : 'text-white bg-[#0C2D6B] hover:bg-[#092252]'
             }`}
           >
             {property.status === 'sold' ? 'Property Sold' : 'Enquire About This Property'}
@@ -270,7 +272,7 @@ export function PropertyDetailsPage() {
         <div className="lg:col-span-8 space-y-8">
           {/* Image Gallery */}
           <div className="space-y-3">
-            <div className="aspect-[16/10] rounded-xl overflow-hidden bg-[#F3EDF7] border border-[#E5E3EC]">
+            <div className="aspect-[16/10] rounded-xl overflow-hidden bg-[#EEF3FA] border border-[#E7E0D8]">
               <ResilientImage
                 src={activeImage}
                 alt={property.title}
@@ -289,7 +291,7 @@ export function PropertyDetailsPage() {
                     onClick={() => setActiveImageIdx(idx)}
                     className={`aspect-[4/3] rounded-lg overflow-hidden border-2 transition-all ${
                       idx === activeImageIdx
-                        ? 'border-[#5B105C] opacity-100'
+                        ? 'border-[#0C2D6B] opacity-100'
                         : 'border-transparent opacity-70 hover:opacity-100'
                     }`}
                   >
@@ -305,74 +307,74 @@ export function PropertyDetailsPage() {
           </div>
 
           {/* Key Specifications Strip */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 p-5 bg-white border border-[#E5E3EC] rounded-xl">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 p-5 bg-white border border-[#E7E0D8] rounded-xl">
             <div>
-              <p className="text-xs text-[#626078] mb-1">Land Area</p>
-              <p className="text-base font-semibold text-[#181826] tabular-nums">
+              <p className="text-xs text-[#4B5563] mb-1">Land Area</p>
+              <p className="text-base font-semibold text-[#1F2937] tabular-nums">
                 {formatArea(property.area, property.areaUnit)}
               </p>
             </div>
             <div>
-              <p className="text-xs text-[#626078] mb-1">Property Type</p>
-              <p className="text-base font-medium text-[#181826]">{property.propertyType}</p>
+              <p className="text-xs text-[#4B5563] mb-1">Property Type</p>
+              <p className="text-base font-medium text-[#1F2937]">{property.propertyType}</p>
             </div>
             <div>
-              <p className="text-xs text-[#626078] mb-1">Availability</p>
+              <p className="text-xs text-[#4B5563] mb-1">Availability</p>
               <div className="flex items-center gap-1.5 text-sm font-medium">
                 {property.status === 'published' && (
                   <>
-                    <CheckCircle2 className="w-4 h-4 text-[#5B105C]" />
-                    <span className="text-[#5B105C]">Available</span>
+                    <CheckCircle2 className="w-4 h-4 text-[#0F766E]" />
+                    <span className="text-[#0F766E]">Available</span>
                   </>
                 )}
                 {property.status === 'sold' && (
                   <>
-                    <XCircle className="w-4 h-4 text-[#626078]" />
-                    <span className="text-[#626078]">Sold</span>
+                    <XCircle className="w-4 h-4 text-[#4B5563]" />
+                    <span className="text-[#4B5563]">Sold</span>
                   </>
                 )}
                 {property.status === 'unavailable' && (
                   <>
-                    <Clock className="w-4 h-4 text-[#9A6B2F]" />
-                    <span className="text-[#9A6B2F]">Unavailable</span>
+                    <Clock className="w-4 h-4 text-[#9A4E10]" />
+                    <span className="text-[#9A4E10]">Unavailable</span>
                   </>
                 )}
               </div>
             </div>
             <div>
-              <p className="text-xs text-[#626078] mb-1">Listed On</p>
-              <p className="text-sm font-medium text-[#181826] tabular-nums">
+              <p className="text-xs text-[#4B5563] mb-1">Listed On</p>
+              <p className="text-sm font-medium text-[#1F2937] tabular-nums">
                 {formatDate(property.createdAt)}
               </p>
             </div>
           </div>
 
           {/* Property Description */}
-          <section className="bg-white border border-[#E5E3EC] rounded-xl p-6 sm:p-8 space-y-6">
+          <section className="bg-white border border-[#E7E0D8] rounded-xl p-6 sm:p-8 space-y-6">
             <div>
-              <h2 className="font-display text-2xl font-medium text-[#181826] mb-3">
+              <h2 className="font-display text-2xl font-medium text-[#0C2D6B] mb-3">
                 Property Overview
               </h2>
-              <p className="text-base text-[#3E3D52] leading-relaxed whitespace-pre-line">
+              <p className="text-base text-[#374151] leading-relaxed whitespace-pre-line">
                 {property.description}
               </p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-6 border-t border-[#E5E3EC]">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-6 border-t border-[#E7E0D8]">
               <div>
-                <h3 className="flex items-center gap-2 text-sm font-semibold text-[#181826] mb-2">
-                  <MapPin className="w-4 h-4 text-[#5B105C]" />
+                <h3 className="flex items-center gap-2 text-sm font-semibold text-[#0C2D6B] mb-2">
+                  <MapPin className="w-4 h-4 text-[#0F766E]" />
                   <span>Location &amp; Address</span>
                 </h3>
-                <p className="text-sm text-[#3E3D52]">
+                <p className="text-sm text-[#374151]">
                   {property.fullAddress || `${property.village}, ${property.town}, ${property.district}`}
                 </p>
-                <p className="text-xs text-[#626078] mt-1">
+                <p className="text-xs text-[#4B5563] mt-1">
                   District: {property.district} · Town: {property.town}
                   {property.village ? ` · Village: ${property.village}` : ''}
                 </p>
                 {property.latitude !== undefined && property.longitude !== undefined && (
-                  <p className="text-xs font-mono text-[#626078] mt-1.5">
+                  <p className="text-xs font-mono text-[#4B5563] mt-1.5">
                     GPS: {property.latitude.toFixed(4)}, {property.longitude.toFixed(4)}
                   </p>
                 )}
@@ -380,37 +382,37 @@ export function PropertyDetailsPage() {
 
               {property.roadAccess && (
                 <div>
-                  <h3 className="flex items-center gap-2 text-sm font-semibold text-[#181826] mb-2">
-                    <Route className="w-4 h-4 text-[#5B105C]" />
+                  <h3 className="flex items-center gap-2 text-sm font-semibold text-[#0C2D6B] mb-2">
+                    <Route className="w-4 h-4 text-[#0F766E]" />
                     <span>Road Access</span>
                   </h3>
-                  <p className="text-sm text-[#3E3D52] leading-relaxed">{property.roadAccess}</p>
+                  <p className="text-sm text-[#374151] leading-relaxed">{property.roadAccess}</p>
                 </div>
               )}
             </div>
 
             {property.approvalDetails && (
-              <div className="pt-6 border-t border-[#E5E3EC]">
-                <h3 className="flex items-center gap-2 text-sm font-semibold text-[#181826] mb-2">
-                  <FileCheck2 className="w-4 h-4 text-[#5B105C]" />
+              <div className="pt-6 border-t border-[#E7E0D8]">
+                <h3 className="flex items-center gap-2 text-sm font-semibold text-[#0C2D6B] mb-2">
+                  <FileCheck2 className="w-4 h-4 text-[#0F766E]" />
                   <span>Verified Approval &amp; Title Documentation</span>
                 </h3>
-                <p className="text-sm text-[#3E3D52] leading-relaxed">
+                <p className="text-sm text-[#374151] leading-relaxed">
                   {property.approvalDetails}
                 </p>
               </div>
             )}
 
             {property.features.length > 0 && (
-              <div className="pt-6 border-t border-[#E5E3EC]">
-                <h3 className="text-sm font-semibold text-[#181826] mb-3">Key Features</h3>
+              <div className="pt-6 border-t border-[#E7E0D8]">
+                <h3 className="text-sm font-semibold text-[#0C2D6B] mb-3">Key Features</h3>
                 <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   {property.features.map((feat) => (
                     <li
                       key={feat}
-                      className="flex items-start gap-2 text-sm text-[#3E3D52]"
+                      className="flex items-start gap-2 text-sm text-[#374151]"
                     >
-                      <CheckCircle2 className="w-4 h-4 text-[#5B105C] shrink-0 mt-0.5" />
+                      <CheckCircle2 className="w-4 h-4 text-[#0F766E] shrink-0 mt-0.5" />
                       <span>{feat}</span>
                     </li>
                   ))}
@@ -422,28 +424,28 @@ export function PropertyDetailsPage() {
 
         {/* Right Column: Embedded Buyer Enquiry Form */}
         <aside id="enquiry-form" className="lg:col-span-4 lg:sticky lg:top-24">
-          <div className="bg-white border border-[#E5E3EC] rounded-xl p-6">
-            <p className="text-xs font-mono text-[#626078] mb-1">Ref: {property.propertyRef}</p>
-            <h2 className="font-display text-2xl font-medium text-[#181826] mb-2">
+          <div className="bg-white border border-[#E7E0D8] rounded-xl p-6">
+            <p className="text-xs font-mono font-medium text-[#0F766E] mb-1">Ref: {property.propertyRef}</p>
+            <h2 className="font-display text-2xl font-medium text-[#0C2D6B] mb-2">
               Enquire About This Property
             </h2>
-            <p className="text-xs text-[#626078] leading-relaxed mb-5">
+            <p className="text-xs text-[#4B5563] leading-relaxed mb-5">
               Request survey plans, title documentation copies, or arrange an accompanied site visit.
             </p>
 
             {submittedRef ? (
-              <div className="p-5 rounded-xl bg-[#F9F8FC] border border-[#5B105C]/20 space-y-3">
-                <CheckCircle2 className="w-8 h-8 text-[#5B105C]" />
-                <h3 className="text-base font-semibold text-[#181826]">
+              <div className="p-5 rounded-xl bg-[#EBF7F5] border border-[#0F766E]/30 space-y-3">
+                <CheckCircle2 className="w-8 h-8 text-[#0F766E]" />
+                <h3 className="text-base font-semibold text-[#0C2D6B]">
                   Enquiry Submitted Successfully
                 </h3>
-                <p className="text-xs text-[#3E3D52] leading-relaxed">
+                <p className="text-xs text-[#374151] leading-relaxed">
                   An advisor has received your enquiry for {property.title} and will reach out by phone or email shortly.
                 </p>
                 <button
                   type="button"
                   onClick={() => setSubmittedRef(null)}
-                  className="text-xs font-medium text-[#5B105C] hover:underline pt-1"
+                  className="text-xs font-medium text-[#0F766E] hover:underline pt-1"
                 >
                   Send another message
                 </button>
@@ -460,7 +462,7 @@ export function PropertyDetailsPage() {
                 )}
 
                 <div>
-                  <label htmlFor="prop-enq-name" className="block text-xs font-medium text-[#3E3D52] mb-1">
+                  <label htmlFor="prop-enq-name" className="block text-xs font-medium text-[#374151] mb-1">
                     Full Name <span className="text-red-600">*</span>
                   </label>
                   <input
@@ -478,7 +480,7 @@ export function PropertyDetailsPage() {
                     className={`w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none ${
                       fieldErrors.buyerName
                         ? 'border-red-500 focus:border-red-600'
-                        : 'border-[#D2CEDE] focus:border-[#5B105C]'
+                        : 'border-[#D1C9BF] focus:border-[#0C2D6B]'
                     }`}
                   />
                   {fieldErrors.buyerName && (
@@ -489,7 +491,7 @@ export function PropertyDetailsPage() {
                 </div>
 
                 <div>
-                  <label htmlFor="prop-enq-phone" className="block text-xs font-medium text-[#3E3D52] mb-1">
+                  <label htmlFor="prop-enq-phone" className="block text-xs font-medium text-[#374151] mb-1">
                     Mobile Number <span className="text-red-600">*</span>
                   </label>
                   <input
@@ -508,7 +510,7 @@ export function PropertyDetailsPage() {
                     className={`w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none ${
                       fieldErrors.phone
                         ? 'border-red-500 focus:border-red-600'
-                        : 'border-[#D2CEDE] focus:border-[#5B105C]'
+                        : 'border-[#D1C9BF] focus:border-[#0C2D6B]'
                     }`}
                   />
                   {fieldErrors.phone && (
@@ -519,7 +521,7 @@ export function PropertyDetailsPage() {
                 </div>
 
                 <div>
-                  <label htmlFor="prop-enq-email" className="block text-xs font-medium text-[#3E3D52] mb-1">
+                  <label htmlFor="prop-enq-email" className="block text-xs font-medium text-[#374151] mb-1">
                     Email Address (Optional)
                   </label>
                   <input
@@ -538,7 +540,7 @@ export function PropertyDetailsPage() {
                     className={`w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none ${
                       fieldErrors.email
                         ? 'border-red-500 focus:border-red-600'
-                        : 'border-[#D2CEDE] focus:border-[#5B105C]'
+                        : 'border-[#D1C9BF] focus:border-[#0C2D6B]'
                     }`}
                   />
                   {fieldErrors.email && (
@@ -549,7 +551,7 @@ export function PropertyDetailsPage() {
                 </div>
 
                 <div>
-                  <label htmlFor="prop-enq-message" className="block text-xs font-medium text-[#3E3D52] mb-1">
+                  <label htmlFor="prop-enq-message" className="block text-xs font-medium text-[#374151] mb-1">
                     Enquiry Message <span className="text-red-600">*</span>
                   </label>
                   <textarea
@@ -566,7 +568,7 @@ export function PropertyDetailsPage() {
                     className={`w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none ${
                       fieldErrors.message
                         ? 'border-red-500 focus:border-red-600'
-                        : 'border-[#D2CEDE] focus:border-[#5B105C]'
+                        : 'border-[#D1C9BF] focus:border-[#0C2D6B]'
                     }`}
                   />
                   {fieldErrors.message && (
@@ -581,8 +583,8 @@ export function PropertyDetailsPage() {
                   disabled={submitting || property.status === 'sold'}
                   className={`w-full py-3 px-4 text-sm font-semibold rounded-lg transition-colors ${
                     property.status === 'sold'
-                      ? 'bg-[#D2CEDE] text-[#626078] cursor-not-allowed'
-                      : 'btn-brand-gradient disabled:opacity-60'
+                      ? 'bg-[#D1C9BF] text-[#4B5563] cursor-not-allowed'
+                      : 'text-white bg-[#0C2D6B] hover:bg-[#092252] disabled:opacity-60'
                   }`}
                 >
                   {property.status === 'sold'

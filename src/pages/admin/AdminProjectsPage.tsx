@@ -179,11 +179,11 @@ export function AdminProjectsPage() {
   };
 
   const kpiCards = [
-    { label: 'Total Projects', value: totalProjects, tone: 'text-[#181826]' },
-    { label: 'Published Projects', value: publishedProjects, tone: 'text-[#5B105C]' },
-    { label: 'Draft Projects', value: draftProjects, tone: 'text-[#626078]' },
+    { label: 'Total Projects', value: totalProjects, tone: 'text-[#1F2937]' },
+    { label: 'Published Projects', value: publishedProjects, tone: 'text-[#0C2D6B]' },
+    { label: 'Draft Projects', value: draftProjects, tone: 'text-[#4B5563]' },
     { label: 'Unpublished Projects', value: unpublishedProjects, tone: 'text-amber-700' },
-    { label: 'Total Project Enquiries', value: totalProjectEnquiries, tone: 'text-[#5B105C]' },
+    { label: 'Total Project Enquiries', value: totalProjectEnquiries, tone: 'text-[#0F766E]' },
   ];
 
   return (
@@ -191,10 +191,10 @@ export function AdminProjectsPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl sm:text-3xl font-medium text-[#181826]">
+          <h1 className="font-display text-2xl sm:text-3xl font-medium text-[#1F2937]">
             Project Management
           </h1>
-          <p className="text-xs text-[#626078] mt-1">
+          <p className="text-xs text-[#4B5563] mt-1">
             Create unlimited real estate projects, manage project edit permissions, upload visuals &amp; documents, and publish dynamically.
           </p>
         </div>
@@ -202,7 +202,7 @@ export function AdminProjectsPage() {
           <button
             type="button"
             onClick={() => setPermissionsOverviewOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 text-xs font-medium text-[#5B105C] bg-[#F3EDF7] hover:bg-[#E6DCEF] rounded-lg transition-colors"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 text-xs font-medium text-[#0F766E] bg-[#EBF7F5] hover:bg-[#D6EFEA] rounded-lg transition-colors"
           >
             <ShieldCheck className="w-4 h-4" />
             <span>Admin &amp; Permissions List</span>
@@ -215,7 +215,7 @@ export function AdminProjectsPage() {
                 setEditingProject(null);
                 setFormOpen(true);
               }}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-medium text-white bg-[#5B105C] hover:bg-[#460B47] rounded-lg transition-colors"
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-medium text-white bg-[#0C2D6B] hover:bg-[#092252] rounded-lg transition-colors"
             >
               <Plus className="w-4 h-4" />
               <span>Add New Project</span>
@@ -225,15 +225,15 @@ export function AdminProjectsPage() {
       </div>
 
       {/* Signed-in Admin & Active Role Permissions Bar */}
-      <div className="bg-white border border-[#E5E3EC] rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
+      <div className="bg-white border border-[#E7E0D8] rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
         <div className="flex flex-wrap items-center gap-2.5">
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#F3EDF7] text-[#5B105C] font-semibold uppercase tracking-wide text-[11px]">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#EBF7F5] text-[#0F766E] font-semibold uppercase tracking-wide text-[11px]">
             <ShieldCheck className="w-3.5 h-3.5" />
             <span>{normalizedRole.replace('_', ' ')}</span>
           </span>
-          <span className="text-[#3E3D52]">
-            Signed in as <strong className="text-[#181826]">{adminProfile?.name || 'Admin'}</strong>{' '}
-            <span className="text-[#626078]">({adminProfile?.email || 'Authenticated'})</span>
+          <span className="text-[#374151]">
+            Signed in as <strong className="text-[#1F2937]">{adminProfile?.name || 'Admin'}</strong>{' '}
+            <span className="text-[#4B5563]">({adminProfile?.email || 'Authenticated'})</span>
           </span>
         </div>
       </div>
@@ -241,8 +241,8 @@ export function AdminProjectsPage() {
       {/* KPI Metrics */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
         {kpiCards.map((card) => (
-          <div key={card.label} className="bg-white border border-[#E5E3EC] rounded-xl p-4">
-            <p className="text-xs text-[#626078] mb-1">{card.label}</p>
+          <div key={card.label} className="bg-white border border-[#E7E0D8] rounded-xl p-4">
+            <p className="text-xs text-[#4B5563] mb-1">{card.label}</p>
             <p className={`text-2xl font-semibold tabular-nums ${card.tone}`}>{card.value}</p>
           </div>
         ))}
@@ -254,13 +254,13 @@ export function AdminProjectsPage() {
         </div>
       )}
       {notice && (
-        <div className="p-3.5 rounded-lg bg-[#F3EDF7] border border-[#5B105C]/20 text-xs text-[#5B105C]">
+        <div className="p-3.5 rounded-lg bg-[#EBF7F5] border border-[#0F766E]/20 text-xs text-[#0F766E]">
           {notice}
         </div>
       )}
 
       {/* Search & Status Filters */}
-      <div className="bg-white border border-[#E5E3EC] rounded-xl p-4 flex flex-wrap items-center justify-between gap-4">
+      <div className="bg-white border border-[#E7E0D8] rounded-xl p-4 flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-1.5">
           {(['all', 'published', 'draft', 'unpublished'] as const).map((st) => (
             <button
@@ -269,8 +269,8 @@ export function AdminProjectsPage() {
               onClick={() => setStatusFilter(st)}
               className={`px-3 py-1.5 text-xs font-medium rounded-lg capitalize transition-colors ${
                 statusFilter === st
-                  ? 'bg-[#5B105C] text-white'
-                  : 'bg-[#F7F6FA] text-[#3E3D52] hover:bg-[#E5E3EC]'
+                  ? 'bg-[#0C2D6B] text-white'
+                  : 'bg-[#FFF8F1] text-[#374151] hover:bg-[#E7E0D8]'
               }`}
             >
               {st}
@@ -283,24 +283,24 @@ export function AdminProjectsPage() {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search project name, location, slug..."
-          className="px-3.5 py-2 text-xs border border-[#D2CEDE] rounded-lg w-full sm:w-72 focus:outline-none focus:border-[#5B105C]"
+          className="px-3.5 py-2 text-xs border border-[#D1C9BF] rounded-lg w-full sm:w-72 focus:outline-none focus:border-[#0C2D6B]"
         />
       </div>
 
       {/* Projects Table */}
-      <div className="bg-white border border-[#E5E3EC] rounded-xl overflow-hidden">
+      <div className="bg-white border border-[#E7E0D8] rounded-xl overflow-hidden">
         {loading ? (
-          <div className="p-8 text-center text-xs text-[#626078]">Loading projects...</div>
+          <div className="p-8 text-center text-xs text-[#4B5563]">Loading projects...</div>
         ) : filteredProjects.length === 0 ? (
           <div className="p-10 text-center space-y-3">
-            <p className="text-sm text-[#626078]">No projects match your current filter.</p>
+            <p className="text-sm text-[#4B5563]">No projects match your current filter.</p>
             <button
               type="button"
               onClick={() => {
                 setEditingProject(null);
                 setFormOpen(true);
               }}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#5B105C] rounded-lg"
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#0C2D6B] hover:bg-[#092252] rounded-lg"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Add First Project</span>
@@ -309,7 +309,7 @@ export function AdminProjectsPage() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-[#F7F6FA] text-[#626078] border-b border-[#E5E3EC]">
+              <thead className="bg-[#FFF8F1] text-[#4B5563] border-b border-[#E7E0D8]">
                 <tr>
                   <th className="px-4 py-3 font-medium">Project Name</th>
                   <th className="px-4 py-3 font-medium">Location</th>
@@ -319,7 +319,7 @@ export function AdminProjectsPage() {
                   <th className="px-4 py-3 font-medium text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E5E3EC]">
+              <tbody className="divide-y divide-[#E7E0D8]">
                 {filteredProjects.map((proj) => {
                   const perms = normalizeProjectEditPermissions(proj.editPermissions);
                   const canEdit = canAdminRolePerformProjectAction(role, proj, 'edit');
@@ -351,27 +351,27 @@ export function AdminProjectsPage() {
                           .join(' · ') || 'View Only';
 
                   return (
-                    <tr key={proj.id} className="hover:bg-[#F7F6FA]/60">
+                    <tr key={proj.id} className="hover:bg-[#FFF8F1]/60">
                       <td className="px-4 py-3.5">
-                        <p className="font-semibold text-[#181826]">{proj.name}</p>
-                        <p className="text-[11px] font-mono text-[#626078]">
+                        <p className="font-semibold text-[#1F2937]">{proj.name}</p>
+                        <p className="text-[11px] font-mono text-[#4B5563]">
                           /projects/{proj.slug}
                         </p>
                       </td>
-                      <td className="px-4 py-3.5 text-[#3E3D52] max-w-[240px]">
+                      <td className="px-4 py-3.5 text-[#374151] max-w-[240px]">
                         <p className="truncate">{proj.location || '—'}</p>
                         {proj.approvalType && (
-                          <p className="text-[11px] text-[#626078] truncate">{proj.approvalType}</p>
+                          <p className="text-[11px] text-[#4B5563] truncate">{proj.approvalType}</p>
                         )}
                       </td>
                       <td className="px-4 py-3.5">
                         <span
                           className={`text-xs font-medium capitalize ${
                             proj.status === 'published'
-                              ? 'text-[#5B105C]'
+                              ? 'text-[#0F766E]'
                               : proj.status === 'unpublished'
                                 ? 'text-amber-700'
-                                : 'text-[#626078]'
+                                : 'text-[#4B5563]'
                           }`}
                         >
                           {proj.status}
@@ -383,7 +383,7 @@ export function AdminProjectsPage() {
                             className={`inline-flex items-center gap-1 text-xs font-medium ${
                               perms.accessMode === 'super_admin_only'
                                 ? 'text-amber-700'
-                                : 'text-[#181826]'
+                                : 'text-[#1F2937]'
                             }`}
                           >
                             {perms.accessMode === 'super_admin_only' && (
@@ -391,10 +391,10 @@ export function AdminProjectsPage() {
                             )}
                             <span>{permSummaryLabel}</span>
                           </span>
-                          <span className="text-[11px] text-[#626078]">{capabilityList}</span>
+                          <span className="text-[11px] text-[#4B5563]">{capabilityList}</span>
                         </div>
                       </td>
-                      <td className="px-4 py-3.5 text-[#626078] tabular-nums whitespace-nowrap">
+                      <td className="px-4 py-3.5 text-[#4B5563] tabular-nums whitespace-nowrap">
                         {formatDate(proj.createdAt)}
                       </td>
                       <td className="px-4 py-3.5 text-right">
@@ -411,7 +411,7 @@ export function AdminProjectsPage() {
                               setEditingProject(proj);
                               setFormOpen(true);
                             }}
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-[#5B105C] bg-[#F3EDF7] hover:bg-[#E6DCEF] disabled:opacity-45 disabled:cursor-not-allowed rounded-md"
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-[#0F766E] bg-[#EBF7F5] hover:bg-[#D6EFEA] disabled:opacity-45 disabled:cursor-not-allowed rounded-md"
                           >
                             <Edit2 className="w-3.5 h-3.5" />
                             <span>Edit</span>
@@ -425,16 +425,16 @@ export function AdminProjectsPage() {
                                 ? 'Edit project permissions'
                                 : 'View project permissions'
                             }
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-[#181826] border border-[#D2CEDE] bg-white hover:bg-[#F7F6FA] rounded-md"
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-[#1F2937] border border-[#D1C9BF] bg-white hover:bg-[#FFF8F1] rounded-md"
                           >
-                            <ShieldCheck className="w-3.5 h-3.5 text-[#5B105C]" />
+                            <ShieldCheck className="w-3.5 h-3.5 text-[#0C2D6B]" />
                             <span>Edit Permission</span>
                           </button>
 
                           <button
                             type="button"
                             onClick={() => setPreviewProject(proj)}
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-[#3E3D52] bg-[#F7F6FA] hover:bg-[#E5E3EC] rounded-md"
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-[#374151] bg-[#FFF8F1] hover:bg-[#E7E0D8] rounded-md"
                           >
                             <Eye className="w-3.5 h-3.5" />
                             <span>Preview</span>
@@ -444,7 +444,7 @@ export function AdminProjectsPage() {
                             <Link
                               to={`/projects/${proj.slug}`}
                               target="_blank"
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-[#5B105C] border border-[#E5E3EC] hover:bg-[#F7F6FA] rounded-md"
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-[#0F766E] border border-[#E7E0D8] hover:bg-[#EBF7F5] rounded-md"
                             >
                               <span>View</span>
                               <ExternalLink className="w-3 h-3" />
@@ -458,7 +458,7 @@ export function AdminProjectsPage() {
                             className={`inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-md disabled:opacity-45 disabled:cursor-not-allowed ${
                               proj.status === 'published'
                                 ? 'text-amber-800 bg-amber-50 hover:bg-amber-100'
-                                : 'text-white bg-[#5B105C] hover:bg-[#460B47]'
+                                : 'text-white bg-[#0C2D6B] hover:bg-[#092252]'
                             }`}
                           >
                             {proj.status === 'published' ? (
@@ -479,7 +479,7 @@ export function AdminProjectsPage() {
                             disabled={!canDelete}
                             onClick={() => setDeleteTarget(proj)}
                             aria-label={`Delete ${proj.name}`}
-                            className="p-1.5 rounded-md text-[#626078] hover:bg-red-50 hover:text-red-700 disabled:opacity-40 disabled:cursor-not-allowed"
+                            className="p-1.5 rounded-md text-[#4B5563] hover:bg-red-50 hover:text-red-700 disabled:opacity-40 disabled:cursor-not-allowed"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
@@ -495,11 +495,11 @@ export function AdminProjectsPage() {
       </div>
 
       {/* Recent Project Enquiries Section */}
-      <section className="bg-white border border-[#E5E3EC] rounded-xl overflow-hidden">
-        <div className="px-5 py-4 border-b border-[#E5E3EC] flex flex-wrap items-center justify-between gap-4">
+      <section className="bg-white border border-[#E7E0D8] rounded-xl overflow-hidden">
+        <div className="px-5 py-4 border-b border-[#E7E0D8] flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-2">
-            <MessageSquare className="w-4 h-4 text-[#5B105C]" />
-            <h2 className="text-sm font-semibold text-[#181826]">
+            <MessageSquare className="w-4 h-4 text-[#0F766E]" />
+            <h2 className="text-sm font-semibold text-[#1F2937]">
               Project Enquiries ({filteredEnquiries.length})
             </h2>
           </div>
@@ -508,7 +508,7 @@ export function AdminProjectsPage() {
             <select
               value={enquiryProjectFilter}
               onChange={(e) => setEnquiryProjectFilter(e.target.value)}
-              className="px-3 py-1.5 text-xs bg-[#F7F6FA] border border-[#D2CEDE] rounded-lg focus:outline-none focus:border-[#5B105C]"
+              className="px-3 py-1.5 text-xs bg-[#FFF8F1] border border-[#D1C9BF] rounded-lg focus:outline-none focus:border-[#0C2D6B]"
             >
               <option value="all">All Projects</option>
               {projects.map((p) => (
@@ -520,7 +520,7 @@ export function AdminProjectsPage() {
 
             <Link
               to="/admin/enquiries"
-              className="text-xs font-medium text-[#5B105C] hover:underline"
+              className="text-xs font-medium text-[#0F766E] hover:underline"
             >
               Manage in Enquiries Console
             </Link>
@@ -528,13 +528,13 @@ export function AdminProjectsPage() {
         </div>
 
         {filteredEnquiries.length === 0 ? (
-          <div className="p-8 text-center text-xs text-[#626078]">
+          <div className="p-8 text-center text-xs text-[#4B5563]">
             No project enquiries recorded yet. Enquiries submitted from any project page will appear here.
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-[#F7F6FA] text-[#626078] border-b border-[#E5E3EC]">
+              <thead className="bg-[#FFF8F1] text-[#4B5563] border-b border-[#E7E0D8]">
                 <tr>
                   <th className="px-4 py-2.5 font-medium">Ref</th>
                   <th className="px-4 py-2.5 font-medium">Visitor</th>
@@ -544,22 +544,22 @@ export function AdminProjectsPage() {
                   <th className="px-4 py-2.5 font-medium">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E5E3EC]">
+              <tbody className="divide-y divide-[#E7E0D8]">
                 {filteredEnquiries.slice(0, 15).map((enq) => (
-                  <tr key={enq.id} className="hover:bg-[#F7F6FA]/60">
-                    <td className="px-4 py-2.5 font-mono text-[#5B105C]">{enq.enquiryRef}</td>
+                  <tr key={enq.id} className="hover:bg-[#FFF8F1]/60">
+                    <td className="px-4 py-2.5 font-mono text-[#0F766E]">{enq.enquiryRef}</td>
                     <td className="px-4 py-2.5">
-                      <p className="font-medium text-[#181826]">{enq.buyerName}</p>
-                      <p className="text-[11px] text-[#626078]">{enq.phone}</p>
+                      <p className="font-medium text-[#1F2937]">{enq.buyerName}</p>
+                      <p className="text-[11px] text-[#4B5563]">{enq.phone}</p>
                     </td>
-                    <td className="px-4 py-2.5 text-[#3E3D52]">
+                    <td className="px-4 py-2.5 text-[#374151]">
                       {enq.projectName || enq.propertyTitle}
                     </td>
-                    <td className="px-4 py-2.5 text-[#626078]">{enq.enquiryCategory || 'General'}</td>
-                    <td className="px-4 py-2.5 text-[#626078] tabular-nums">
+                    <td className="px-4 py-2.5 text-[#4B5563]">{enq.enquiryCategory || 'General'}</td>
+                    <td className="px-4 py-2.5 text-[#4B5563] tabular-nums">
                       {formatDateTime(enq.createdAt)}
                     </td>
-                    <td className="px-4 py-2.5 font-medium text-[#181826]">{enq.enquiryStatus}</td>
+                    <td className="px-4 py-2.5 font-medium text-[#1F2937]">{enq.enquiryStatus}</td>
                   </tr>
                 ))}
               </tbody>

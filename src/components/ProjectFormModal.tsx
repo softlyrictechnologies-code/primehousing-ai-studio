@@ -138,11 +138,11 @@ function SingleImageUploader({
   };
 
   return (
-    <div className="p-4 rounded-xl bg-[#F7F6FA] border border-[#E5E3EC] space-y-3">
+    <div className="p-4 rounded-xl bg-[#FFF8F1] border border-[#E7E0D8] space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h4 className="text-sm font-semibold text-[#181826]">{label}</h4>
-          {helper && <p className="text-[11px] text-[#626078]">{helper}</p>}
+          <h4 className="text-sm font-semibold text-[#1F2937]">{label}</h4>
+          {helper && <p className="text-[11px] text-[#4B5563]">{helper}</p>}
         </div>
         <div className="flex items-center gap-2">
           <input
@@ -156,7 +156,7 @@ function SingleImageUploader({
             type="button"
             disabled={Boolean(uploadingSlot)}
             onClick={() => inputRef.current?.click()}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-[#5B105C] hover:bg-[#460B47] disabled:opacity-50 rounded-lg"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-[#0C2D6B] hover:bg-[#092252] disabled:opacity-50 rounded-lg"
           >
             {asset?.url ? <RefreshCw className="w-3.5 h-3.5" /> : <Upload className="w-3.5 h-3.5" />}
             <span>{asset?.url ? 'Replace Image' : 'Upload Image'}</span>
@@ -177,13 +177,13 @@ function SingleImageUploader({
 
       {isUploading && (
         <div className="space-y-1">
-          <div className="flex justify-between text-[11px] text-[#5B105C] font-medium">
+          <div className="flex justify-between text-[11px] text-[#0C2D6B] font-medium">
             <span>Uploading to Firebase Storage...</span>
             <span className="tabular-nums">{uploadProgress}%</span>
           </div>
-          <div className="h-1.5 w-full bg-[#E5E3EC] rounded-full overflow-hidden">
+          <div className="h-1.5 w-full bg-[#E7E0D8] rounded-full overflow-hidden">
             <div
-              className="h-full bg-[#5B105C] transition-all"
+              className="h-full bg-[#0C2D6B] transition-all"
               style={{ width: `${uploadProgress}%` }}
             />
           </div>
@@ -192,7 +192,7 @@ function SingleImageUploader({
 
       {asset?.url && sanitizeImageUrl(asset.url) ? (
         <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-start">
-          <div className="sm:col-span-5 rounded-lg overflow-hidden border border-[#E5E3EC] bg-white aspect-[4/3]">
+          <div className="sm:col-span-5 rounded-lg overflow-hidden border border-[#E7E0D8] bg-white aspect-[4/3]">
             <img
               src={sanitizeImageUrl(asset.url)}
               alt={asset.altText || label}
@@ -203,7 +203,7 @@ function SingleImageUploader({
           <div className="sm:col-span-7 space-y-2">
             {showTitleField && (
               <div>
-                <label className="block text-[11px] font-medium text-[#3E3D52] mb-0.5">
+                <label className="block text-[11px] font-medium text-[#374151] mb-0.5">
                   Image Title
                 </label>
                 <input
@@ -211,13 +211,13 @@ function SingleImageUploader({
                   value={asset.title || ''}
                   onChange={(e) => onChangeAsset({ ...asset, title: e.target.value })}
                   placeholder="Enter title..."
-                  className="w-full px-3 py-1.5 text-xs bg-white border border-[#D2CEDE] rounded-lg focus:outline-none focus:border-[#5B105C]"
+                  className="w-full px-3 py-1.5 text-xs bg-white border border-[#D1C9BF] rounded-lg focus:outline-none focus:border-[#0C2D6B]"
                 />
               </div>
             )}
             {showCaptionField && (
               <div>
-                <label className="block text-[11px] font-medium text-[#3E3D52] mb-0.5">
+                <label className="block text-[11px] font-medium text-[#374151] mb-0.5">
                   Caption
                 </label>
                 <input
@@ -225,13 +225,13 @@ function SingleImageUploader({
                   value={asset.caption || ''}
                   onChange={(e) => onChangeAsset({ ...asset, caption: e.target.value })}
                   placeholder="Enter caption..."
-                  className="w-full px-3 py-1.5 text-xs bg-white border border-[#D2CEDE] rounded-lg focus:outline-none focus:border-[#5B105C]"
+                  className="w-full px-3 py-1.5 text-xs bg-white border border-[#D1C9BF] rounded-lg focus:outline-none focus:border-[#0C2D6B]"
                 />
               </div>
             )}
             {showAltField && (
               <div>
-                <label className="block text-[11px] font-medium text-[#3E3D52] mb-0.5">
+                <label className="block text-[11px] font-medium text-[#374151] mb-0.5">
                   Alt Text (SEO &amp; Accessibility)
                 </label>
                 <input
@@ -239,13 +239,13 @@ function SingleImageUploader({
                   value={asset.altText || ''}
                   onChange={(e) => onChangeAsset({ ...asset, altText: e.target.value })}
                   placeholder="Describe this photograph..."
-                  className="w-full px-3 py-1.5 text-xs bg-white border border-[#D2CEDE] rounded-lg focus:outline-none focus:border-[#5B105C]"
+                  className="w-full px-3 py-1.5 text-xs bg-white border border-[#D1C9BF] rounded-lg focus:outline-none focus:border-[#0C2D6B]"
                 />
               </div>
             )}
             {showDescriptionField && (
               <div>
-                <label className="block text-[11px] font-medium text-[#3E3D52] mb-0.5">
+                <label className="block text-[11px] font-medium text-[#374151] mb-0.5">
                   Description
                 </label>
                 <textarea
@@ -253,14 +253,14 @@ function SingleImageUploader({
                   value={asset.description || ''}
                   onChange={(e) => onChangeAsset({ ...asset, description: e.target.value })}
                   placeholder="Optional description..."
-                  className="w-full px-3 py-1.5 text-xs bg-white border border-[#D2CEDE] rounded-lg focus:outline-none focus:border-[#5B105C]"
+                  className="w-full px-3 py-1.5 text-xs bg-white border border-[#D1C9BF] rounded-lg focus:outline-none focus:border-[#0C2D6B]"
                 />
               </div>
             )}
           </div>
         </div>
       ) : (
-        <p className="text-xs text-[#626078]">
+        <p className="text-xs text-[#4B5563]">
           No image uploaded yet. Select a JPG, PNG, or WebP file (max 5 MB) from your computer or phone.
         </p>
       )}
@@ -301,11 +301,11 @@ function SingleDocumentUploader({
   };
 
   return (
-    <div className="p-4 rounded-xl bg-[#F7F6FA] border border-[#E5E3EC] space-y-3">
+    <div className="p-4 rounded-xl bg-[#FFF8F1] border border-[#E7E0D8] space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h4 className="text-sm font-semibold text-[#181826]">{label}</h4>
-          {helper && <p className="text-[11px] text-[#626078]">{helper}</p>}
+          <h4 className="text-sm font-semibold text-[#1F2937]">{label}</h4>
+          {helper && <p className="text-[11px] text-[#4B5563]">{helper}</p>}
         </div>
         <div className="flex items-center gap-2">
           <input
@@ -323,7 +323,7 @@ function SingleDocumentUploader({
             type="button"
             disabled={Boolean(uploadingSlot)}
             onClick={() => inputRef.current?.click()}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-[#5B105C] hover:bg-[#460B47] disabled:opacity-50 rounded-lg"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-[#0C2D6B] hover:bg-[#092252] disabled:opacity-50 rounded-lg"
           >
             <Upload className="w-3.5 h-3.5" />
             <span>{docAsset?.url ? 'Replace File' : 'Upload File'}</span>
@@ -343,59 +343,59 @@ function SingleDocumentUploader({
 
       {isUploading && (
         <div className="space-y-1">
-          <div className="flex justify-between text-[11px] text-[#5B105C] font-medium">
+          <div className="flex justify-between text-[11px] text-[#0C2D6B] font-medium">
             <span>Uploading file...</span>
             <span className="tabular-nums">{uploadProgress}%</span>
           </div>
-          <div className="h-1.5 w-full bg-[#E5E3EC] rounded-full overflow-hidden">
-            <div className="h-full bg-[#5B105C]" style={{ width: `${uploadProgress}%` }} />
+          <div className="h-1.5 w-full bg-[#E7E0D8] rounded-full overflow-hidden">
+            <div className="h-full bg-[#0C2D6B]" style={{ width: `${uploadProgress}%` }} />
           </div>
         </div>
       )}
 
       {docAsset?.url ? (
-        <div className="space-y-3 bg-white p-3.5 rounded-lg border border-[#E5E3EC]">
+        <div className="space-y-3 bg-white p-3.5 rounded-lg border border-[#E7E0D8]">
           <div className="flex flex-wrap items-center justify-between gap-2">
             {sanitizeSafeUrl(docAsset.url) ? (
               <a
                 href={sanitizeSafeUrl(docAsset.url)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-xs font-medium text-[#5B105C] hover:underline"
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-[#0C2D6B] hover:underline"
               >
                 <FileText className="w-4 h-4" />
                 <span>Preview / Open Uploaded File</span>
               </a>
             ) : (
-              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#626078]">
+              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#4B5563]">
                 <FileText className="w-4 h-4" />
                 <span>Invalid document URL</span>
               </span>
             )}
-            <label className="inline-flex items-center gap-1.5 text-xs text-[#3E3D52] cursor-pointer">
+            <label className="inline-flex items-center gap-1.5 text-xs text-[#374151] cursor-pointer">
               <input
                 type="checkbox"
                 checked={docAsset.visible !== false}
                 onChange={(e) => onChangeDoc({ ...docAsset, visible: e.target.checked })}
-                className="w-3.5 h-3.5 accent-[#5B105C]"
+                className="w-3.5 h-3.5 accent-[#0C2D6B]"
               />
               <span>Visible on Public Page</span>
             </label>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <div>
-              <label className="block text-[11px] font-medium text-[#3E3D52] mb-0.5">
+              <label className="block text-[11px] font-medium text-[#374151] mb-0.5">
                 Document Name
               </label>
               <input
                 type="text"
                 value={docAsset.name}
                 onChange={(e) => onChangeDoc({ ...docAsset, name: e.target.value })}
-                className="w-full px-3 py-1.5 text-xs border border-[#D2CEDE] rounded-lg focus:outline-none focus:border-[#5B105C]"
+                className="w-full px-3 py-1.5 text-xs border border-[#D1C9BF] rounded-lg focus:outline-none focus:border-[#0C2D6B]"
               />
             </div>
             <div>
-              <label className="block text-[11px] font-medium text-[#3E3D52] mb-0.5">
+              <label className="block text-[11px] font-medium text-[#374151] mb-0.5">
                 Description
               </label>
               <input
@@ -403,13 +403,13 @@ function SingleDocumentUploader({
                 value={docAsset.description || ''}
                 onChange={(e) => onChangeDoc({ ...docAsset, description: e.target.value })}
                 placeholder="Optional document notes..."
-                className="w-full px-3 py-1.5 text-xs border border-[#D2CEDE] rounded-lg focus:outline-none focus:border-[#5B105C]"
+                className="w-full px-3 py-1.5 text-xs border border-[#D1C9BF] rounded-lg focus:outline-none focus:border-[#0C2D6B]"
               />
             </div>
           </div>
         </div>
       ) : (
-        <p className="text-xs text-[#626078]">No file uploaded yet.</p>
+        <p className="text-xs text-[#4B5563]">No file uploaded yet.</p>
       )}
     </div>
   );
@@ -826,15 +826,15 @@ export function ProjectFormModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-[#13264F]/70">
-      <div className="w-full max-w-5xl bg-white border border-[#E5E3EC] rounded-xl shadow-2xl flex flex-col max-h-[94vh]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-[#071A40]/70">
+      <div className="w-full max-w-5xl bg-white border border-[#E7E0D8] rounded-xl shadow-2xl flex flex-col max-h-[94vh]">
         {/* Modal Header */}
-        <div className="px-5 py-4 border-b border-[#E5E3EC] flex items-center justify-between gap-4 shrink-0">
+        <div className="px-5 py-4 border-b border-[#E7E0D8] flex items-center justify-between gap-4 shrink-0">
           <div className="min-w-0">
-            <h2 className="font-display text-xl sm:text-2xl font-medium text-[#181826] truncate">
+            <h2 className="font-display text-xl sm:text-2xl font-medium text-[#1F2937] truncate">
               {heading}
             </h2>
-            <p className="text-xs text-[#626078] truncate">
+            <p className="text-xs text-[#4B5563] truncate">
               {form.name ? `${form.name} (/projects/${form.slug || slugifyProjectName(form.name) || 'slug'})` : 'Configure all sections for this project'}
             </p>
           </div>
@@ -842,7 +842,7 @@ export function ProjectFormModal({
             <button
               type="button"
               onClick={() => onPreview(buildPreviewProject())}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#5B105C] bg-[#F3EDF7] hover:bg-[#E6DCEF] rounded-lg"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#0F766E] bg-[#EBF7F5] hover:bg-[#D6EFEA] rounded-lg"
             >
               <Eye className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Preview</span>
@@ -851,7 +851,7 @@ export function ProjectFormModal({
               type="button"
               onClick={onClose}
               aria-label="Close project editor"
-              className="p-1.5 rounded-lg text-[#626078] hover:bg-[#F7F6FA]"
+              className="p-1.5 rounded-lg text-[#4B5563] hover:bg-[#FFF8F1]"
             >
               <X className="w-5 h-5" />
             </button>
@@ -859,7 +859,7 @@ export function ProjectFormModal({
         </div>
 
         {/* 12-Tab Strip */}
-        <div className="px-4 py-2.5 bg-[#F7F6FA] border-b border-[#E5E3EC] flex items-center gap-1.5 overflow-x-auto shrink-0">
+        <div className="px-4 py-2.5 bg-[#FFF8F1] border-b border-[#E7E0D8] flex items-center gap-1.5 overflow-x-auto shrink-0">
           {TABS.map((t) => (
             <button
               key={t.key}
@@ -867,8 +867,8 @@ export function ProjectFormModal({
               onClick={() => setActiveTab(t.key)}
               className={`px-3 py-1.5 text-xs font-medium rounded-lg whitespace-nowrap shrink-0 transition-colors ${
                 activeTab === t.key
-                  ? 'bg-[#5B105C] text-white'
-                  : 'bg-white text-[#3E3D52] border border-[#E5E3EC] hover:bg-[#F3EDF7]'
+                  ? 'bg-[#0C2D6B] text-white'
+                  : 'bg-white text-[#374151] border border-[#E7E0D8] hover:bg-[#EEF3FA]'
               }`}
             >
               {t.label}
@@ -885,7 +885,7 @@ export function ProjectFormModal({
               </div>
             )}
             {uploadNotice && (
-              <div className="p-3 rounded-lg bg-[#F3EDF7] border border-[#5B105C]/20 text-xs text-[#5B105C]">
+              <div className="p-3 rounded-lg bg-[#EBF7F5] border border-[#0F766E]/20 text-xs text-[#0F766E]">
                 {uploadNotice}
               </div>
             )}
@@ -898,7 +898,7 @@ export function ProjectFormModal({
           {activeTab === 'basic' && (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label htmlFor="proj-form-name" className="block text-xs font-medium text-[#3E3D52] mb-1">
+                <label htmlFor="proj-form-name" className="block text-xs font-medium text-[#374151] mb-1">
                   Project Name <span className="text-red-600">*</span>
                 </label>
                 <input
@@ -922,7 +922,7 @@ export function ProjectFormModal({
                   className={`w-full px-3.5 py-2 text-sm border rounded-lg focus:outline-none ${
                     fieldErrors.name
                       ? 'border-red-500 focus:border-red-600'
-                      : 'border-[#D2CEDE] focus:border-[#5B105C]'
+                      : 'border-[#D1C9BF] focus:border-[#0C2D6B]'
                   }`}
                 />
                 {fieldErrors.name && (
@@ -933,7 +933,7 @@ export function ProjectFormModal({
               </div>
 
               <div>
-                <label htmlFor="proj-form-slug" className="block text-xs font-medium text-[#3E3D52] mb-1">
+                <label htmlFor="proj-form-slug" className="block text-xs font-medium text-[#374151] mb-1">
                   Project URL Slug
                 </label>
                 <input
@@ -957,7 +957,7 @@ export function ProjectFormModal({
                   className={`w-full px-3.5 py-2 text-sm font-mono border rounded-lg focus:outline-none ${
                     fieldErrors.slug
                       ? 'border-red-500 focus:border-red-600'
-                      : 'border-[#D2CEDE] focus:border-[#5B105C]'
+                      : 'border-[#D1C9BF] focus:border-[#0C2D6B]'
                   }`}
                 />
                 {fieldErrors.slug && (
@@ -968,7 +968,7 @@ export function ProjectFormModal({
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[#3E3D52] mb-1">
+                <label className="block text-xs font-medium text-[#374151] mb-1">
                   Project Category
                 </label>
                 <input
@@ -976,12 +976,12 @@ export function ProjectFormModal({
                   value={form.category}
                   onChange={(e) => setForm({ ...form, category: e.target.value })}
                   placeholder="Residential Plots"
-                  className="w-full px-3.5 py-2 text-sm border border-[#D2CEDE] rounded-lg focus:outline-none focus:border-[#5B105C]"
+                  className="w-full px-3.5 py-2 text-sm border border-[#D1C9BF] rounded-lg focus:outline-none focus:border-[#0C2D6B]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[#3E3D52] mb-1">
+                <label className="block text-xs font-medium text-[#374151] mb-1">
                   Property Type
                 </label>
                 <input
@@ -989,12 +989,12 @@ export function ProjectFormModal({
                   value={form.propertyType}
                   onChange={(e) => setForm({ ...form, propertyType: e.target.value })}
                   placeholder="Residential Plots / Villa Plots"
-                  className="w-full px-3.5 py-2 text-sm border border-[#D2CEDE] rounded-lg focus:outline-none focus:border-[#5B105C]"
+                  className="w-full px-3.5 py-2 text-sm border border-[#D1C9BF] rounded-lg focus:outline-none focus:border-[#0C2D6B]"
                 />
               </div>
 
               <div className="sm:col-span-2">
-                <label htmlFor="proj-form-plotview" className="block text-xs font-medium text-[#3E3D52] mb-1">
+                <label htmlFor="proj-form-plotview" className="block text-xs font-medium text-[#374151] mb-1">
                   Plot View Link (Interactive Plot Map URL)
                 </label>
                 <input
@@ -1023,7 +1023,7 @@ export function ProjectFormModal({
                   className={`w-full px-3.5 py-2 text-sm border rounded-lg focus:outline-none ${
                     fieldErrors.plotViewUrl
                       ? 'border-red-500 focus:border-red-600'
-                      : 'border-[#D2CEDE] focus:border-[#5B105C]'
+                      : 'border-[#D1C9BF] focus:border-[#0C2D6B]'
                   }`}
                 />
                 {fieldErrors.plotViewUrl && (
@@ -1034,7 +1034,7 @@ export function ProjectFormModal({
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[#3E3D52] mb-1">
+                <label className="block text-xs font-medium text-[#374151] mb-1">
                   Project Location
                 </label>
                 <input
@@ -1042,12 +1042,12 @@ export function ProjectFormModal({
                   value={form.location}
                   onChange={(e) => setForm({ ...form, location: e.target.value })}
                   placeholder="Chengalpattu – Kalpakkam Road, Nemmel(i), Tamil Nadu"
-                  className="w-full px-3.5 py-2 text-sm border border-[#D2CEDE] rounded-lg focus:outline-none focus:border-[#5B105C]"
+                  className="w-full px-3.5 py-2 text-sm border border-[#D1C9BF] rounded-lg focus:outline-none focus:border-[#0C2D6B]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[#3E3D52] mb-1">
+                <label className="block text-xs font-medium text-[#374151] mb-1">
                   Full Address &amp; Landmark Reference
                 </label>
                 <input
@@ -1055,12 +1055,12 @@ export function ProjectFormModal({
                   value={form.address}
                   onChange={(e) => setForm({ ...form, address: e.target.value })}
                   placeholder="Behind City Union Bank & Indian Oil Petrol Bunk..."
-                  className="w-full px-3.5 py-2 text-sm border border-[#D2CEDE] rounded-lg focus:outline-none focus:border-[#5B105C]"
+                  className="w-full px-3.5 py-2 text-sm border border-[#D1C9BF] rounded-lg focus:outline-none focus:border-[#0C2D6B]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[#3E3D52] mb-1">
+                <label className="block text-xs font-medium text-[#374151] mb-1">
                   Approval Type
                 </label>
                 <input
@@ -1068,13 +1068,13 @@ export function ProjectFormModal({
                   value={form.approvalType}
                   onChange={(e) => setForm({ ...form, approvalType: e.target.value })}
                   placeholder="e.g., DTCP Approved"
-                  className="w-full px-3.5 py-2 text-sm border border-[#D2CEDE] rounded-lg focus:outline-none focus:border-[#5B105C]"
+                  className="w-full px-3.5 py-2 text-sm border border-[#D1C9BF] rounded-lg focus:outline-none focus:border-[#0C2D6B]"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-[#3E3D52] mb-1">
+                  <label className="block text-xs font-medium text-[#374151] mb-1">
                     Approval Number
                   </label>
                   <input
@@ -1082,11 +1082,11 @@ export function ProjectFormModal({
                     value={form.approvalNumber}
                     onChange={(e) => setForm({ ...form, approvalNumber: e.target.value })}
                     placeholder="Optional"
-                    className="w-full px-3 py-2 text-sm border border-[#D2CEDE] rounded-lg focus:outline-none focus:border-[#5B105C]"
+                    className="w-full px-3 py-2 text-sm border border-[#D1C9BF] rounded-lg focus:outline-none focus:border-[#0C2D6B]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#3E3D52] mb-1">
+                  <label className="block text-xs font-medium text-[#374151] mb-1">
                     RERA Number
                   </label>
                   <input
@@ -1094,13 +1094,13 @@ export function ProjectFormModal({
                     value={form.reraNumber}
                     onChange={(e) => setForm({ ...form, reraNumber: e.target.value })}
                     placeholder="If applicable"
-                    className="w-full px-3 py-2 text-sm border border-[#D2CEDE] rounded-lg focus:outline-none focus:border-[#5B105C]"
+                    className="w-full px-3 py-2 text-sm border border-[#D1C9BF] rounded-lg focus:outline-none focus:border-[#0C2D6B]"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[#3E3D52] mb-1">
+                <label className="block text-xs font-medium text-[#374151] mb-1">
                   Project Stage / Status Label
                 </label>
                 <input
@@ -1108,12 +1108,12 @@ export function ProjectFormModal({
                   value={form.projectStatusLabel}
                   onChange={(e) => setForm({ ...form, projectStatusLabel: e.target.value })}
                   placeholder="e.g., Ready for Registration / Ongoing"
-                  className="w-full px-3.5 py-2 text-sm border border-[#D2CEDE] rounded-lg focus:outline-none focus:border-[#5B105C]"
+                  className="w-full px-3.5 py-2 text-sm border border-[#D1C9BF] rounded-lg focus:outline-none focus:border-[#0C2D6B]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[#3E3D52] mb-1">
+                <label className="block text-xs font-medium text-[#374151] mb-1">
                   Starting Price (leave blank if unconfirmed)
                 </label>
                 <input
@@ -1121,13 +1121,13 @@ export function ProjectFormModal({
                   value={form.startingPrice}
                   onChange={(e) => setForm({ ...form, startingPrice: e.target.value })}
                   placeholder="e.g., ₹24 Lakhs onwards"
-                  className="w-full px-3.5 py-2 text-sm border border-[#D2CEDE] rounded-lg focus:outline-none focus:border-[#5B105C]"
+                  className="w-full px-3.5 py-2 text-sm border border-[#D1C9BF] rounded-lg focus:outline-none focus:border-[#0C2D6B]"
                 />
               </div>
 
               <div className="grid grid-cols-3 gap-3 sm:col-span-2">
                 <div>
-                  <label className="block text-xs font-medium text-[#3E3D52] mb-1">
+                  <label className="block text-xs font-medium text-[#374151] mb-1">
                     Total Plots
                   </label>
                   <input
@@ -1135,11 +1135,11 @@ export function ProjectFormModal({
                     value={form.totalPlots}
                     onChange={(e) => setForm({ ...form, totalPlots: e.target.value })}
                     placeholder="e.g., 65"
-                    className="w-full px-3 py-2 text-sm border border-[#D2CEDE] rounded-lg focus:outline-none focus:border-[#5B105C]"
+                    className="w-full px-3 py-2 text-sm border border-[#D1C9BF] rounded-lg focus:outline-none focus:border-[#0C2D6B]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#3E3D52] mb-1">
+                  <label className="block text-xs font-medium text-[#374151] mb-1">
                     Available Plots
                   </label>
                   <input
@@ -1147,11 +1147,11 @@ export function ProjectFormModal({
                     value={form.availablePlots}
                     onChange={(e) => setForm({ ...form, availablePlots: e.target.value })}
                     placeholder="e.g., 42"
-                    className="w-full px-3 py-2 text-sm border border-[#D2CEDE] rounded-lg focus:outline-none focus:border-[#5B105C]"
+                    className="w-full px-3 py-2 text-sm border border-[#D1C9BF] rounded-lg focus:outline-none focus:border-[#0C2D6B]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#3E3D52] mb-1">
+                  <label className="block text-xs font-medium text-[#374151] mb-1">
                     Plot Sizes
                   </label>
                   <input
@@ -1159,13 +1159,13 @@ export function ProjectFormModal({
                     value={form.plotSizes}
                     onChange={(e) => setForm({ ...form, plotSizes: e.target.value })}
                     placeholder="e.g., 843 – 2465 Sq. Ft."
-                    className="w-full px-3 py-2 text-sm border border-[#D2CEDE] rounded-lg focus:outline-none focus:border-[#5B105C]"
+                    className="w-full px-3 py-2 text-sm border border-[#D1C9BF] rounded-lg focus:outline-none focus:border-[#0C2D6B]"
                   />
                 </div>
               </div>
 
               <div className="sm:col-span-2">
-                <label className="block text-xs font-medium text-[#3E3D52] mb-1">
+                <label className="block text-xs font-medium text-[#374151] mb-1">
                   Short Description (Hero Summary)
                 </label>
                 <textarea
@@ -1173,12 +1173,12 @@ export function ProjectFormModal({
                   value={form.shortDescription}
                   onChange={(e) => setForm({ ...form, shortDescription: e.target.value })}
                   placeholder="Concise summary shown in the project hero banner..."
-                  className="w-full px-3.5 py-2 text-sm border border-[#D2CEDE] rounded-lg focus:outline-none focus:border-[#5B105C]"
+                  className="w-full px-3.5 py-2 text-sm border border-[#D1C9BF] rounded-lg focus:outline-none focus:border-[#0C2D6B]"
                 />
               </div>
 
               <div className="sm:col-span-2">
-                <label className="block text-xs font-medium text-[#3E3D52] mb-1">
+                <label className="block text-xs font-medium text-[#374151] mb-1">
                   Full Description
                 </label>
                 <textarea
@@ -1186,7 +1186,7 @@ export function ProjectFormModal({
                   value={form.fullDescription}
                   onChange={(e) => setForm({ ...form, fullDescription: e.target.value })}
                   placeholder="Complete project narrative..."
-                  className="w-full px-3.5 py-2 text-sm border border-[#D2CEDE] rounded-lg focus:outline-none focus:border-[#5B105C]"
+                  className="w-full px-3.5 py-2 text-sm border border-[#D1C9BF] rounded-lg focus:outline-none focus:border-[#0C2D6B]"
                 />
               </div>
             </div>
@@ -1197,7 +1197,7 @@ export function ProjectFormModal({
             <div className="space-y-5">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-medium text-[#3E3D52] mb-1">
+                  <label className="block text-xs font-medium text-[#374151] mb-1">
                     Overview Section Heading
                   </label>
                   <input
@@ -1205,11 +1205,11 @@ export function ProjectFormModal({
                     value={form.overviewHeading}
                     onChange={(e) => setForm({ ...form, overviewHeading: e.target.value })}
                     placeholder="Project Overview"
-                    className="w-full px-3.5 py-2 text-sm border border-[#D2CEDE] rounded-lg focus:outline-none focus:border-[#5B105C]"
+                    className="w-full px-3.5 py-2 text-sm border border-[#D1C9BF] rounded-lg focus:outline-none focus:border-[#0C2D6B]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#3E3D52] mb-1">
+                  <label className="block text-xs font-medium text-[#374151] mb-1">
                     Overview Subheading
                   </label>
                   <input
@@ -1217,13 +1217,13 @@ export function ProjectFormModal({
                     value={form.overviewSubheading}
                     onChange={(e) => setForm({ ...form, overviewSubheading: e.target.value })}
                     placeholder="Subheading..."
-                    className="w-full px-3.5 py-2 text-sm border border-[#D2CEDE] rounded-lg focus:outline-none focus:border-[#5B105C]"
+                    className="w-full px-3.5 py-2 text-sm border border-[#D1C9BF] rounded-lg focus:outline-none focus:border-[#0C2D6B]"
                   />
                 </div>
               </div>
 
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-semibold text-[#181826]">
+                <h3 className="text-sm font-semibold text-[#1F2937]">
                   Overview Content Blocks ({form.overviewParagraphs.length})
                 </h3>
                 <button
@@ -1232,7 +1232,7 @@ export function ProjectFormModal({
                     const block: ProjectOverviewBlock = { id: makeId('ov'), heading: '', text: '' };
                     setForm({ ...form, overviewParagraphs: [...form.overviewParagraphs, block] });
                   }}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-[#5B105C] hover:bg-[#460B47] rounded-lg"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-[#0C2D6B] hover:bg-[#092252] rounded-lg"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Add Content Block</span>
@@ -1241,16 +1241,16 @@ export function ProjectFormModal({
 
               <div className="space-y-3">
                 {form.overviewParagraphs.map((block, idx) => (
-                  <div key={block.id} className="p-4 rounded-xl bg-[#F7F6FA] border border-[#E5E3EC] space-y-2.5">
+                  <div key={block.id} className="p-4 rounded-xl bg-[#FFF8F1] border border-[#E7E0D8] space-y-2.5">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-medium text-[#626078]">Block #{idx + 1}</span>
+                      <span className="text-xs font-medium text-[#4B5563]">Block #{idx + 1}</span>
                       <div className="flex items-center gap-1">
                         <button
                           type="button"
                           onClick={() =>
                             setForm({ ...form, overviewParagraphs: swapItems(form.overviewParagraphs, idx, -1) })
                           }
-                          className="p-1 rounded hover:bg-[#E5E3EC]"
+                          className="p-1 rounded hover:bg-[#E7E0D8]"
                         >
                           <ArrowUp className="w-3.5 h-3.5" />
                         </button>
@@ -1259,7 +1259,7 @@ export function ProjectFormModal({
                           onClick={() =>
                             setForm({ ...form, overviewParagraphs: swapItems(form.overviewParagraphs, idx, 1) })
                           }
-                          className="p-1 rounded hover:bg-[#E5E3EC]"
+                          className="p-1 rounded hover:bg-[#E7E0D8]"
                         >
                           <ArrowDown className="w-3.5 h-3.5" />
                         </button>
@@ -1286,7 +1286,7 @@ export function ProjectFormModal({
                         setForm({ ...form, overviewParagraphs: copy });
                       }}
                       placeholder="Optional block heading..."
-                      className="w-full px-3 py-1.5 text-sm bg-white border border-[#D2CEDE] rounded-lg"
+                      className="w-full px-3 py-1.5 text-sm bg-white border border-[#D1C9BF] rounded-lg"
                     />
                     <textarea
                       rows={3}
@@ -1297,7 +1297,7 @@ export function ProjectFormModal({
                         setForm({ ...form, overviewParagraphs: copy });
                       }}
                       placeholder="Paragraph text..."
-                      className="w-full px-3 py-1.5 text-sm bg-white border border-[#D2CEDE] rounded-lg"
+                      className="w-full px-3 py-1.5 text-sm bg-white border border-[#D1C9BF] rounded-lg"
                     />
                   </div>
                 ))}
@@ -1310,7 +1310,7 @@ export function ProjectFormModal({
             <div className="space-y-8">
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-sm font-semibold text-[#181826]">
+                  <h3 className="text-sm font-semibold text-[#1F2937]">
                     Project Highlights ({form.highlights.length})
                   </h3>
                   <button
@@ -1324,7 +1324,7 @@ export function ProjectFormModal({
                       };
                       setForm({ ...form, highlights: [...form.highlights, hl] });
                     }}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-[#5B105C] hover:bg-[#460B47] rounded-lg"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-[#0C2D6B] hover:bg-[#092252] rounded-lg"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>Add Highlight</span>
@@ -1332,9 +1332,9 @@ export function ProjectFormModal({
                 </div>
 
                 {form.highlights.map((hl, idx) => (
-                  <div key={hl.id} className="p-4 rounded-xl bg-[#F7F6FA] border border-[#E5E3EC] grid grid-cols-1 sm:grid-cols-12 gap-3 items-start">
+                  <div key={hl.id} className="p-4 rounded-xl bg-[#FFF8F1] border border-[#E7E0D8] grid grid-cols-1 sm:grid-cols-12 gap-3 items-start">
                     <div className="sm:col-span-3 flex items-center gap-2">
-                      <ProjectIcon name={hl.icon} className="w-4 h-4 text-[#5B105C] shrink-0" />
+                      <ProjectIcon name={hl.icon} className="w-4 h-4 text-[#0F766E] shrink-0" />
                       <select
                         value={hl.icon}
                         onChange={(e) => {
@@ -1342,7 +1342,7 @@ export function ProjectFormModal({
                           copy[idx] = { ...hl, icon: e.target.value };
                           setForm({ ...form, highlights: copy });
                         }}
-                        className="w-full px-2.5 py-1.5 text-xs bg-white border border-[#D2CEDE] rounded-lg"
+                        className="w-full px-2.5 py-1.5 text-xs bg-white border border-[#D1C9BF] rounded-lg"
                       >
                         {PROJECT_ICON_OPTIONS.map((ic) => (
                           <option key={ic} value={ic}>
@@ -1361,7 +1361,7 @@ export function ProjectFormModal({
                           setForm({ ...form, highlights: copy });
                         }}
                         placeholder="Highlight title"
-                        className="w-full px-3 py-1.5 text-xs bg-white border border-[#D2CEDE] rounded-lg"
+                        className="w-full px-3 py-1.5 text-xs bg-white border border-[#D1C9BF] rounded-lg"
                       />
                     </div>
                     <div className="sm:col-span-3">
@@ -1374,21 +1374,21 @@ export function ProjectFormModal({
                           setForm({ ...form, highlights: copy });
                         }}
                         placeholder="Short description"
-                        className="w-full px-3 py-1.5 text-xs bg-white border border-[#D2CEDE] rounded-lg"
+                        className="w-full px-3 py-1.5 text-xs bg-white border border-[#D1C9BF] rounded-lg"
                       />
                     </div>
                     <div className="sm:col-span-2 flex items-center justify-end gap-1">
                       <button
                         type="button"
                         onClick={() => setForm({ ...form, highlights: swapItems(form.highlights, idx, -1) })}
-                        className="p-1.5 rounded hover:bg-[#E5E3EC]"
+                        className="p-1.5 rounded hover:bg-[#E7E0D8]"
                       >
                         <ArrowUp className="w-3.5 h-3.5" />
                       </button>
                       <button
                         type="button"
                         onClick={() => setForm({ ...form, highlights: swapItems(form.highlights, idx, 1) })}
-                        className="p-1.5 rounded hover:bg-[#E5E3EC]"
+                        className="p-1.5 rounded hover:bg-[#E7E0D8]"
                       >
                         <ArrowDown className="w-3.5 h-3.5" />
                       </button>
@@ -1406,9 +1406,9 @@ export function ProjectFormModal({
                 ))}
               </div>
 
-              <div className="pt-6 border-t border-[#E5E3EC] space-y-4">
+              <div className="pt-6 border-t border-[#E7E0D8] space-y-4">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-sm font-semibold text-[#181826]">
+                  <h3 className="text-sm font-semibold text-[#1F2937]">
                     Why Choose This Project? ({form.whyChooseItems.length})
                   </h3>
                   <button
@@ -1422,7 +1422,7 @@ export function ProjectFormModal({
                       };
                       setForm({ ...form, whyChooseItems: [...form.whyChooseItems, item] });
                     }}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#5B105C] bg-[#F3EDF7] hover:bg-[#E6DCEF] rounded-lg"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#0F766E] bg-[#EBF7F5] hover:bg-[#D6EFEA] rounded-lg"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>Add Reason</span>
@@ -1430,9 +1430,9 @@ export function ProjectFormModal({
                 </div>
 
                 {form.whyChooseItems.map((item, idx) => (
-                  <div key={item.id} className="p-4 rounded-xl bg-[#F7F6FA] border border-[#E5E3EC] grid grid-cols-1 sm:grid-cols-12 gap-3 items-start">
+                  <div key={item.id} className="p-4 rounded-xl bg-[#FFF8F1] border border-[#E7E0D8] grid grid-cols-1 sm:grid-cols-12 gap-3 items-start">
                     <div className="sm:col-span-3 flex items-center gap-2">
-                      <ProjectIcon name={item.icon} className="w-4 h-4 text-[#5B105C] shrink-0" />
+                      <ProjectIcon name={item.icon} className="w-4 h-4 text-[#0F766E] shrink-0" />
                       <select
                         value={item.icon}
                         onChange={(e) => {
@@ -1440,7 +1440,7 @@ export function ProjectFormModal({
                           copy[idx] = { ...item, icon: e.target.value };
                           setForm({ ...form, whyChooseItems: copy });
                         }}
-                        className="w-full px-2.5 py-1.5 text-xs bg-white border border-[#D2CEDE] rounded-lg"
+                        className="w-full px-2.5 py-1.5 text-xs bg-white border border-[#D1C9BF] rounded-lg"
                       >
                         {PROJECT_ICON_OPTIONS.map((ic) => (
                           <option key={ic} value={ic}>
@@ -1459,7 +1459,7 @@ export function ProjectFormModal({
                           setForm({ ...form, whyChooseItems: copy });
                         }}
                         placeholder="Heading"
-                        className="w-full px-3 py-1.5 text-xs bg-white border border-[#D2CEDE] rounded-lg"
+                        className="w-full px-3 py-1.5 text-xs bg-white border border-[#D1C9BF] rounded-lg"
                       />
                     </div>
                     <div className="sm:col-span-3">
@@ -1472,7 +1472,7 @@ export function ProjectFormModal({
                           setForm({ ...form, whyChooseItems: copy });
                         }}
                         placeholder="Explanation"
-                        className="w-full px-3 py-1.5 text-xs bg-white border border-[#D2CEDE] rounded-lg"
+                        className="w-full px-3 py-1.5 text-xs bg-white border border-[#D1C9BF] rounded-lg"
                       />
                     </div>
                     <div className="sm:col-span-2 flex items-center justify-end gap-1">
@@ -1481,7 +1481,7 @@ export function ProjectFormModal({
                         onClick={() =>
                           setForm({ ...form, whyChooseItems: swapItems(form.whyChooseItems, idx, -1) })
                         }
-                        className="p-1.5 rounded hover:bg-[#E5E3EC]"
+                        className="p-1.5 rounded hover:bg-[#E7E0D8]"
                       >
                         <ArrowUp className="w-3.5 h-3.5" />
                       </button>
@@ -1490,7 +1490,7 @@ export function ProjectFormModal({
                         onClick={() =>
                           setForm({ ...form, whyChooseItems: swapItems(form.whyChooseItems, idx, 1) })
                         }
-                        className="p-1.5 rounded hover:bg-[#E5E3EC]"
+                        className="p-1.5 rounded hover:bg-[#E7E0D8]"
                       >
                         <ArrowDown className="w-3.5 h-3.5" />
                       </button>
@@ -1511,9 +1511,9 @@ export function ProjectFormModal({
                 ))}
               </div>
 
-              <div className="pt-6 border-t border-[#E5E3EC] space-y-4">
+              <div className="pt-6 border-t border-[#E7E0D8] space-y-4">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-sm font-semibold text-[#181826]">
+                  <h3 className="text-sm font-semibold text-[#1F2937]">
                     Project Amenities ({form.amenities.length})
                   </h3>
                 <button
@@ -1527,7 +1527,7 @@ export function ProjectFormModal({
                     });
                     setForm({ ...form, amenities: [...form.amenities, am] });
                   }}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-[#5B105C] hover:bg-[#460B47] rounded-lg"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-[#0C2D6B] hover:bg-[#092252] rounded-lg"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Add Amenity</span>
@@ -1538,10 +1538,10 @@ export function ProjectFormModal({
                 const displayAsset = getAmenityDisplayAsset(am);
                 const isCustom = displayAsset.source === 'custom';
                 return (
-                <div key={am.id} className="p-4 rounded-xl bg-[#F7F6FA] border border-[#E5E3EC] space-y-3">
+                <div key={am.id} className="p-4 rounded-xl bg-[#FFF8F1] border border-[#E7E0D8] space-y-3">
                   <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
                     <div className="sm:col-span-3 flex items-center gap-2">
-                      <ProjectIcon name={am.icon} className="w-4 h-4 text-[#5B105C] shrink-0" />
+                      <ProjectIcon name={am.icon} className="w-4 h-4 text-[#0F766E] shrink-0" />
                       <select
                         value={am.icon}
                         onChange={(e) => {
@@ -1549,7 +1549,7 @@ export function ProjectFormModal({
                           copy[idx] = { ...am, icon: e.target.value };
                           setForm({ ...form, amenities: copy });
                         }}
-                        className="w-full px-2.5 py-1.5 text-xs bg-white border border-[#D2CEDE] rounded-lg"
+                        className="w-full px-2.5 py-1.5 text-xs bg-white border border-[#D1C9BF] rounded-lg"
                       >
                         {PROJECT_ICON_OPTIONS.map((ic) => (
                           <option key={ic} value={ic}>
@@ -1568,7 +1568,7 @@ export function ProjectFormModal({
                           setForm({ ...form, amenities: copy });
                         }}
                         placeholder="Amenity name (e.g., 24x7 Security, Street Lights)"
-                        className="w-full px-3 py-1.5 text-xs bg-white border border-[#D2CEDE] rounded-lg"
+                        className="w-full px-3 py-1.5 text-xs bg-white border border-[#D1C9BF] rounded-lg"
                       />
                     </div>
                     <div className="sm:col-span-3">
@@ -1581,21 +1581,21 @@ export function ProjectFormModal({
                           setForm({ ...form, amenities: copy });
                         }}
                         placeholder="Amenity description"
-                        className="w-full px-3 py-1.5 text-xs bg-white border border-[#D2CEDE] rounded-lg"
+                        className="w-full px-3 py-1.5 text-xs bg-white border border-[#D1C9BF] rounded-lg"
                       />
                     </div>
                     <div className="sm:col-span-2 flex items-center justify-end gap-1">
                       <button
                         type="button"
                         onClick={() => setForm({ ...form, amenities: swapItems(form.amenities, idx, -1) })}
-                        className="p-1.5 rounded hover:bg-[#E5E3EC]"
+                        className="p-1.5 rounded hover:bg-[#E7E0D8]"
                       >
                         <ArrowUp className="w-3.5 h-3.5" />
                       </button>
                       <button
                         type="button"
                         onClick={() => setForm({ ...form, amenities: swapItems(form.amenities, idx, 1) })}
-                        className="p-1.5 rounded hover:bg-[#E5E3EC]"
+                        className="p-1.5 rounded hover:bg-[#E7E0D8]"
                       >
                         <ArrowDown className="w-3.5 h-3.5" />
                       </button>
@@ -1616,17 +1616,17 @@ export function ProjectFormModal({
                       <img
                         src={sanitizeImageUrl(displayAsset.imageUrl)}
                         alt={displayAsset.altText}
-                        className="w-20 aspect-[4/3] rounded-lg object-cover border border-[#E5E3EC] bg-white shrink-0"
+                        className="w-20 aspect-[4/3] rounded-lg object-cover border border-[#E7E0D8] bg-white shrink-0"
                       />
                     )}
                     <div className="min-w-0 flex-1 space-y-1">
-                      <p className="text-[11px] font-medium text-[#181826]">
+                      <p className="text-[11px] font-medium text-[#1F2937]">
                         {isCustom
                           ? 'Custom Uploaded Image'
                           : `Auto-matched: ${displayAsset.categoryLabel}`}
                       </p>
                       <div className="flex flex-wrap items-center gap-2">
-                        <label className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-[#5B105C] bg-[#F3EDF7] hover:bg-[#E6DCEF] rounded-lg cursor-pointer">
+                        <label className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-[#0F766E] bg-[#EBF7F5] hover:bg-[#D6EFEA] rounded-lg cursor-pointer">
                           <ImagePlus className="w-3.5 h-3.5" />
                           <span>{isCustom ? 'Replace Custom Image' : 'Upload Custom Image'}</span>
                           <input
@@ -1664,7 +1664,7 @@ export function ProjectFormModal({
                               copy[idx] = revertAmenityToAutoImage(am);
                               setForm({ ...form, amenities: copy });
                             }}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-[#3E3D52] bg-white border border-[#D2CEDE] hover:bg-[#F7F6FA] rounded-lg"
+                            className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-[#374151] bg-white border border-[#D1C9BF] hover:bg-[#FFF8F1] rounded-lg"
                           >
                             <RefreshCw className="w-3 h-3" />
                             <span>Use Auto Image</span>
@@ -1678,13 +1678,13 @@ export function ProjectFormModal({
               })}
               </div>
 
-              <div className="pt-6 border-t border-[#E5E3EC] space-y-4">
+              <div className="pt-6 border-t border-[#E7E0D8] space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <h3 className="text-sm font-semibold text-[#181826]">
+                    <h3 className="text-sm font-semibold text-[#1F2937]">
                       Location Advantages ({form.locationAdvantages.length})
                     </h3>
-                    <p className="text-xs text-[#626078]">
+                    <p className="text-xs text-[#4B5563]">
                       Travel-time estimates are displayed publicly as project-provided estimates.
                     </p>
                   </div>
@@ -1701,7 +1701,7 @@ export function ProjectFormModal({
                     };
                     setForm({ ...form, locationAdvantages: [...form.locationAdvantages, adv] });
                   }}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-[#5B105C] hover:bg-[#460B47] rounded-lg"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-[#0C2D6B] hover:bg-[#092252] rounded-lg"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Add Location Advantage</span>
@@ -1709,7 +1709,7 @@ export function ProjectFormModal({
               </div>
 
               {form.locationAdvantages.map((adv, idx) => (
-                <div key={adv.id} className="p-4 rounded-xl bg-[#F7F6FA] border border-[#E5E3EC] space-y-2.5">
+                <div key={adv.id} className="p-4 rounded-xl bg-[#FFF8F1] border border-[#E7E0D8] space-y-2.5">
                   <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
                     <div className="sm:col-span-4">
                       <input
@@ -1721,7 +1721,7 @@ export function ProjectFormModal({
                           setForm({ ...form, locationAdvantages: copy });
                         }}
                         placeholder="Nearby location name"
-                        className="w-full px-3 py-1.5 text-xs bg-white border border-[#D2CEDE] rounded-lg"
+                        className="w-full px-3 py-1.5 text-xs bg-white border border-[#D1C9BF] rounded-lg"
                       />
                     </div>
                     <div className="sm:col-span-3">
@@ -1734,7 +1734,7 @@ export function ProjectFormModal({
                           setForm({ ...form, locationAdvantages: copy });
                         }}
                         placeholder="Category (School, Hospital...)"
-                        className="w-full px-3 py-1.5 text-xs bg-white border border-[#D2CEDE] rounded-lg"
+                        className="w-full px-3 py-1.5 text-xs bg-white border border-[#D1C9BF] rounded-lg"
                       />
                     </div>
                     <div className="sm:col-span-3">
@@ -1747,7 +1747,7 @@ export function ProjectFormModal({
                           setForm({ ...form, locationAdvantages: copy });
                         }}
                         placeholder="e.g., 5 minutes (estimate)"
-                        className="w-full px-3 py-1.5 text-xs bg-white border border-[#D2CEDE] rounded-lg"
+                        className="w-full px-3 py-1.5 text-xs bg-white border border-[#D1C9BF] rounded-lg"
                       />
                     </div>
                     <div className="sm:col-span-2 flex items-center justify-end gap-1">
@@ -1759,7 +1759,7 @@ export function ProjectFormModal({
                             locationAdvantages: swapItems(form.locationAdvantages, idx, -1),
                           })
                         }
-                        className="p-1.5 rounded hover:bg-[#E5E3EC]"
+                        className="p-1.5 rounded hover:bg-[#E7E0D8]"
                       >
                         <ArrowUp className="w-3.5 h-3.5" />
                       </button>
@@ -1771,7 +1771,7 @@ export function ProjectFormModal({
                             locationAdvantages: swapItems(form.locationAdvantages, idx, 1),
                           })
                         }
-                        className="p-1.5 rounded hover:bg-[#E5E3EC]"
+                        className="p-1.5 rounded hover:bg-[#E7E0D8]"
                       >
                         <ArrowDown className="w-3.5 h-3.5" />
                       </button>
@@ -1799,7 +1799,7 @@ export function ProjectFormModal({
                         setForm({ ...form, locationAdvantages: copy });
                       }}
                       placeholder="Short description..."
-                      className="w-full px-3 py-1.5 text-xs bg-white border border-[#D2CEDE] rounded-lg"
+                      className="w-full px-3 py-1.5 text-xs bg-white border border-[#D1C9BF] rounded-lg"
                     />
                     <input
                       type="url"
@@ -1810,19 +1810,19 @@ export function ProjectFormModal({
                         setForm({ ...form, locationAdvantages: copy });
                       }}
                       placeholder="Google Maps URL (optional)"
-                      className="w-full px-3 py-1.5 text-xs bg-white border border-[#D2CEDE] rounded-lg"
+                      className="w-full px-3 py-1.5 text-xs bg-white border border-[#D1C9BF] rounded-lg"
                     />
                   </div>
                 </div>
               ))}
               </div>
 
-              <div className="pt-6 border-t border-[#E5E3EC] space-y-4">
+              <div className="pt-6 border-t border-[#E7E0D8] space-y-4">
                 <div>
-                  <h3 className="text-sm font-semibold text-[#181826]">
+                  <h3 className="text-sm font-semibold text-[#1F2937]">
                     Nearby Places by Category
                   </h3>
-                  <p className="text-xs text-[#626078]">
+                  <p className="text-xs text-[#4B5563]">
                     Schools, colleges, hospitals, shopping, transit hubs, and landmarks near this project.
                   </p>
                 </div>
@@ -1830,15 +1830,15 @@ export function ProjectFormModal({
               {NEARBY_GROUPS.map((group) => {
                 const items = form.nearbyPlaces[group.key] || [];
                 return (
-                  <div key={group.key} className="p-4 rounded-xl bg-[#F7F6FA] border border-[#E5E3EC] space-y-3">
+                  <div key={group.key} className="p-4 rounded-xl bg-[#FFF8F1] border border-[#E7E0D8] space-y-3">
                     <div className="flex items-center justify-between gap-2">
-                      <h4 className="text-sm font-semibold text-[#181826]">
+                      <h4 className="text-sm font-semibold text-[#1F2937]">
                         {group.label} ({items.length})
                       </h4>
                       <button
                         type="button"
                         onClick={() => addNearbyPlace(group.key)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-[#5B105C] bg-[#F3EDF7] hover:bg-[#E6DCEF] rounded-lg"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-[#0F766E] bg-[#EBF7F5] hover:bg-[#D6EFEA] rounded-lg"
                       >
                         <Plus className="w-3.5 h-3.5" />
                         <span>Add</span>
@@ -1846,11 +1846,11 @@ export function ProjectFormModal({
                     </div>
 
                     {items.length === 0 ? (
-                      <p className="text-xs text-[#626078]">No entries added.</p>
+                      <p className="text-xs text-[#4B5563]">No entries added.</p>
                     ) : (
                       <div className="space-y-2">
                         {items.map((item, idx) => (
-                          <div key={item.id} className="bg-white p-2.5 rounded-lg border border-[#E5E3EC] space-y-1.5">
+                          <div key={item.id} className="bg-white p-2.5 rounded-lg border border-[#E7E0D8] space-y-1.5">
                             <div className="flex items-center gap-2">
                               <input
                                 type="text"
@@ -1864,7 +1864,7 @@ export function ProjectFormModal({
                                   });
                                 }}
                                 placeholder="Place name"
-                                className="flex-1 px-2.5 py-1 text-xs border border-[#D2CEDE] rounded"
+                                className="flex-1 px-2.5 py-1 text-xs border border-[#D1C9BF] rounded"
                               />
                               <input
                                 type="text"
@@ -1878,7 +1878,7 @@ export function ProjectFormModal({
                                   });
                                 }}
                                 placeholder="5 mins / 2 km"
-                                className="w-28 px-2.5 py-1 text-xs border border-[#D2CEDE] rounded"
+                                className="w-28 px-2.5 py-1 text-xs border border-[#D1C9BF] rounded"
                               />
                               <button
                                 type="button"
@@ -1906,7 +1906,7 @@ export function ProjectFormModal({
                                 });
                               }}
                               placeholder="Optional notes..."
-                              className="w-full px-2.5 py-1 text-[11px] border border-[#E5E3EC] rounded"
+                              className="w-full px-2.5 py-1 text-[11px] border border-[#E7E0D8] rounded"
                             />
                           </div>
                         ))}
@@ -1924,7 +1924,7 @@ export function ProjectFormModal({
           {activeTab === 'pricing' && (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-medium text-[#3E3D52] mb-1">
+                <label className="block text-xs font-medium text-[#374151] mb-1">
                   Starting Price
                 </label>
                 <input
@@ -1932,11 +1932,11 @@ export function ProjectFormModal({
                   value={form.startingPrice}
                   onChange={(e) => setForm({ ...form, startingPrice: e.target.value })}
                   placeholder="Enter confirmed starting price or leave empty"
-                  className="w-full px-3.5 py-2 text-sm border border-[#D2CEDE] rounded-lg focus:outline-none focus:border-[#5B105C]"
+                  className="w-full px-3.5 py-2 text-sm border border-[#D1C9BF] rounded-lg focus:outline-none focus:border-[#0C2D6B]"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-[#3E3D52] mb-1">
+                <label className="block text-xs font-medium text-[#374151] mb-1">
                   Price Per Square Foot
                 </label>
                 <input
@@ -1944,11 +1944,11 @@ export function ProjectFormModal({
                   value={form.pricePerSqFt}
                   onChange={(e) => setForm({ ...form, pricePerSqFt: e.target.value })}
                   placeholder="e.g., ₹2,200 / Sq. Ft."
-                  className="w-full px-3.5 py-2 text-sm border border-[#D2CEDE] rounded-lg focus:outline-none focus:border-[#5B105C]"
+                  className="w-full px-3.5 py-2 text-sm border border-[#D1C9BF] rounded-lg focus:outline-none focus:border-[#0C2D6B]"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-[#3E3D52] mb-1">
+                <label className="block text-xs font-medium text-[#374151] mb-1">
                   Plot Sizes
                 </label>
                 <input
@@ -1956,22 +1956,22 @@ export function ProjectFormModal({
                   value={form.plotSizes}
                   onChange={(e) => setForm({ ...form, plotSizes: e.target.value })}
                   placeholder="e.g., 843 – 2,465 Sq. Ft."
-                  className="w-full px-3.5 py-2 text-sm border border-[#D2CEDE] rounded-lg focus:outline-none focus:border-[#5B105C]"
+                  className="w-full px-3.5 py-2 text-sm border border-[#D1C9BF] rounded-lg focus:outline-none focus:border-[#0C2D6B]"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-[#3E3D52] mb-1">
+                <label className="block text-xs font-medium text-[#374151] mb-1">
                   Property Type
                 </label>
                 <input
                   type="text"
                   value={form.propertyType}
                   onChange={(e) => setForm({ ...form, propertyType: e.target.value })}
-                  className="w-full px-3.5 py-2 text-sm border border-[#D2CEDE] rounded-lg focus:outline-none focus:border-[#5B105C]"
+                  className="w-full px-3.5 py-2 text-sm border border-[#D1C9BF] rounded-lg focus:outline-none focus:border-[#0C2D6B]"
                 />
               </div>
               <div className="sm:col-span-2">
-                <label className="block text-xs font-medium text-[#3E3D52] mb-1">
+                <label className="block text-xs font-medium text-[#374151] mb-1">
                   Plot Availability Summary
                 </label>
                 <input
@@ -1979,11 +1979,11 @@ export function ProjectFormModal({
                   value={form.plotAvailabilityNote}
                   onChange={(e) => setForm({ ...form, plotAvailabilityNote: e.target.value })}
                   placeholder="e.g., Corner & East-facing plots available"
-                  className="w-full px-3.5 py-2 text-sm border border-[#D2CEDE] rounded-lg focus:outline-none focus:border-[#5B105C]"
+                  className="w-full px-3.5 py-2 text-sm border border-[#D1C9BF] rounded-lg focus:outline-none focus:border-[#0C2D6B]"
                 />
               </div>
               <div className="sm:col-span-2">
-                <label className="block text-xs font-medium text-[#3E3D52] mb-1">
+                <label className="block text-xs font-medium text-[#374151] mb-1">
                   Special Offers
                 </label>
                 <input
@@ -1991,11 +1991,11 @@ export function ProjectFormModal({
                   value={form.specialOffers}
                   onChange={(e) => setForm({ ...form, specialOffers: e.target.value })}
                   placeholder="Optional verified offer..."
-                  className="w-full px-3.5 py-2 text-sm border border-[#D2CEDE] rounded-lg focus:outline-none focus:border-[#5B105C]"
+                  className="w-full px-3.5 py-2 text-sm border border-[#D1C9BF] rounded-lg focus:outline-none focus:border-[#0C2D6B]"
                 />
               </div>
               <div className="sm:col-span-2">
-                <label className="block text-xs font-medium text-[#3E3D52] mb-1">
+                <label className="block text-xs font-medium text-[#374151] mb-1">
                   Pricing Description &amp; Payment Terms
                 </label>
                 <textarea
@@ -2003,7 +2003,7 @@ export function ProjectFormModal({
                   value={form.pricingDescription}
                   onChange={(e) => setForm({ ...form, pricingDescription: e.target.value })}
                   placeholder="Additional pricing notes, registration charges, bank loan availability..."
-                  className="w-full px-3.5 py-2 text-sm border border-[#D2CEDE] rounded-lg focus:outline-none focus:border-[#5B105C]"
+                  className="w-full px-3.5 py-2 text-sm border border-[#D1C9BF] rounded-lg focus:outline-none focus:border-[#0C2D6B]"
                 />
               </div>
             </div>
@@ -2045,12 +2045,12 @@ export function ProjectFormModal({
                 }
               />
 
-              <div className="pt-2 border-t border-[#E5E3EC] space-y-4">
+              <div className="pt-2 border-t border-[#E7E0D8] space-y-4">
                 <div>
-                  <h3 className="text-sm font-semibold text-[#181826]">
+                  <h3 className="text-sm font-semibold text-[#1F2937]">
                     Three Dedicated Main Project Image Slots
                   </h3>
-                  <p className="text-xs text-[#626078]">
+                  <p className="text-xs text-[#4B5563]">
                     Slot 1 renders large on the left (~55%), Slot 2 top-right, and Slot 3 bottom-right on desktop.
                   </p>
                 </div>
@@ -2171,17 +2171,17 @@ export function ProjectFormModal({
               </div>
 
               {/* E. Additional Project Gallery */}
-              <div className="pt-4 border-t border-[#E5E3EC] space-y-4">
+              <div className="pt-4 border-t border-[#E7E0D8] space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <h3 className="text-sm font-semibold text-[#181826]">
+                    <h3 className="text-sm font-semibold text-[#1F2937]">
                       E. Additional Project Gallery ({form.images.gallery.length})
                     </h3>
-                    <p className="text-xs text-[#626078]">
+                    <p className="text-xs text-[#4B5563]">
                       Select multiple site photographs, manage captions, visibility, featured flag, and display order.
                     </p>
                   </div>
-                  <label className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-[#5B105C] hover:bg-[#460B47] rounded-lg cursor-pointer">
+                  <label className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-[#0C2D6B] hover:bg-[#092252] rounded-lg cursor-pointer">
                     <ImagePlus className="w-4 h-4" />
                     <span>Upload Gallery Photos</span>
                     <input
@@ -2195,7 +2195,7 @@ export function ProjectFormModal({
                 </div>
 
                 {uploadingSlot === 'gallery' && (
-                  <p className="text-xs font-medium text-[#5B105C]">
+                  <p className="text-xs font-medium text-[#0C2D6B]">
                     Uploading gallery image... {uploadProgress}%
                   </p>
                 )}
@@ -2204,9 +2204,9 @@ export function ProjectFormModal({
                   {form.images.gallery.map((img, idx) => (
                     <div
                       key={img.id || `${img.url}-${idx}`}
-                      className="p-3.5 rounded-xl bg-[#F7F6FA] border border-[#E5E3EC] grid grid-cols-1 sm:grid-cols-12 gap-3 items-start"
+                      className="p-3.5 rounded-xl bg-[#FFF8F1] border border-[#E7E0D8] grid grid-cols-1 sm:grid-cols-12 gap-3 items-start"
                     >
-                      <div className="sm:col-span-3 rounded-lg overflow-hidden border border-[#E5E3EC] bg-white aspect-[4/3]">
+                      <div className="sm:col-span-3 rounded-lg overflow-hidden border border-[#E7E0D8] bg-white aspect-[4/3]">
                         {sanitizeImageUrl(img.url) && (
                           <img
                             src={sanitizeImageUrl(img.url)}
@@ -2225,7 +2225,7 @@ export function ProjectFormModal({
                             setForm({ ...form, images: { ...form.images, gallery: next } });
                           }}
                           placeholder="Photo caption..."
-                          className="w-full px-3 py-1.5 text-xs bg-white border border-[#D2CEDE] rounded-lg"
+                          className="w-full px-3 py-1.5 text-xs bg-white border border-[#D1C9BF] rounded-lg"
                         />
                         <input
                           type="text"
@@ -2236,11 +2236,11 @@ export function ProjectFormModal({
                             setForm({ ...form, images: { ...form.images, gallery: next } });
                           }}
                           placeholder="Photo description..."
-                          className="w-full px-3 py-1.5 text-xs bg-white border border-[#D2CEDE] rounded-lg"
+                          className="w-full px-3 py-1.5 text-xs bg-white border border-[#D1C9BF] rounded-lg"
                         />
                       </div>
                       <div className="sm:col-span-3 flex flex-wrap items-center justify-end gap-1.5">
-                        <label className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium bg-white border border-[#E5E3EC] rounded cursor-pointer">
+                        <label className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium bg-white border border-[#E7E0D8] rounded cursor-pointer">
                           <RefreshCw className="w-3 h-3" />
                           <span>Replace</span>
                           <input
@@ -2273,12 +2273,12 @@ export function ProjectFormModal({
                             setForm({ ...form, images: { ...form.images, gallery: next } });
                           }}
                           title="Toggle visibility"
-                          className="p-1.5 rounded bg-white border border-[#E5E3EC]"
+                          className="p-1.5 rounded bg-white border border-[#E7E0D8]"
                         >
                           {img.visible === false ? (
-                            <EyeOff className="w-3.5 h-3.5 text-[#626078]" />
+                            <EyeOff className="w-3.5 h-3.5 text-[#4B5563]" />
                           ) : (
-                            <Eye className="w-3.5 h-3.5 text-[#5B105C]" />
+                            <Eye className="w-3.5 h-3.5 text-[#0F766E]" />
                           )}
                         </button>
                         <button
@@ -2291,8 +2291,8 @@ export function ProjectFormModal({
                           title="Toggle featured"
                           className={`p-1.5 rounded border ${
                             img.featured
-                              ? 'bg-[#5B105C] text-white border-[#5B105C]'
-                              : 'bg-white text-[#626078] border-[#E5E3EC]'
+                              ? 'bg-[#0C2D6B] text-white border-[#0C2D6B]'
+                              : 'bg-white text-[#4B5563] border-[#E7E0D8]'
                           }`}
                         >
                           <Star className="w-3.5 h-3.5" />
@@ -2308,7 +2308,7 @@ export function ProjectFormModal({
                               },
                             })
                           }
-                          className="p-1.5 rounded bg-white border border-[#E5E3EC]"
+                          className="p-1.5 rounded bg-white border border-[#E7E0D8]"
                         >
                           <ArrowUp className="w-3.5 h-3.5" />
                         </button>
@@ -2323,7 +2323,7 @@ export function ProjectFormModal({
                               },
                             })
                           }
-                          className="p-1.5 rounded bg-white border border-[#E5E3EC]"
+                          className="p-1.5 rounded bg-white border border-[#E7E0D8]"
                         >
                           <ArrowDown className="w-3.5 h-3.5" />
                         </button>
@@ -2354,8 +2354,8 @@ export function ProjectFormModal({
           {activeTab === 'routemap' && (
             <div className="space-y-5">
               <div>
-                <h3 className="text-base font-semibold text-[#181826]">PROJECT ROUTE MAP</h3>
-                <p className="text-xs text-[#626078]">
+                <h3 className="text-base font-semibold text-[#1F2937]">PROJECT ROUTE MAP</h3>
+                <p className="text-xs text-[#4B5563]">
                   Manually upload the official project route map and location QR code.
                 </p>
               </div>
@@ -2431,10 +2431,10 @@ export function ProjectFormModal({
                 }
               />
 
-              <div className="p-4 rounded-xl bg-[#F7F6FA] border border-[#E5E3EC] space-y-3">
-                <h4 className="text-sm font-semibold text-[#181826]">Google Maps Location</h4>
+              <div className="p-4 rounded-xl bg-[#FFF8F1] border border-[#E7E0D8] space-y-3">
+                <h4 className="text-sm font-semibold text-[#1F2937]">Google Maps Location</h4>
                 <div>
-                  <label htmlFor="proj-form-maps" className="block text-xs font-medium text-[#3E3D52] mb-1">
+                  <label htmlFor="proj-form-maps" className="block text-xs font-medium text-[#374151] mb-1">
                     Google Maps URL
                   </label>
                   <input
@@ -2466,7 +2466,7 @@ export function ProjectFormModal({
                     className={`w-full px-3.5 py-2 text-sm bg-white border rounded-lg focus:outline-none ${
                       fieldErrors.googleMapsUrl
                         ? 'border-red-500 focus:border-red-600'
-                        : 'border-[#D2CEDE] focus:border-[#5B105C]'
+                        : 'border-[#D1C9BF] focus:border-[#0C2D6B]'
                     }`}
                   />
                   {fieldErrors.googleMapsUrl && (
@@ -2476,7 +2476,7 @@ export function ProjectFormModal({
                   )}
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#3E3D52] mb-1">
+                  <label className="block text-xs font-medium text-[#374151] mb-1">
                     Site Address (Route Section)
                   </label>
                   <input
@@ -2488,11 +2488,11 @@ export function ProjectFormModal({
                         routeMap: { ...form.routeMap, address: e.target.value },
                       })
                     }
-                    className="w-full px-3.5 py-2 text-sm bg-white border border-[#D2CEDE] rounded-lg"
+                    className="w-full px-3.5 py-2 text-sm bg-white border border-[#D1C9BF] rounded-lg"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#3E3D52] mb-1">
+                  <label className="block text-xs font-medium text-[#374151] mb-1">
                     Approach &amp; Location Description
                   </label>
                   <textarea
@@ -2504,7 +2504,7 @@ export function ProjectFormModal({
                         routeMap: { ...form.routeMap, locationDescription: e.target.value },
                       })
                     }
-                    className="w-full px-3.5 py-2 text-sm bg-white border border-[#D2CEDE] rounded-lg"
+                    className="w-full px-3.5 py-2 text-sm bg-white border border-[#D1C9BF] rounded-lg"
                   />
                 </div>
               </div>
@@ -2654,12 +2654,12 @@ export function ProjectFormModal({
               ].map((group) => {
                 const list = form.documents[group.key] || [];
                 return (
-                  <div key={group.key} className="p-4 rounded-xl bg-[#F7F6FA] border border-[#E5E3EC] space-y-3">
+                  <div key={group.key} className="p-4 rounded-xl bg-[#FFF8F1] border border-[#E7E0D8] space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <h4 className="text-sm font-semibold text-[#181826]">
+                      <h4 className="text-sm font-semibold text-[#1F2937]">
                         {group.title} ({list.length})
                       </h4>
-                      <label className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-[#5B105C] hover:bg-[#460B47] rounded-lg cursor-pointer">
+                      <label className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-[#0C2D6B] hover:bg-[#092252] rounded-lg cursor-pointer">
                         <Upload className="w-3.5 h-3.5" />
                         <span>Upload Files</span>
                         <input
@@ -2673,26 +2673,26 @@ export function ProjectFormModal({
                     </div>
 
                     {list.map((docItem, idx) => (
-                      <div key={docItem.id} className="bg-white p-3 rounded-lg border border-[#E5E3EC] space-y-2">
+                      <div key={docItem.id} className="bg-white p-3 rounded-lg border border-[#E7E0D8] space-y-2">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           {sanitizeSafeUrl(docItem.url) ? (
                             <a
                               href={sanitizeSafeUrl(docItem.url)}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#5B105C] hover:underline"
+                              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#0F766E] hover:underline"
                             >
                               <FileText className="w-3.5 h-3.5" />
                               <span>Open / Preview</span>
                             </a>
                           ) : (
-                            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#626078]">
+                            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#4B5563]">
                               <FileText className="w-3.5 h-3.5" />
                               <span>Invalid document URL</span>
                             </span>
                           )}
                           <div className="flex items-center gap-2">
-                            <label className="inline-flex items-center gap-1 text-xs text-[#3E3D52] cursor-pointer">
+                            <label className="inline-flex items-center gap-1 text-xs text-[#374151] cursor-pointer">
                               <input
                                 type="checkbox"
                                 checked={docItem.visible !== false}
@@ -2704,11 +2704,11 @@ export function ProjectFormModal({
                                     documents: { ...form.documents, [group.key]: next },
                                   });
                                 }}
-                                className="w-3.5 h-3.5 accent-[#5B105C]"
+                                className="w-3.5 h-3.5 accent-[#0C2D6B]"
                               />
                               <span>Public</span>
                             </label>
-                            <label className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium bg-[#F7F6FA] border border-[#E5E3EC] rounded cursor-pointer">
+                            <label className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium bg-[#FFF8F1] border border-[#E7E0D8] rounded cursor-pointer">
                               <RefreshCw className="w-3 h-3" />
                               <span>Replace</span>
                               <input
@@ -2771,7 +2771,7 @@ export function ProjectFormModal({
                               });
                             }}
                             placeholder="Document name"
-                            className="px-2.5 py-1.5 text-xs border border-[#D2CEDE] rounded"
+                            className="px-2.5 py-1.5 text-xs border border-[#D1C9BF] rounded"
                           />
                           <input
                             type="text"
@@ -2785,7 +2785,7 @@ export function ProjectFormModal({
                               });
                             }}
                             placeholder="Description"
-                            className="px-2.5 py-1.5 text-xs border border-[#D2CEDE] rounded"
+                            className="px-2.5 py-1.5 text-xs border border-[#D1C9BF] rounded"
                           />
                         </div>
                       </div>
@@ -2799,16 +2799,16 @@ export function ProjectFormModal({
           {/* TAB 8: PUBLISH SETTINGS */}
           {activeTab === 'publish' && (
             <div className="space-y-6">
-              <div className="p-4 rounded-xl bg-[#F7F6FA] border border-[#E5E3EC] space-y-4">
-                <h3 className="text-sm font-semibold text-[#181826]">
+              <div className="p-4 rounded-xl bg-[#FFF8F1] border border-[#E7E0D8] space-y-4">
+                <h3 className="text-sm font-semibold text-[#1F2937]">
                   Project Contact Overrides (Optional)
                 </h3>
-                <p className="text-xs text-[#626078]">
+                <p className="text-xs text-[#4B5563]">
                   Leave blank to automatically inherit your main Website Content office contact details.
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label htmlFor="proj-form-contact-phone" className="block text-xs font-medium text-[#3E3D52] mb-1">
+                    <label htmlFor="proj-form-contact-phone" className="block text-xs font-medium text-[#374151] mb-1">
                       Project Contact Phone
                     </label>
                     <input
@@ -2839,7 +2839,7 @@ export function ProjectFormModal({
                       className={`w-full px-3 py-2 text-sm bg-white border rounded-lg focus:outline-none ${
                         fieldErrors.contactPhone
                           ? 'border-red-500 focus:border-red-600'
-                          : 'border-[#D2CEDE] focus:border-[#5B105C]'
+                          : 'border-[#D1C9BF] focus:border-[#0C2D6B]'
                       }`}
                     />
                     {fieldErrors.contactPhone && (
@@ -2849,7 +2849,7 @@ export function ProjectFormModal({
                     )}
                   </div>
                   <div>
-                    <label htmlFor="proj-form-contact-email" className="block text-xs font-medium text-[#3E3D52] mb-1">
+                    <label htmlFor="proj-form-contact-email" className="block text-xs font-medium text-[#374151] mb-1">
                       Project Contact Email
                     </label>
                     <input
@@ -2882,7 +2882,7 @@ export function ProjectFormModal({
                       className={`w-full px-3 py-2 text-sm bg-white border rounded-lg focus:outline-none ${
                         fieldErrors.contactEmail
                           ? 'border-red-500 focus:border-red-600'
-                          : 'border-[#D2CEDE] focus:border-[#5B105C]'
+                          : 'border-[#D1C9BF] focus:border-[#0C2D6B]'
                       }`}
                     />
                     {fieldErrors.contactEmail && (
@@ -2892,34 +2892,34 @@ export function ProjectFormModal({
                     )}
                   </div>
                   <div className="sm:col-span-2">
-                    <label className="block text-xs font-medium text-[#3E3D52] mb-1">
+                    <label className="block text-xs font-medium text-[#374151] mb-1">
                       Project Contact / Office Address
                     </label>
                     <input
                       type="text"
                       value={form.contactAddress}
                       onChange={(e) => setForm({ ...form, contactAddress: e.target.value })}
-                      className="w-full px-3 py-2 text-sm bg-white border border-[#D2CEDE] rounded-lg"
+                      className="w-full px-3 py-2 text-sm bg-white border border-[#D1C9BF] rounded-lg"
                     />
                   </div>
                 </div>
               </div>
 
-              <div className="p-5 rounded-xl bg-[#F7F6FA] border border-[#E5E3EC] space-y-4">
+              <div className="p-5 rounded-xl bg-[#FFF8F1] border border-[#E7E0D8] space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <h3 className="text-sm font-semibold text-[#181826]">
+                    <h3 className="text-sm font-semibold text-[#1F2937]">
                       Publishing &amp; Visibility Controls
                     </h3>
-                    <p className="text-xs text-[#626078] mt-0.5">
+                    <p className="text-xs text-[#4B5563] mt-0.5">
                       Current status:{' '}
-                      <span className="font-semibold uppercase text-[#5B105C]">{form.status}</span>
+                      <span className="font-semibold uppercase text-[#0F766E]">{form.status}</span>
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={() => onPreview(buildPreviewProject())}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-[#5B105C] bg-white border border-[#5B105C] hover:bg-[#F3EDF7] rounded-lg"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-[#0C2D6B] bg-white border border-[#0C2D6B] hover:bg-[#EEF3FA] rounded-lg"
                   >
                     <Eye className="w-3.5 h-3.5" />
                     <span>Preview Project Page</span>
@@ -2931,7 +2931,7 @@ export function ProjectFormModal({
                     type="button"
                     disabled={Boolean(savingAction || uploadingSlot)}
                     onClick={() => handleSaveWithStatus('draft', 'draft')}
-                    className="px-4 py-2.5 text-xs font-medium text-[#181826] bg-white border border-[#D2CEDE] hover:bg-[#E5E3EC] rounded-lg"
+                    className="px-4 py-2.5 text-xs font-medium text-[#1F2937] bg-white border border-[#D1C9BF] hover:bg-[#E7E0D8] rounded-lg"
                   >
                     {savingAction === 'draft' ? 'Saving...' : 'Save as Draft'}
                   </button>
@@ -2939,7 +2939,7 @@ export function ProjectFormModal({
                     type="button"
                     disabled={Boolean(savingAction || uploadingSlot)}
                     onClick={() => handleSaveWithStatus('published', 'publish')}
-                    className="px-4 py-2.5 text-xs font-medium text-white bg-[#5B105C] hover:bg-[#460B47] rounded-lg"
+                    className="px-4 py-2.5 text-xs font-medium text-white bg-[#0C2D6B] hover:bg-[#092252] rounded-lg"
                   >
                     {savingAction === 'publish' ? 'Publishing...' : 'Publish Project'}
                   </button>
@@ -2955,7 +2955,7 @@ export function ProjectFormModal({
                     type="button"
                     disabled={Boolean(savingAction || uploadingSlot)}
                     onClick={() => handleSaveWithStatus(form.status, 'update')}
-                    className="px-4 py-2.5 text-xs font-medium text-[#5B105C] bg-[#F3EDF7] hover:bg-[#E6DCEF] rounded-lg"
+                    className="px-4 py-2.5 text-xs font-medium text-[#0F766E] bg-[#EBF7F5] hover:bg-[#D6EFEA] rounded-lg"
                   >
                     {savingAction === 'update' ? 'Updating...' : 'Update Project'}
                   </button>
@@ -2966,11 +2966,11 @@ export function ProjectFormModal({
         </div>
 
         {/* Sticky Footer Bar */}
-        <div className="px-5 py-3.5 border-t border-[#E5E3EC] bg-white flex flex-wrap items-center justify-between gap-3 shrink-0">
+        <div className="px-5 py-3.5 border-t border-[#E7E0D8] bg-white flex flex-wrap items-center justify-between gap-3 shrink-0">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 text-xs font-medium text-[#3E3D52] hover:bg-[#F7F6FA] rounded-lg"
+            className="px-4 py-2 text-xs font-medium text-[#374151] hover:bg-[#FFF8F1] rounded-lg"
           >
             Cancel
           </button>
@@ -2979,7 +2979,7 @@ export function ProjectFormModal({
             <button
               type="button"
               onClick={() => onPreview(buildPreviewProject())}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#5B105C] bg-[#F3EDF7] hover:bg-[#E6DCEF] rounded-lg"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#0F766E] bg-[#EBF7F5] hover:bg-[#D6EFEA] rounded-lg"
             >
               <Eye className="w-3.5 h-3.5" />
               <span>Preview</span>
@@ -2988,7 +2988,7 @@ export function ProjectFormModal({
               type="button"
               disabled={Boolean(savingAction || uploadingSlot)}
               onClick={() => handleSaveWithStatus('draft', 'footer-draft')}
-              className="px-4 py-2 text-xs font-medium text-[#181826] border border-[#D2CEDE] hover:bg-[#F7F6FA] rounded-lg"
+              className="px-4 py-2 text-xs font-medium text-[#1F2937] border border-[#D1C9BF] hover:bg-[#FFF8F1] rounded-lg"
             >
               {savingAction === 'footer-draft' ? 'Saving...' : 'Save Draft'}
             </button>
@@ -2996,7 +2996,7 @@ export function ProjectFormModal({
               type="button"
               disabled={Boolean(savingAction || uploadingSlot)}
               onClick={() => handleSaveWithStatus('published', 'footer-publish')}
-              className="px-4 py-2 text-xs font-medium text-white bg-[#5B105C] hover:bg-[#460B47] rounded-lg"
+              className="px-4 py-2 text-xs font-medium text-white bg-[#0C2D6B] hover:bg-[#092252] rounded-lg"
             >
               {savingAction === 'footer-publish'
                 ? 'Publishing...'

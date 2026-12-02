@@ -100,43 +100,43 @@ export function AdminLoginPage() {
   const displayError = error || authError;
 
   return (
-    <div className="min-h-screen bg-[#13264F] flex flex-col justify-center px-4 py-12">
+    <div className="min-h-screen bg-[#071A40] flex flex-col justify-center px-4 py-12">
       <div className="w-full max-w-md mx-auto">
         <div className="mb-6">
           <Link
             to="/"
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#B8C0D4] hover:text-white transition-colors"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#CBD5E1] hover:text-white transition-colors"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Return to Public Website</span>
           </Link>
         </div>
 
-        <div className="bg-white border border-[#E5E3EC] rounded-xl p-7 sm:p-8 shadow-2xl">
+        <div className="bg-white border border-[#E7E0D8] rounded-xl p-7 sm:p-8 shadow-2xl">
           <div className="flex items-center gap-2.5 mb-5">
             <img
               src={LOGO_URL}
               alt="PRIME HOUSING logo"
               className="h-9 w-auto object-contain shrink-0"
             />
-            <span className="font-display text-lg font-semibold tracking-tight text-[#5B105C]">
+            <span className="font-display text-lg font-semibold tracking-tight text-[#0C2D6B]">
               PRIME HOUSING
             </span>
           </div>
 
-          <div className="flex items-center gap-2.5 text-[#5B105C] mb-4">
-            <div className="p-2 rounded-lg bg-[#F3EDF7]">
+          <div className="flex items-center gap-2.5 text-[#0F766E] mb-4">
+            <div className="p-2 rounded-lg bg-[#EBF7F5]">
               <Lock className="w-4 h-4" />
             </div>
-            <span className="text-xs font-semibold tracking-wide text-[#5B105C]">
+            <span className="text-xs font-semibold tracking-wide text-[#0F766E]">
               Administrator Portal
             </span>
           </div>
 
-          <h1 className="font-display text-2xl font-medium text-[#181826] mb-1.5">
+          <h1 className="font-display text-2xl font-medium text-[#1F2937] mb-1.5">
             Administrator Sign In
           </h1>
-          <p className="text-xs text-[#626078] mb-6 leading-relaxed">
+          <p className="text-xs text-[#4B5563] mb-6 leading-relaxed">
             Authorized personnel only. Public registration is disabled to protect landowner and buyer records.
           </p>
 
@@ -153,7 +153,7 @@ export function AdminLoginPage() {
             <div>
               <label
                 htmlFor="admin-login-email"
-                className="block text-xs font-medium text-[#3E3D52] mb-1"
+                className="block text-xs font-medium text-[#374151] mb-1"
               >
                 Administrator Email <span className="text-red-600">*</span>
               </label>
@@ -176,7 +176,7 @@ export function AdminLoginPage() {
                 className={`w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none ${
                   fieldErrors.email
                     ? 'border-red-500 focus:border-red-600'
-                    : 'border-[#D2CEDE] focus:border-[#5B105C]'
+                    : 'border-[#D1C9BF] focus:border-[#0C2D6B]'
                 }`}
               />
               {fieldErrors.email && (
@@ -189,7 +189,7 @@ export function AdminLoginPage() {
             <div>
               <label
                 htmlFor="admin-login-password"
-                className="block text-xs font-medium text-[#3E3D52] mb-1"
+                className="block text-xs font-medium text-[#374151] mb-1"
               >
                 Password <span className="text-red-600">*</span>
               </label>
@@ -211,7 +211,7 @@ export function AdminLoginPage() {
                 className={`w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none ${
                   fieldErrors.password
                     ? 'border-red-500 focus:border-red-600'
-                    : 'border-[#D2CEDE] focus:border-[#5B105C]'
+                    : 'border-[#D1C9BF] focus:border-[#0C2D6B]'
                 }`}
               />
               {fieldErrors.password && (
@@ -224,7 +224,7 @@ export function AdminLoginPage() {
             <button
               type="submit"
               disabled={submitting || authLoading}
-              className="w-full py-2.5 px-4 text-sm font-semibold btn-brand-gradient disabled:opacity-60 rounded-lg"
+              className="w-full py-2.5 px-4 text-sm font-semibold text-white bg-[#0C2D6B] hover:bg-[#092252] disabled:opacity-60 rounded-lg transition-colors"
             >
               {submitting ? 'Verifying Credentials...' : 'Sign In to Admin Panel'}
             </button>

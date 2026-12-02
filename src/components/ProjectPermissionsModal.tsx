@@ -160,18 +160,18 @@ export function ProjectPermissionsModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="fixed inset-0 bg-black/60" onClick={onClose} />
-      <div className="relative bg-white border border-[#E5E3EC] rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl z-10">
-        <div className="px-6 py-4 border-b border-[#E5E3EC] flex items-center justify-between gap-4 sticky top-0 bg-white z-10">
+      <div className="fixed inset-0 bg-[#071A40]/60" onClick={onClose} />
+      <div className="relative bg-white border border-[#E7E0D8] rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl z-10">
+        <div className="px-6 py-4 border-b border-[#E7E0D8] flex items-center justify-between gap-4 sticky top-0 bg-white z-10">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="p-2 rounded-lg bg-[#F3EDF7] text-[#5B105C] shrink-0">
+            <div className="p-2 rounded-lg bg-[#EBF7F5] text-[#0F766E] shrink-0">
               <ShieldCheck className="w-4 h-4" />
             </div>
             <div className="min-w-0">
-              <h2 className="text-base font-semibold text-[#181826] truncate">
+              <h2 className="text-base font-semibold text-[#1F2937] truncate">
                 Edit Permission — {project.name}
               </h2>
-              <p className="text-[11px] font-mono text-[#626078] truncate">
+              <p className="text-[11px] font-mono text-[#4B5563] truncate">
                 /projects/{project.slug} · Status: {project.status}
               </p>
             </div>
@@ -180,7 +180,7 @@ export function ProjectPermissionsModal({
             type="button"
             onClick={onClose}
             aria-label="Close permissions dialog"
-            className="p-1.5 rounded-lg text-[#626078] hover:bg-[#F7F6FA]"
+            className="p-1.5 rounded-lg text-[#4B5563] hover:bg-[#FFF8F1]"
           >
             <X className="w-4 h-4" />
           </button>
@@ -207,7 +207,7 @@ export function ProjectPermissionsModal({
 
           {/* 1. Access Mode Selection */}
           <div className="space-y-2.5">
-            <label className="block text-xs font-semibold uppercase tracking-wide text-[#626078]">
+            <label className="block text-xs font-semibold uppercase tracking-wide text-[#4B5563]">
               1. Who Can Edit This Project
             </label>
             <div className="grid grid-cols-1 gap-2.5">
@@ -221,26 +221,26 @@ export function ProjectPermissionsModal({
                     onClick={() => handleModeChange(opt.mode)}
                     className={`w-full text-left p-3.5 rounded-lg border transition-colors flex items-start justify-between gap-3 ${
                       selected
-                        ? 'border-[#5B105C] bg-[#F3EDF7]/60'
-                        : 'border-[#E5E3EC] bg-white hover:bg-[#F7F6FA]'
+                        ? 'border-[#0F766E] bg-[#EBF7F5]/60'
+                        : 'border-[#E7E0D8] bg-white hover:bg-[#FFF8F1]'
                     } disabled:opacity-60`}
                   >
                     <div className="flex items-start gap-2.5">
                       {opt.mode === 'super_admin_only' ? (
-                        <Lock className="w-4 h-4 text-[#5B105C] mt-0.5 shrink-0" />
+                        <Lock className="w-4 h-4 text-[#0F766E] mt-0.5 shrink-0" />
                       ) : opt.mode === 'custom_roles' ? (
-                        <Users className="w-4 h-4 text-[#5B105C] mt-0.5 shrink-0" />
+                        <Users className="w-4 h-4 text-[#0F766E] mt-0.5 shrink-0" />
                       ) : (
-                        <Unlock className="w-4 h-4 text-[#5B105C] mt-0.5 shrink-0" />
+                        <Unlock className="w-4 h-4 text-[#0F766E] mt-0.5 shrink-0" />
                       )}
                       <div>
-                        <p className="text-xs font-semibold text-[#181826]">{opt.title}</p>
-                        <p className="text-[11px] text-[#626078] mt-0.5">{opt.description}</p>
+                        <p className="text-xs font-semibold text-[#1F2937]">{opt.title}</p>
+                        <p className="text-[11px] text-[#4B5563] mt-0.5">{opt.description}</p>
                       </div>
                     </div>
                     <div
                       className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 mt-0.5 ${
-                        selected ? 'border-[#5B105C] bg-[#5B105C] text-white' : 'border-[#D2CEDE]'
+                        selected ? 'border-[#0F766E] bg-[#0F766E] text-white' : 'border-[#D1C9BF]'
                       }`}
                     >
                       {selected && <Check className="w-2.5 h-2.5" />}
@@ -253,7 +253,7 @@ export function ProjectPermissionsModal({
 
           {/* 2. Allowed Roles List */}
           <div className="space-y-2.5">
-            <label className="block text-xs font-semibold uppercase tracking-wide text-[#626078]">
+            <label className="block text-xs font-semibold uppercase tracking-wide text-[#4B5563]">
               2. Allowed Admin Roles List
             </label>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -269,20 +269,20 @@ export function ProjectPermissionsModal({
                     key={item.key}
                     className={`flex items-start gap-2.5 p-3 rounded-lg border text-xs ${
                       checked
-                        ? 'border-[#5B105C]/40 bg-[#F7F6FA]'
-                        : 'border-[#E5E3EC] bg-white'
-                    } ${disabled ? 'opacity-70 cursor-not-allowed' : 'cursor-pointer hover:bg-[#F7F6FA]'}`}
+                        ? 'border-[#0C2D6B]/40 bg-[#FFF8F1]'
+                        : 'border-[#E7E0D8] bg-white'
+                    } ${disabled ? 'opacity-70 cursor-not-allowed' : 'cursor-pointer hover:bg-[#FFF8F1]'}`}
                   >
                     <input
                       type="checkbox"
                       checked={checked}
                       disabled={disabled}
                       onChange={() => toggleRole(item.key)}
-                      className="mt-0.5 accent-[#5B105C]"
+                      className="mt-0.5 accent-[#0C2D6B]"
                     />
                     <div>
-                      <p className="font-semibold text-[#181826]">{item.label}</p>
-                      <p className="text-[11px] text-[#626078]">{item.hint}</p>
+                      <p className="font-semibold text-[#1F2937]">{item.label}</p>
+                      <p className="text-[11px] text-[#4B5563]">{item.hint}</p>
                     </div>
                   </label>
                 );
@@ -292,7 +292,7 @@ export function ProjectPermissionsModal({
 
           {/* 3. Granular Edit Action Permissions */}
           <div className="space-y-2.5">
-            <label className="block text-xs font-semibold uppercase tracking-wide text-[#626078]">
+            <label className="block text-xs font-semibold uppercase tracking-wide text-[#4B5563]">
               3. Granular Project Action Options (For Admin &amp; Editor Roles)
             </label>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -325,8 +325,8 @@ export function ProjectPermissionsModal({
                 return (
                   <label
                     key={toggle.key}
-                    className={`flex items-start gap-2.5 p-3 rounded-lg border border-[#E5E3EC] text-xs ${
-                      disabled ? 'opacity-60 cursor-not-allowed bg-[#F7F6FA]' : 'cursor-pointer hover:bg-[#F7F6FA]'
+                    className={`flex items-start gap-2.5 p-3 rounded-lg border border-[#E7E0D8] text-xs ${
+                      disabled ? 'opacity-60 cursor-not-allowed bg-[#FFF8F1]' : 'cursor-pointer hover:bg-[#FFF8F1]'
                     }`}
                   >
                     <input
@@ -336,11 +336,11 @@ export function ProjectPermissionsModal({
                       onChange={(e) =>
                         setForm((prev) => ({ ...prev, [toggle.key]: e.target.checked }))
                       }
-                      className="mt-0.5 accent-[#5B105C]"
+                      className="mt-0.5 accent-[#0C2D6B]"
                     />
                     <div>
-                      <p className="font-semibold text-[#181826]">{toggle.label}</p>
-                      <p className="text-[11px] text-[#626078]">{toggle.hint}</p>
+                      <p className="font-semibold text-[#1F2937]">{toggle.label}</p>
+                      <p className="text-[11px] text-[#4B5563]">{toggle.hint}</p>
                     </div>
                   </label>
                 );
@@ -350,7 +350,7 @@ export function ProjectPermissionsModal({
 
           {/* 4. Optional Restriction Note */}
           <div>
-            <label htmlFor="proj-perm-note" className="block text-xs font-semibold uppercase tracking-wide text-[#626078] mb-1.5">
+            <label htmlFor="proj-perm-note" className="block text-xs font-semibold uppercase tracking-wide text-[#4B5563] mb-1.5">
               4. Internal Permission Note (Optional)
             </label>
             <input
@@ -374,8 +374,8 @@ export function ProjectPermissionsModal({
               aria-invalid={Boolean(noteError)}
               aria-describedby={noteError ? 'proj-perm-note-error' : undefined}
               placeholder="e.g. Live approved project — contact Super Admin before changing layout plan"
-              className={`w-full px-3.5 py-2 text-xs border rounded-lg focus:outline-none disabled:bg-[#F7F6FA] ${
-                noteError ? 'border-red-500 focus:border-red-600' : 'border-[#D2CEDE] focus:border-[#5B105C]'
+              className={`w-full px-3.5 py-2 text-xs border rounded-lg focus:outline-none disabled:bg-[#FFF8F1] ${
+                noteError ? 'border-red-500 focus:border-red-600' : 'border-[#D1C9BF] focus:border-[#0C2D6B]'
               }`}
             />
             {noteError && (
@@ -385,11 +385,11 @@ export function ProjectPermissionsModal({
             )}
           </div>
 
-          <div className="pt-2 border-t border-[#E5E3EC] flex items-center justify-end gap-2.5">
+          <div className="pt-2 border-t border-[#E7E0D8] flex items-center justify-end gap-2.5">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-xs font-medium text-[#3E3D52] bg-[#F7F6FA] hover:bg-[#E5E3EC] rounded-lg"
+              className="px-4 py-2 text-xs font-medium text-[#374151] bg-[#FFF8F1] hover:bg-[#E7E0D8] rounded-lg"
             >
               Cancel
             </button>
@@ -397,7 +397,7 @@ export function ProjectPermissionsModal({
               <button
                 type="submit"
                 disabled={saving}
-                className="px-4 py-2 text-xs font-medium text-white bg-[#5B105C] hover:bg-[#460B47] disabled:opacity-60 rounded-lg"
+                className="px-4 py-2 text-xs font-medium text-white bg-[#0C2D6B] hover:bg-[#092252] disabled:opacity-60 rounded-lg"
               >
                 {saving ? 'Saving Permissions...' : 'Save Edit Permissions'}
               </button>

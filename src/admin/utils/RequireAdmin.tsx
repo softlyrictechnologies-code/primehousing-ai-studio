@@ -12,10 +12,10 @@ export function RequireAdmin({ children }: { children: ReactNode }) {
       <div
         role="status"
         aria-live="polite"
-        className="min-h-screen bg-[#F7F6FA] flex items-center justify-center"
+        className="min-h-screen bg-[#FFF8F1] flex items-center justify-center"
       >
-        <div className="flex items-center gap-2.5 text-sm text-[#3E3D52]">
-          <Loader2 className="w-5 h-5 animate-spin text-[#5B105C]" />
+        <div className="flex items-center gap-2.5 text-sm text-[#374151]">
+          <Loader2 className="w-5 h-5 animate-spin text-[#0C2D6B]" />
           <span>Verifying administrator session...</span>
         </div>
       </div>

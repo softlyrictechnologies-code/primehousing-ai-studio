@@ -132,10 +132,10 @@ export function AdminPropertiesPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl sm:text-3xl font-medium text-[#181826]">
+          <h1 className="font-display text-2xl sm:text-3xl font-medium text-[#1F2937]">
             Property Management
           </h1>
-          <p className="text-xs text-[#626078] mt-1">
+          <p className="text-xs text-[#4B5563] mt-1">
             Add, edit, feature, publish, unpublish, mark sold, or remove properties.
           </p>
         </div>
@@ -146,7 +146,7 @@ export function AdminPropertiesPage() {
             setEditingProperty(null);
             setFormOpen(true);
           }}
-          className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-medium text-white bg-[#5B105C] hover:bg-[#460B47] disabled:opacity-45 disabled:cursor-not-allowed rounded-lg transition-colors self-start sm:self-auto"
+          className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-medium text-white bg-[#0C2D6B] hover:bg-[#092252] disabled:opacity-45 disabled:cursor-not-allowed rounded-lg transition-colors self-start sm:self-auto"
         >
           <Plus className="w-4 h-4" />
           <span>Add New Property</span>
@@ -160,7 +160,7 @@ export function AdminPropertiesPage() {
       )}
 
       {/* Filter Bar */}
-      <div className="bg-white border border-[#E5E3EC] rounded-xl p-4 flex flex-wrap items-center justify-between gap-4">
+      <div className="bg-white border border-[#E7E0D8] rounded-xl p-4 flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-1.5">
           {(['all', 'published', 'draft', 'sold', 'unavailable'] as const).map((status) => (
             <button
@@ -169,8 +169,8 @@ export function AdminPropertiesPage() {
               onClick={() => setStatusFilter(status)}
               className={`px-3 py-1.5 text-xs font-medium rounded-lg capitalize transition-colors ${
                 statusFilter === status
-                  ? 'bg-[#5B105C] text-white'
-                  : 'bg-[#F7F6FA] text-[#3E3D52] hover:bg-[#E5E3EC]'
+                  ? 'bg-[#0C2D6B] text-white'
+                  : 'bg-[#FFF8F1] text-[#374151] hover:bg-[#E7E0D8]'
               }`}
             >
               {status}
@@ -183,7 +183,7 @@ export function AdminPropertiesPage() {
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as PropertySortKey)}
             aria-label="Sort properties"
-            className="px-3 py-2 text-xs border border-[#D2CEDE] rounded-lg bg-[#F7F6FA] text-[#181826] focus:outline-none focus:border-[#5B105C]"
+            className="px-3 py-2 text-xs border border-[#D1C9BF] rounded-lg bg-[#FFF8F1] text-[#1F2937] focus:outline-none focus:border-[#0C2D6B]"
           >
             <option value="updated_desc">Sort: Recently Updated</option>
             <option value="title_asc">Sort: Title (A–Z)</option>
@@ -196,21 +196,21 @@ export function AdminPropertiesPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search title, ref, location..."
-            className="px-3.5 py-2 text-xs border border-[#D2CEDE] rounded-lg w-full sm:w-64 focus:outline-none focus:border-[#5B105C]"
+            className="px-3.5 py-2 text-xs border border-[#D1C9BF] rounded-lg w-full sm:w-64 focus:outline-none focus:border-[#0C2D6B]"
           />
         </div>
       </div>
 
       {/* Table */}
-      <div className="bg-white border border-[#E5E3EC] rounded-xl overflow-hidden">
+      <div className="bg-white border border-[#E7E0D8] rounded-xl overflow-hidden">
         {filtered.length === 0 ? (
-          <div className="p-10 text-center text-sm text-[#626078]">
+          <div className="p-10 text-center text-sm text-[#4B5563]">
             No properties found for the selected filter.
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-[#F7F6FA] text-[#626078] border-b border-[#E5E3EC]">
+              <thead className="bg-[#FFF8F1] text-[#4B5563] border-b border-[#E7E0D8]">
                 <tr>
                   <th className="px-4 py-3 font-medium">Ref ID</th>
                   <th className="px-4 py-3 font-medium">Title &amp; Location</th>
@@ -222,19 +222,19 @@ export function AdminPropertiesPage() {
                   <th className="px-4 py-3 font-medium text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E5E3EC]">
+              <tbody className="divide-y divide-[#E7E0D8]">
                 {paginated.map((prop) => (
-                  <tr key={prop.id} className="hover:bg-[#F7F6FA]/60">
-                    <td className="px-4 py-3 font-mono text-[#5B105C]">{prop.propertyRef}</td>
+                  <tr key={prop.id} className="hover:bg-[#FFF8F1]/60">
+                    <td className="px-4 py-3 font-mono text-[#0F766E]">{prop.propertyRef}</td>
                     <td className="px-4 py-3">
-                      <p className="font-medium text-[#181826] max-w-[230px] truncate">
+                      <p className="font-medium text-[#1F2937] max-w-[230px] truncate">
                         {prop.title}
                       </p>
-                      <p className="text-[11px] text-[#626078]">
+                      <p className="text-[11px] text-[#4B5563]">
                         {prop.location} · {prop.district}
                       </p>
                     </td>
-                    <td className="px-4 py-3 text-[#626078]">{prop.propertyType}</td>
+                    <td className="px-4 py-3 text-[#4B5563]">{prop.propertyType}</td>
                     <td className="px-4 py-3 text-right tabular-nums">
                       {formatArea(prop.area, prop.areaUnit)}
                     </td>
@@ -250,7 +250,7 @@ export function AdminPropertiesPage() {
                         className={`p-1.5 rounded-md transition-colors disabled:opacity-45 disabled:cursor-not-allowed ${
                           prop.isFeatured
                             ? 'text-amber-600 bg-amber-50'
-                            : 'text-[#D2CEDE] hover:text-[#626078]'
+                            : 'text-[#D1C9BF] hover:text-[#4B5563]'
                         }`}
                       >
                         <Star className={`w-4 h-4 ${prop.isFeatured ? 'fill-amber-500' : ''}`} />
@@ -263,7 +263,7 @@ export function AdminPropertiesPage() {
                         onChange={(e) =>
                           handleStatusChange(prop.id, e.target.value as PropertyStatus)
                         }
-                        className="px-2 py-1 text-xs border border-[#D2CEDE] rounded-md bg-white capitalize disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="px-2 py-1 text-xs border border-[#D1C9BF] rounded-md bg-white capitalize disabled:opacity-50 disabled:cursor-not-allowed"
                       >
                         <option value="draft">Draft</option>
                         <option value="published">Published</option>
@@ -280,7 +280,7 @@ export function AdminPropertiesPage() {
                             setEditingProperty(prop);
                             setFormOpen(true);
                           }}
-                          className="p-1.5 rounded-md text-[#3E3D52] hover:bg-[#F3EDF7] hover:text-[#5B105C] disabled:opacity-45 disabled:cursor-not-allowed"
+                          className="p-1.5 rounded-md text-[#374151] hover:bg-[#EBF7F5] hover:text-[#0F766E] disabled:opacity-45 disabled:cursor-not-allowed"
                           aria-label={`Edit ${prop.title}`}
                         >
                           <Edit2 className="w-3.5 h-3.5" />
@@ -289,7 +289,7 @@ export function AdminPropertiesPage() {
                           type="button"
                           disabled={!canDelete}
                           onClick={() => setDeleteTarget(prop)}
-                          className="p-1.5 rounded-md text-[#626078] hover:bg-red-50 hover:text-red-700 disabled:opacity-40 disabled:cursor-not-allowed"
+                          className="p-1.5 rounded-md text-[#4B5563] hover:bg-red-50 hover:text-red-700 disabled:opacity-40 disabled:cursor-not-allowed"
                           aria-label={`Delete ${prop.title}`}
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -301,7 +301,7 @@ export function AdminPropertiesPage() {
               </tbody>
             </table>
             {totalPages > 1 && (
-              <div className="px-4 py-3 border-t border-[#E5E3EC] bg-[#F7F6FA] flex items-center justify-between text-xs text-[#626078]">
+              <div className="px-4 py-3 border-t border-[#E7E0D8] bg-[#FFF8F1] flex items-center justify-between text-xs text-[#4B5563]">
                 <span>
                   Showing {(safePage - 1) * PAGE_SIZE + 1}–{Math.min(safePage * PAGE_SIZE, filtered.length)} of {filtered.length} properties
                 </span>
@@ -310,18 +310,18 @@ export function AdminPropertiesPage() {
                     type="button"
                     disabled={safePage <= 1}
                     onClick={() => setPage((p) => Math.max(1, p - 1))}
-                    className="px-3 py-1 rounded-md border border-[#D2CEDE] bg-white text-[#181826] disabled:opacity-45"
+                    className="px-3 py-1 rounded-md border border-[#D1C9BF] bg-white text-[#1F2937] disabled:opacity-45"
                   >
                     Previous
                   </button>
-                  <span className="tabular-nums font-medium text-[#181826]">
+                  <span className="tabular-nums font-medium text-[#1F2937]">
                     Page {safePage} / {totalPages}
                   </span>
                   <button
                     type="button"
                     disabled={safePage >= totalPages}
                     onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                    className="px-3 py-1 rounded-md border border-[#D2CEDE] bg-white text-[#181826] disabled:opacity-45"
+                    className="px-3 py-1 rounded-md border border-[#D1C9BF] bg-white text-[#1F2937] disabled:opacity-45"
                   >
                     Next
                   </button>

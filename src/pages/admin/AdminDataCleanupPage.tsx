@@ -177,10 +177,10 @@ export function AdminDataCleanupPage() {
       {/* Page Header */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl sm:text-3xl font-medium text-[#181826]">
+          <h1 className="font-display text-2xl sm:text-3xl font-medium text-[#1F2937]">
             Database Audit &amp; Duplicate Cleanup
           </h1>
-          <p className="text-xs text-[#626078] mt-1">
+          <p className="text-xs text-[#4B5563] mt-1">
             Inspect all Firestore collections for duplicate records, test/demo entries, cross-collection references, and shared Storage assets.
           </p>
         </div>
@@ -190,7 +190,7 @@ export function AdminDataCleanupPage() {
             type="button"
             disabled={loading || executing}
             onClick={loadAudit}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#181826] bg-white border border-[#D2CEDE] hover:bg-[#F7F6FA] disabled:opacity-50 rounded-lg transition-colors"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#1F2937] bg-white border border-[#D1C9BF] hover:bg-[#FFF8F1] disabled:opacity-50 rounded-lg transition-colors"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
             <span>Re-run Audit</span>
@@ -203,7 +203,7 @@ export function AdminDataCleanupPage() {
             className={`inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium rounded-lg transition-colors ${
               backupExported
                 ? 'bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100'
-                : 'bg-[#5B105C] text-white hover:bg-[#460B47]'
+                : 'bg-[#0C2D6B] text-white hover:bg-[#092252]'
             } disabled:opacity-50`}
           >
             <Download className="w-3.5 h-3.5" />
@@ -213,19 +213,19 @@ export function AdminDataCleanupPage() {
       </div>
 
       {/* Role & Backup Safety Notice */}
-      <div className="bg-white border border-[#E5E3EC] rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+      <div className="bg-white border border-[#E7E0D8] rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
         <div className="flex items-start gap-2.5">
           {canDeleteCatalogOrLeads ? (
-            <ShieldCheck className="w-4 h-4 text-[#5B105C] shrink-0 mt-0.5" />
+            <ShieldCheck className="w-4 h-4 text-[#0C2D6B] shrink-0 mt-0.5" />
           ) : (
             <ShieldAlert className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
           )}
           <div className="space-y-0.5">
-            <p className="font-medium text-[#181826]">
+            <p className="font-medium text-[#1F2937]">
               Signed-in role: <span className="uppercase">{normalizedRole.replace('_', ' ')}</span>
               {report?.auditedAt ? ` · Last inspected ${formatDateTime(report.auditedAt)}` : ''}
             </p>
-            <p className="text-[#626078]">
+            <p className="text-[#4B5563]">
               {!canDeleteCatalogOrLeads
                 ? 'Your role has read-only audit access. Only Admin or Super Admin accounts can remove duplicate records.'
                 : !backupExported
@@ -264,7 +264,7 @@ export function AdminDataCleanupPage() {
       )}
 
       {statusNotice && (
-        <div className="bg-white border border-[#E5E3EC] rounded-xl p-4 space-y-2 text-xs">
+        <div className="bg-white border border-[#E7E0D8] rounded-xl p-4 space-y-2 text-xs">
           {statusNotice.succeeded.length > 0 && (
             <div className="flex items-start gap-2 text-emerald-800">
               <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
@@ -272,7 +272,7 @@ export function AdminDataCleanupPage() {
                 <p className="font-medium">
                   Confirmed Firebase deletions ({statusNotice.succeeded.length}):
                 </p>
-                <p className="text-[#3E3D52] mt-0.5 font-mono text-[11px]">
+                <p className="text-[#374151] mt-0.5 font-mono text-[11px]">
                   {statusNotice.succeeded.map((s) => s.path).join(', ')}
                 </p>
               </div>
@@ -299,20 +299,20 @@ export function AdminDataCleanupPage() {
       )}
 
       {/* 1. Module Audit Summary Table */}
-      <section className="bg-white border border-[#E5E3EC] rounded-xl overflow-hidden">
-        <div className="px-5 py-4 border-b border-[#E5E3EC] flex items-center gap-2">
-          <Database className="w-4 h-4 text-[#5B105C]" />
-          <h2 className="text-sm font-semibold text-[#181826]">
+      <section className="bg-white border border-[#E7E0D8] rounded-xl overflow-hidden">
+        <div className="px-5 py-4 border-b border-[#E7E0D8] flex items-center gap-2">
+          <Database className="w-4 h-4 text-[#0F766E]" />
+          <h2 className="text-sm font-semibold text-[#1F2937]">
             Collection &amp; Module Audit Summary
           </h2>
         </div>
 
         {loading && !report ? (
-          <div className="p-8 text-center text-xs text-[#626078]">Inspecting Firestore collections...</div>
+          <div className="p-8 text-center text-xs text-[#4B5563]">Inspecting Firestore collections...</div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-[#F7F6FA] text-[#626078] border-b border-[#E5E3EC]">
+              <thead className="bg-[#FFF8F1] text-[#4B5563] border-b border-[#E7E0D8]">
                 <tr>
                   <th className="px-4 py-3 font-medium">Collection / Module</th>
                   <th className="px-4 py-3 font-medium text-right">Records Inspected</th>
@@ -322,15 +322,15 @@ export function AdminDataCleanupPage() {
                   <th className="px-4 py-3 font-medium">Access Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E5E3EC]">
+              <tbody className="divide-y divide-[#E7E0D8]">
                 {(report?.summaries || []).map((row) => (
-                  <tr key={row.collection} className="hover:bg-[#F7F6FA]/60">
-                    <td className="px-4 py-3 font-medium text-[#181826]">{row.label}</td>
+                  <tr key={row.collection} className="hover:bg-[#FFF8F1]/60">
+                    <td className="px-4 py-3 font-medium text-[#1F2937]">{row.label}</td>
                     <td className="px-4 py-3 text-right tabular-nums">{row.inspected}</td>
                     <td className="px-4 py-3 text-right tabular-nums">
                       <span
                         className={
-                          row.redundantCount > 0 ? 'font-semibold text-red-700' : 'text-[#626078]'
+                          row.redundantCount > 0 ? 'font-semibold text-red-700' : 'text-[#4B5563]'
                         }
                       >
                         {row.redundantCount}
@@ -341,13 +341,13 @@ export function AdminDataCleanupPage() {
                         className={
                           row.testCandidatesCount > 0
                             ? 'font-semibold text-amber-700'
-                            : 'text-[#626078]'
+                            : 'text-[#4B5563]'
                         }
                       >
                         {row.testCandidatesCount}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-right tabular-nums text-[#3E3D52]">
+                    <td className="px-4 py-3 text-right tabular-nums text-[#374151]">
                       {row.preservedCount}
                     </td>
                     <td className="px-4 py-3">
@@ -387,7 +387,7 @@ export function AdminDataCleanupPage() {
                 key={item.pathOrUrl}
                 className="bg-white/80 border border-amber-200 rounded-lg px-3 py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
               >
-                <span className="font-mono text-[11px] text-[#181826] truncate">
+                <span className="font-mono text-[11px] text-[#1F2937] truncate">
                   {item.pathOrUrl}
                 </span>
                 <span className="text-[11px] text-amber-900 font-medium shrink-0">
@@ -400,13 +400,13 @@ export function AdminDataCleanupPage() {
       )}
 
       {/* 3. Duplicate Record Groups */}
-      <section className="bg-white border border-[#E5E3EC] rounded-xl overflow-hidden">
-        <div className="px-5 py-4 border-b border-[#E5E3EC] flex flex-wrap items-center justify-between gap-3">
+      <section className="bg-white border border-[#E7E0D8] rounded-xl overflow-hidden">
+        <div className="px-5 py-4 border-b border-[#E7E0D8] flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-sm font-semibold text-[#181826]">
+            <h2 className="text-sm font-semibold text-[#1F2937]">
               Duplicate Record Groups ({visibleGroups.length})
             </h2>
-            <p className="text-[11px] text-[#626078] mt-0.5">
+            <p className="text-[11px] text-[#4B5563] mt-0.5">
               Canonical records are prioritized by cross-collection references, published/approved status, populated fields, and earliest creation timestamp.
             </p>
           </div>
@@ -425,8 +425,8 @@ export function AdminDataCleanupPage() {
                 onClick={() => setConfidenceFilter(tab.key)}
                 className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors ${
                   confidenceFilter === tab.key
-                    ? 'bg-[#5B105C] text-white'
-                    : 'bg-[#F7F6FA] text-[#3E3D52] hover:bg-[#E5E3EC]'
+                    ? 'bg-[#0C2D6B] text-white'
+                    : 'bg-[#FFF8F1] text-[#374151] hover:bg-[#E7E0D8]'
                 }`}
               >
                 {tab.label}
@@ -436,11 +436,11 @@ export function AdminDataCleanupPage() {
         </div>
 
         {visibleGroups.length === 0 ? (
-          <div className="p-8 text-center text-xs text-[#626078]">
+          <div className="p-8 text-center text-xs text-[#4B5563]">
             No duplicate groups detected for the selected filter across accessible collections.
           </div>
         ) : (
-          <div className="divide-y divide-[#E5E3EC]">
+          <div className="divide-y divide-[#E7E0D8]">
             {visibleGroups.map((group) => {
               const groupUid = `${group.collection}:${group.groupKey}`;
               const isExpanded = Boolean(expandedGroups[groupUid]);
@@ -455,13 +455,13 @@ export function AdminDataCleanupPage() {
                       className="flex items-start gap-2 text-left"
                     >
                       {isExpanded ? (
-                        <ChevronDown className="w-4 h-4 text-[#626078] shrink-0 mt-0.5" />
+                        <ChevronDown className="w-4 h-4 text-[#4B5563] shrink-0 mt-0.5" />
                       ) : (
-                        <ChevronRight className="w-4 h-4 text-[#626078] shrink-0 mt-0.5" />
+                        <ChevronRight className="w-4 h-4 text-[#4B5563] shrink-0 mt-0.5" />
                       )}
                       <div>
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="px-2 py-0.5 rounded-md bg-[#F3EDF7] text-[#5B105C] text-[11px] font-mono font-medium">
+                          <span className="px-2 py-0.5 rounded-md bg-[#EBF7F5] text-[#0F766E] text-[11px] font-mono font-medium">
                             {group.collection}
                           </span>
                           <span
@@ -475,11 +475,11 @@ export function AdminDataCleanupPage() {
                               ? 'Confirmed Duplicate'
                               : 'Needs Manual Review'}
                           </span>
-                          <span className="text-xs font-medium text-[#181826]">
+                          <span className="text-xs font-medium text-[#1F2937]">
                             {group.matchReason}
                           </span>
                         </div>
-                        <p className="text-[11px] text-[#626078] mt-1">
+                        <p className="text-[11px] text-[#4B5563] mt-1">
                           Keep canonical: <span className="font-mono">{group.canonicalId}</span> · Redundant: {group.redundantIds.length}
                         </p>
                       </div>
@@ -519,7 +519,7 @@ export function AdminDataCleanupPage() {
                             className={`p-3 rounded-lg border text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${
                               rec.isCanonical
                                 ? 'bg-emerald-50/50 border-emerald-200'
-                                : 'bg-[#F7F6FA] border-[#E5E3EC]'
+                                : 'bg-[#FFF8F1] border-[#E7E0D8]'
                             }`}
                           >
                             <div className="space-y-0.5 min-w-0">
@@ -533,20 +533,20 @@ export function AdminDataCleanupPage() {
                                 >
                                   {rec.isCanonical ? 'Canonical · Keep' : 'Redundant'}
                                 </span>
-                                <span className="font-medium text-[#181826]">{rec.label}</span>
-                                <span className="font-mono text-[11px] text-[#626078]">
+                                <span className="font-medium text-[#1F2937]">{rec.label}</span>
+                                <span className="font-mono text-[11px] text-[#4B5563]">
                                   ID: {rec.id}
                                 </span>
-                                <span className="px-1.5 py-0.5 rounded bg-white border border-[#E5E3EC] text-[10px] text-[#3E3D52]">
+                                <span className="px-1.5 py-0.5 rounded bg-white border border-[#E7E0D8] text-[10px] text-[#374151]">
                                   {rec.status}
                                 </span>
                               </div>
-                              <p className="text-[11px] text-[#626078] truncate">
+                              <p className="text-[11px] text-[#4B5563] truncate">
                                 {rec.subtitle}
                                 {rec.createdAt ? ` · Created ${formatDateTime(rec.createdAt)}` : ''}
                               </p>
                               {rec.referencedBy.length > 0 && (
-                                <p className="text-[11px] text-[#5B105C] font-medium">
+                                <p className="text-[11px] text-[#0F766E] font-medium">
                                   Referenced by: {rec.referencedBy.join(', ')}
                                 </p>
                               )}
@@ -583,22 +583,22 @@ export function AdminDataCleanupPage() {
       </section>
 
       {/* 4. Test & Demo Candidates */}
-      <section className="bg-white border border-[#E5E3EC] rounded-xl overflow-hidden">
-        <div className="px-5 py-4 border-b border-[#E5E3EC]">
-          <h2 className="text-sm font-semibold text-[#181826]">
+      <section className="bg-white border border-[#E7E0D8] rounded-xl overflow-hidden">
+        <div className="px-5 py-4 border-b border-[#E7E0D8]">
+          <h2 className="text-sm font-semibold text-[#1F2937]">
             Test, Demo &amp; Sample Records ({testCandidates.length})
           </h2>
-          <p className="text-[11px] text-[#626078] mt-0.5">
+          <p className="text-[11px] text-[#4B5563] mt-0.5">
             Includes seeded demo listings/insights, named lead candidates, and protected baseline locations such as locations/sample-chennai.
           </p>
         </div>
 
         {testCandidates.length === 0 ? (
-          <div className="p-8 text-center text-xs text-[#626078]">
+          <div className="p-8 text-center text-xs text-[#4B5563]">
             No seeded test or demo records detected in accessible collections.
           </div>
         ) : (
-          <div className="divide-y divide-[#E5E3EC]">
+          <div className="divide-y divide-[#E7E0D8]">
             {testCandidates.map((item) => {
               const canDeleteItem =
                 canDeleteCollection(item.collection) && item.action !== 'preserve';
@@ -609,7 +609,7 @@ export function AdminDataCleanupPage() {
                 >
                   <div className="space-y-1 min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono text-[11px] px-2 py-0.5 rounded-md bg-[#F7F6FA] border border-[#E5E3EC] text-[#181826]">
+                      <span className="font-mono text-[11px] px-2 py-0.5 rounded-md bg-[#FFF8F1] border border-[#E7E0D8] text-[#1F2937]">
                         {item.collection}/{item.id}
                       </span>
                       <span
@@ -627,11 +627,11 @@ export function AdminDataCleanupPage() {
                             ? 'Manual Review Required'
                             : 'Safe Test Candidate'}
                       </span>
-                      <span className="font-medium text-[#181826]">{item.label}</span>
+                      <span className="font-medium text-[#1F2937]">{item.label}</span>
                     </div>
-                    <p className="text-[11px] text-[#626078]">{item.reason}</p>
+                    <p className="text-[11px] text-[#4B5563]">{item.reason}</p>
                     {item.referencedBy.length > 0 && (
-                      <p className="text-[11px] text-[#5B105C] font-medium">
+                      <p className="text-[11px] text-[#0F766E] font-medium">
                         Referenced by: {item.referencedBy.join(', ')}
                       </p>
                     )}

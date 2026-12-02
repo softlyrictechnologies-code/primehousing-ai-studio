@@ -249,10 +249,10 @@ export function AdminSubmissionsPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl sm:text-3xl font-medium text-[#181826]">
+          <h1 className="font-display text-2xl sm:text-3xl font-medium text-[#1F2937]">
             Landowner Submissions
           </h1>
-          <p className="text-xs text-[#626078] mt-1">
+          <p className="text-xs text-[#4B5563] mt-1">
             Review private landowner intake records, verify documentation, and convert approved parcels into listings.
           </p>
         </div>
@@ -265,7 +265,7 @@ export function AdminSubmissionsPage() {
       )}
 
       {/* Filters */}
-      <div className="bg-white border border-[#E5E3EC] rounded-xl p-4 flex flex-wrap items-center justify-between gap-4">
+      <div className="bg-white border border-[#E7E0D8] rounded-xl p-4 flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-1.5">
           {(
             [
@@ -282,8 +282,8 @@ export function AdminSubmissionsPage() {
               onClick={() => setStatusFilter(tab.key)}
               className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors ${
                 statusFilter === tab.key
-                  ? 'bg-[#5B105C] text-white'
-                  : 'bg-[#F7F6FA] text-[#3E3D52] hover:bg-[#E5E3EC]'
+                  ? 'bg-[#0C2D6B] text-white'
+                  : 'bg-[#FFF8F1] text-[#374151] hover:bg-[#E7E0D8]'
               }`}
             >
               {tab.label}
@@ -296,7 +296,7 @@ export function AdminSubmissionsPage() {
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as SubmissionSortKey)}
             aria-label="Sort submissions"
-            className="px-3 py-2 text-xs border border-[#D2CEDE] rounded-lg bg-[#F7F6FA] text-[#181826] focus:outline-none focus:border-[#5B105C]"
+            className="px-3 py-2 text-xs border border-[#D1C9BF] rounded-lg bg-[#FFF8F1] text-[#1F2937] focus:outline-none focus:border-[#0C2D6B]"
           >
             <option value="date_desc">Sort: Newest First</option>
             <option value="date_asc">Sort: Oldest First</option>
@@ -309,21 +309,21 @@ export function AdminSubmissionsPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search ref, owner, location..."
-            className="px-3.5 py-2 text-xs border border-[#D2CEDE] rounded-lg w-full sm:w-64 focus:outline-none focus:border-[#5B105C]"
+            className="px-3.5 py-2 text-xs border border-[#D1C9BF] rounded-lg w-full sm:w-64 focus:outline-none focus:border-[#0C2D6B]"
           />
         </div>
       </div>
 
       {/* Table */}
-      <div className="bg-white border border-[#E5E3EC] rounded-xl overflow-hidden">
+      <div className="bg-white border border-[#E7E0D8] rounded-xl overflow-hidden">
         {filtered.length === 0 ? (
-          <div className="p-10 text-center text-sm text-[#626078]">
+          <div className="p-10 text-center text-sm text-[#4B5563]">
             No landowner submissions match your selected filter.
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-[#F7F6FA] text-[#626078] border-b border-[#E5E3EC]">
+              <thead className="bg-[#FFF8F1] text-[#4B5563] border-b border-[#E7E0D8]">
                 <tr>
                   <th className="px-4 py-3 font-medium">Submission ID</th>
                   <th className="px-4 py-3 font-medium">Landowner</th>
@@ -337,24 +337,24 @@ export function AdminSubmissionsPage() {
                   <th className="px-4 py-3 font-medium text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E5E3EC]">
+              <tbody className="divide-y divide-[#E7E0D8]">
                 {paginated.map((sub) => (
-                  <tr key={sub.id} className="hover:bg-[#F7F6FA]/60">
-                    <td className="px-4 py-3 font-mono text-[#5B105C]">{sub.submissionRef}</td>
-                    <td className="px-4 py-3 font-medium text-[#181826]">{sub.ownerName}</td>
-                    <td className="px-4 py-3 text-[#3E3D52]">{sub.phone}</td>
-                    <td className="px-4 py-3 text-[#3E3D52]">{sub.location}</td>
-                    <td className="px-4 py-3 text-[#626078]">{sub.propertyType}</td>
+                  <tr key={sub.id} className="hover:bg-[#FFF8F1]/60">
+                    <td className="px-4 py-3 font-mono text-[#0F766E]">{sub.submissionRef}</td>
+                    <td className="px-4 py-3 font-medium text-[#1F2937]">{sub.ownerName}</td>
+                    <td className="px-4 py-3 text-[#374151]">{sub.phone}</td>
+                    <td className="px-4 py-3 text-[#374151]">{sub.location}</td>
+                    <td className="px-4 py-3 text-[#4B5563]">{sub.propertyType}</td>
                     <td className="px-4 py-3 text-right tabular-nums">
                       {formatArea(sub.area, sub.areaUnit)}
                     </td>
                     <td className="px-4 py-3 text-right tabular-nums font-medium">
                       {formatCurrency(sub.expectedPrice)}
                     </td>
-                    <td className="px-4 py-3 text-[#626078] tabular-nums">
+                    <td className="px-4 py-3 text-[#4B5563] tabular-nums">
                       {formatDate(sub.submittedAt)}
                     </td>
-                    <td className="px-4 py-3 capitalize font-medium text-[#3E3D52]">
+                    <td className="px-4 py-3 capitalize font-medium text-[#374151]">
                       {sub.reviewStatus.replace('_', ' ')}
                     </td>
                     <td className="px-4 py-3 text-right">
@@ -362,7 +362,7 @@ export function AdminSubmissionsPage() {
                         <button
                           type="button"
                           onClick={() => openDetails(sub)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-[#5B105C] bg-[#F3EDF7] hover:bg-[#E6DCEF] rounded-md"
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-[#0F766E] bg-[#EBF7F5] hover:bg-[#D6EFEA] rounded-md"
                         >
                           <Eye className="w-3.5 h-3.5" />
                           <span>Review</span>
@@ -372,7 +372,7 @@ export function AdminSubmissionsPage() {
                           disabled={!canDelete}
                           onClick={() => setDeleteTarget(sub)}
                           aria-label={`Delete ${sub.submissionRef}`}
-                          className="p-1.5 rounded-md text-[#626078] hover:bg-red-50 hover:text-red-700 disabled:opacity-40 disabled:cursor-not-allowed"
+                          className="p-1.5 rounded-md text-[#4B5563] hover:bg-red-50 hover:text-red-700 disabled:opacity-40 disabled:cursor-not-allowed"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -383,7 +383,7 @@ export function AdminSubmissionsPage() {
               </tbody>
             </table>
             {totalPages > 1 && (
-              <div className="px-4 py-3 border-t border-[#E5E3EC] bg-[#F7F6FA] flex items-center justify-between text-xs text-[#626078]">
+              <div className="px-4 py-3 border-t border-[#E7E0D8] bg-[#FFF8F1] flex items-center justify-between text-xs text-[#4B5563]">
                 <span>
                   Showing {(safePage - 1) * PAGE_SIZE + 1}–{Math.min(safePage * PAGE_SIZE, filtered.length)} of {filtered.length} submissions
                 </span>
@@ -392,18 +392,18 @@ export function AdminSubmissionsPage() {
                     type="button"
                     disabled={safePage <= 1}
                     onClick={() => setPage((p) => Math.max(1, p - 1))}
-                    className="px-3 py-1 rounded-md border border-[#D2CEDE] bg-white text-[#181826] disabled:opacity-45"
+                    className="px-3 py-1 rounded-md border border-[#D1C9BF] bg-white text-[#1F2937] disabled:opacity-45"
                   >
                     Previous
                   </button>
-                  <span className="tabular-nums font-medium text-[#181826]">
+                  <span className="tabular-nums font-medium text-[#1F2937]">
                     Page {safePage} / {totalPages}
                   </span>
                   <button
                     type="button"
                     disabled={safePage >= totalPages}
                     onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                    className="px-3 py-1 rounded-md border border-[#D2CEDE] bg-white text-[#181826] disabled:opacity-45"
+                    className="px-3 py-1 rounded-md border border-[#D1C9BF] bg-white text-[#1F2937] disabled:opacity-45"
                   >
                     Next
                   </button>
@@ -416,42 +416,42 @@ export function AdminSubmissionsPage() {
 
       {/* Submission Review Modal */}
       {selected && (
-        <div className="fixed inset-0 z-40 flex items-center justify-center p-4 bg-[#13264F]/60 overflow-y-auto">
-          <div className="w-full max-w-3xl bg-white border border-[#E5E3EC] rounded-xl shadow-2xl overflow-hidden my-8">
-            <div className="px-6 py-4 border-b border-[#E5E3EC] flex items-center justify-between">
+        <div className="fixed inset-0 z-40 flex items-center justify-center p-4 bg-[#071A40]/60 overflow-y-auto">
+          <div className="w-full max-w-3xl bg-white border border-[#E7E0D8] rounded-xl shadow-2xl overflow-hidden my-8">
+            <div className="px-6 py-4 border-b border-[#E7E0D8] flex items-center justify-between">
               <div>
-                <p className="text-xs font-mono text-[#5B105C]">{selected.submissionRef}</p>
-                <h2 className="font-display text-xl font-medium text-[#181826]">
+                <p className="text-xs font-mono text-[#0F766E]">{selected.submissionRef}</p>
+                <h2 className="font-display text-xl font-medium text-[#1F2937]">
                   Submission from {selected.ownerName}
                 </h2>
               </div>
               <button
                 type="button"
                 onClick={() => setSelected(null)}
-                className="p-1.5 rounded-lg text-[#626078] hover:bg-[#F7F6FA]"
+                className="p-1.5 rounded-lg text-[#4B5563] hover:bg-[#FFF8F1]"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             <div className="p-6 max-h-[78vh] overflow-y-auto space-y-6">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-xl bg-[#F7F6FA] border border-[#E5E3EC] text-xs">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-xl bg-[#FFF8F1] border border-[#E7E0D8] text-xs">
                 <div>
-                  <p className="text-[#626078]">Landowner Contact</p>
-                  <p className="text-sm font-semibold text-[#181826] mt-0.5">
+                  <p className="text-[#4B5563]">Landowner Contact</p>
+                  <p className="text-sm font-semibold text-[#1F2937] mt-0.5">
                     {selected.ownerName}
                   </p>
                   <div className="flex flex-wrap gap-3 mt-1.5">
                     {sanitizeTelHref(selected.phone) ? (
                       <a
                         href={sanitizeTelHref(selected.phone)}
-                        className="inline-flex items-center gap-1 text-[#5B105C] hover:underline font-medium"
+                        className="inline-flex items-center gap-1 text-[#0C2D6B] hover:underline font-medium"
                       >
                         <Phone className="w-3.5 h-3.5" />
                         <span>{selected.phone}</span>
                       </a>
                     ) : (
-                      <span className="inline-flex items-center gap-1 text-[#3E3D52] font-medium">
+                      <span className="inline-flex items-center gap-1 text-[#374151] font-medium">
                         <Phone className="w-3.5 h-3.5" />
                         <span>{selected.phone}</span>
                       </span>
@@ -460,13 +460,13 @@ export function AdminSubmissionsPage() {
                       (sanitizeMailtoHref(selected.email) ? (
                         <a
                           href={sanitizeMailtoHref(selected.email)}
-                          className="inline-flex items-center gap-1 text-[#5B105C] hover:underline font-medium"
+                          className="inline-flex items-center gap-1 text-[#0C2D6B] hover:underline font-medium"
                         >
                           <Mail className="w-3.5 h-3.5" />
                           <span>{selected.email}</span>
                         </a>
                       ) : (
-                        <span className="inline-flex items-center gap-1 text-[#3E3D52] font-medium">
+                        <span className="inline-flex items-center gap-1 text-[#374151] font-medium">
                           <Mail className="w-3.5 h-3.5" />
                           <span>{selected.email}</span>
                         </span>
@@ -474,11 +474,11 @@ export function AdminSubmissionsPage() {
                   </div>
                 </div>
                 <div>
-                  <p className="text-[#626078]">Parcel Summary</p>
-                  <p className="text-sm font-medium text-[#181826] mt-0.5">
+                  <p className="text-[#4B5563]">Parcel Summary</p>
+                  <p className="text-sm font-medium text-[#1F2937] mt-0.5">
                     {selected.propertyType} · {formatArea(selected.area, selected.areaUnit)}
                   </p>
-                  <p className="text-sm font-semibold text-[#5B105C] tabular-nums mt-0.5">
+                  <p className="text-sm font-semibold text-[#0C2D6B] tabular-nums mt-0.5">
                     Expected: {formatCurrency(selected.expectedPrice)}
                   </p>
                 </div>
@@ -486,41 +486,41 @@ export function AdminSubmissionsPage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
                 <div>
-                  <p className="font-medium text-[#626078] mb-1">Location &amp; District</p>
-                  <p className="text-sm text-[#181826]">
+                  <p className="font-medium text-[#4B5563] mb-1">Location &amp; District</p>
+                  <p className="text-sm text-[#1F2937]">
                     {selected.location} ({selected.districtTownVillage})
                   </p>
                 </div>
                 <div>
-                  <p className="font-medium text-[#626078] mb-1">Road Access</p>
-                  <p className="text-sm text-[#181826]">{selected.roadAccess || 'Not provided'}</p>
+                  <p className="font-medium text-[#4B5563] mb-1">Road Access</p>
+                  <p className="text-sm text-[#1F2937]">{selected.roadAccess || 'Not provided'}</p>
                 </div>
                 <div className="sm:col-span-2">
-                  <p className="font-medium text-[#626078] mb-1">Approval &amp; Title Details</p>
-                  <p className="text-sm text-[#181826]">
+                  <p className="font-medium text-[#4B5563] mb-1">Approval &amp; Title Details</p>
+                  <p className="text-sm text-[#1F2937]">
                     {selected.approvalDetails || 'Not provided'}
                   </p>
                 </div>
                 <div className="sm:col-span-2">
-                  <p className="font-medium text-[#626078] mb-1">Description</p>
-                  <p className="text-sm text-[#3E3D52] leading-relaxed">{selected.description}</p>
+                  <p className="font-medium text-[#4B5563] mb-1">Description</p>
+                  <p className="text-sm text-[#374151] leading-relaxed">{selected.description}</p>
                 </div>
                 {selected.additionalNotes && (
                   <div className="sm:col-span-2">
-                    <p className="font-medium text-[#626078] mb-1">Landowner Notes</p>
-                    <p className="text-sm text-[#3E3D52]">{selected.additionalNotes}</p>
+                    <p className="font-medium text-[#4B5563] mb-1">Landowner Notes</p>
+                    <p className="text-sm text-[#374151]">{selected.additionalNotes}</p>
                   </div>
                 )}
               </div>
 
               {selected.images.length > 0 && (
                 <div>
-                  <p className="text-xs font-medium text-[#626078] mb-2">Submitted Photos</p>
+                  <p className="text-xs font-medium text-[#4B5563] mb-2">Submitted Photos</p>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                     {selected.images.map((img, i) => (
                       <div
                         key={i}
-                        className="aspect-[4/3] rounded-lg overflow-hidden border border-[#E5E3EC]"
+                        className="aspect-[4/3] rounded-lg overflow-hidden border border-[#E7E0D8]"
                       >
                         <ResilientImage
                           src={img}
@@ -534,8 +534,8 @@ export function AdminSubmissionsPage() {
               )}
 
               {/* Internal Admin Notes */}
-              <div className="pt-4 border-t border-[#E5E3EC] space-y-2">
-                <label htmlFor="sub-admin-notes" className="block text-xs font-medium text-[#3E3D52]">
+              <div className="pt-4 border-t border-[#E7E0D8] space-y-2">
+                <label htmlFor="sub-admin-notes" className="block text-xs font-medium text-[#374151]">
                   Internal Review Notes / Rejection Reason
                 </label>
                 <textarea
@@ -554,7 +554,7 @@ export function AdminSubmissionsPage() {
                   className={`w-full px-3.5 py-2 text-sm border rounded-lg focus:outline-none ${
                     actionError
                       ? 'border-red-500 focus:border-red-600'
-                      : 'border-[#D2CEDE] focus:border-[#5B105C]'
+                      : 'border-[#D1C9BF] focus:border-[#0C2D6B]'
                   }`}
                 />
                 {actionError && (
@@ -571,7 +571,7 @@ export function AdminSubmissionsPage() {
                     type="button"
                     disabled={submitting}
                     onClick={handleSaveNotesOnly}
-                    className="px-3.5 py-2 text-xs font-medium text-[#3E3D52] bg-[#F7F6FA] hover:bg-[#E5E3EC] disabled:opacity-50 rounded-lg"
+                    className="px-3.5 py-2 text-xs font-medium text-[#374151] bg-[#FFF8F1] hover:bg-[#E7E0D8] disabled:opacity-50 rounded-lg"
                   >
                     {submitting ? 'Saving...' : 'Save Notes'}
                   </button>
@@ -579,7 +579,7 @@ export function AdminSubmissionsPage() {
                     type="button"
                     disabled={submitting}
                     onClick={handleRequestClarification}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#9A6B2F] bg-amber-50 hover:bg-amber-100 disabled:opacity-50 rounded-lg"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-amber-800 bg-amber-50 hover:bg-amber-100 disabled:opacity-50 rounded-lg"
                   >
                     <HelpCircle className="w-3.5 h-3.5" />
                     <span>Request Clarification</span>
@@ -599,7 +599,7 @@ export function AdminSubmissionsPage() {
                   type="button"
                   disabled={!canConvertToProperty || submitting}
                   onClick={() => setApprovalModalOpen(true)}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#5B105C] hover:bg-[#460B47] disabled:opacity-45 disabled:cursor-not-allowed rounded-lg"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#0C2D6B] hover:bg-[#092252] disabled:opacity-45 disabled:cursor-not-allowed rounded-lg"
                 >
                   <CheckCircle2 className="w-3.5 h-3.5" />
                   <span>Approve &amp; Create Property Listing</span>

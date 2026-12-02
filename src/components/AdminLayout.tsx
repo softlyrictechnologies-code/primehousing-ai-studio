@@ -49,18 +49,18 @@ export function AdminLayout() {
   const navClass = ({ isActive }: { isActive: boolean }) =>
     `flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
       isActive
-        ? 'bg-[#5B105C] text-white'
-        : 'text-[#3E3D52] hover:bg-[#F3EDF7] hover:text-[#5B105C]'
+        ? 'bg-[#0C2D6B] text-white'
+        : 'text-[#374151] hover:bg-[#EEF3FA] hover:text-[#0C2D6B]'
     }`;
 
   return (
-    <div className="min-h-screen bg-[#F7F6FA] text-[#181826] flex">
+    <div className="min-h-screen bg-[#FFF8F1] text-[#1F2937] flex">
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex lg:flex-col w-[260px] shrink-0 bg-white border-r border-[#E5E3EC] sticky top-0 h-screen">
-        <div className="min-h-16 px-4 py-2 flex items-center border-b border-[#E5E3EC]">
+      <aside className="hidden lg:flex lg:flex-col w-[260px] shrink-0 bg-white border-r border-[#E7E0D8] sticky top-0 h-screen">
+        <div className="min-h-16 px-4 py-2 flex items-center border-b border-[#E7E0D8]">
           <Link
             to="/admin"
-            className="flex items-center gap-2.5 min-w-0 w-full font-display text-base font-semibold text-[#5B105C] leading-tight"
+            className="flex items-center gap-2.5 min-w-0 w-full font-display text-base font-semibold text-[#0C2D6B] leading-tight"
           >
             <img
               src={LOGO_URL}
@@ -83,10 +83,10 @@ export function AdminLayout() {
           })}
         </nav>
 
-        <div className="p-3.5 border-t border-[#E5E3EC] space-y-1.5">
+        <div className="p-3.5 border-t border-[#E7E0D8] space-y-1.5">
           <Link
             to="/"
-            className="flex items-center gap-2.5 px-3.5 py-2 rounded-lg text-xs font-medium text-[#3E3D52] hover:bg-[#F7F6FA]"
+            className="flex items-center gap-2.5 px-3.5 py-2 rounded-lg text-xs font-medium text-[#0F766E] hover:bg-[#EBF7F5]"
           >
             <ExternalLink className="w-3.5 h-3.5" />
             <span>View Public Website</span>
@@ -106,15 +106,15 @@ export function AdminLayout() {
       {sidebarOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
           <div
-            className="fixed inset-0 bg-black/50"
+            className="fixed inset-0 bg-[#071A40]/55"
             onClick={() => setSidebarOpen(false)}
           />
           <aside className="relative w-[260px] bg-white h-full flex flex-col z-10 shadow-xl">
-            <div className="min-h-16 px-4 py-2 flex items-center justify-between gap-2 border-b border-[#E5E3EC]">
+            <div className="min-h-16 px-4 py-2 flex items-center justify-between gap-2 border-b border-[#E7E0D8]">
               <Link
                 to="/admin"
                 onClick={() => setSidebarOpen(false)}
-                className="flex items-center gap-2.5 min-w-0 flex-1 font-display text-base font-semibold text-[#5B105C] leading-tight"
+                className="flex items-center gap-2.5 min-w-0 flex-1 font-display text-base font-semibold text-[#0C2D6B] leading-tight"
               >
                 <img
                   src={LOGO_URL}
@@ -127,7 +127,7 @@ export function AdminLayout() {
                 type="button"
                 onClick={() => setSidebarOpen(false)}
                 aria-label="Close admin menu"
-                className="p-1.5 rounded-lg text-[#626078] shrink-0"
+                className="p-1.5 rounded-lg text-[#4B5563] shrink-0"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -149,10 +149,10 @@ export function AdminLayout() {
                 );
               })}
             </nav>
-            <div className="p-3.5 border-t border-[#E5E3EC] space-y-1.5">
+            <div className="p-3.5 border-t border-[#E7E0D8] space-y-1.5">
               <Link
                 to="/"
-                className="flex items-center gap-2.5 px-3.5 py-2 rounded-lg text-xs font-medium text-[#3E3D52] hover:bg-[#F7F6FA]"
+                className="flex items-center gap-2.5 px-3.5 py-2 rounded-lg text-xs font-medium text-[#0F766E] hover:bg-[#EBF7F5]"
               >
                 <ExternalLink className="w-3.5 h-3.5" />
                 <span>View Public Website</span>
@@ -172,27 +172,27 @@ export function AdminLayout() {
 
       {/* Main Content Area */}
       <div className="flex-1 min-w-0 flex flex-col">
-        <header className="h-16 bg-white border-b border-[#E5E3EC] px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4 sticky top-0 z-30">
+        <header className="h-16 bg-white border-b border-[#E7E0D8] px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4 sticky top-0 z-30">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
               aria-label="Open admin menu"
-              className="lg:hidden p-2 rounded-lg text-[#181826] hover:bg-[#F7F6FA]"
+              className="lg:hidden p-2 rounded-lg text-[#1F2937] hover:bg-[#FFF8F1]"
             >
               <Menu className="w-5 h-5" />
             </button>
-            <div className="flex items-center gap-2 text-xs text-[#626078] truncate">
+            <div className="flex items-center gap-2 text-xs text-[#4B5563] truncate">
               <span>Admin</span>
               <span aria-hidden="true">/</span>
-              <span className="font-medium text-[#181826] truncate">{activeNav.label}</span>
+              <span className="font-medium text-[#1F2937] truncate">{activeNav.label}</span>
             </div>
           </div>
 
           <div className="flex items-center gap-4 shrink-0">
             <div className="hidden sm:block text-right">
-              <p className="text-xs font-medium text-[#181826]">{session?.name}</p>
-              <p className="text-[11px] text-[#626078]">{session?.email}</p>
+              <p className="text-xs font-medium text-[#1F2937]">{session?.name}</p>
+              <p className="text-[11px] text-[#4B5563]">{session?.email}</p>
             </div>
           </div>
         </header>

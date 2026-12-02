@@ -18,7 +18,7 @@ function PlotSizeIcon() {
       strokeWidth="1.6"
       strokeLinecap="round"
       strokeLinejoin="round"
-      className="w-4 h-4 text-[#626078] shrink-0"
+      className="w-4 h-4 text-[#0F766E] shrink-0"
       aria-hidden="true"
     >
       <rect x="4" y="4" width="3" height="3" rx="0.5" />
@@ -33,10 +33,10 @@ function PlotSizeIcon() {
 
 export function PropertyCard({ property, onEnquire }: PropertyCardProps) {
   return (
-    <article className="group flex flex-col bg-white border border-[#E5E3EC] rounded-xl overflow-hidden transition-all duration-200 hover:border-[#5B105C]/45 hover:shadow-md">
+    <article className="group flex flex-col bg-white border border-[#E7E0D8] rounded-xl overflow-hidden transition-all duration-200 hover:border-[#0C2D6B]/45 hover:shadow-md">
       <Link
         to={`/properties/${property.id}`}
-        className="block relative aspect-[4/3] overflow-hidden bg-[#F3EDF7]"
+        className="block relative aspect-[4/3] overflow-hidden bg-[#EEF3FA]"
       >
         <ResilientImage
           src={property.images[0]}
@@ -45,11 +45,11 @@ export function PropertyCard({ property, onEnquire }: PropertyCardProps) {
           className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
         />
         {property.status === 'sold' ? (
-          <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#13264F]/90 text-white">
+          <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#0C2D6B]/92 text-white">
             Sold
           </span>
         ) : property.isFeatured ? (
-          <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#5B105C]/95 text-white">
+          <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#F47C1C] text-[#1F2937]">
             Featured
           </span>
         ) : null}
@@ -57,14 +57,14 @@ export function PropertyCard({ property, onEnquire }: PropertyCardProps) {
 
       <div className="flex flex-col flex-1 p-5">
         <Link to={`/properties/${property.id}`} className="block mb-2.5">
-          <h3 className="text-[17px] font-semibold text-[#181826] leading-snug group-hover:text-[#5B105C] transition-colors line-clamp-2">
+          <h3 className="text-[17px] font-semibold text-[#0C2D6B] leading-snug group-hover:text-[#092252] transition-colors line-clamp-2">
             {property.title}
           </h3>
         </Link>
 
-        <div className="space-y-1.5 mb-4 text-xs sm:text-sm text-[#3E3D52]">
+        <div className="space-y-1.5 mb-4 text-xs sm:text-sm text-[#374151]">
           <div className="flex items-center gap-2 min-w-0">
-            <MapPin className="w-4 h-4 text-[#5B105C]/80 shrink-0" />
+            <MapPin className="w-4 h-4 text-[#0F766E] shrink-0" />
             <span className="truncate">{property.location}</span>
           </div>
           <div className="flex items-center gap-2 min-w-0">
@@ -72,19 +72,21 @@ export function PropertyCard({ property, onEnquire }: PropertyCardProps) {
             <span className="tabular-nums truncate">
               {formatArea(property.area, property.areaUnit)}
             </span>
-            <span aria-hidden="true" className="text-[#C7C5D6]">·</span>
-            <span className="truncate text-[#626078]">{property.propertyType}</span>
+            <span aria-hidden="true" className="text-[#D1C9BF]">·</span>
+            <span className="truncate px-2 py-0.5 rounded bg-[#EBF7F5] text-[#0F766E] text-xs font-medium">
+              {property.propertyType}
+            </span>
           </div>
         </div>
 
-        <div className="pt-3.5 mt-auto border-t border-[#E5E3EC] flex items-center justify-between gap-2.5">
-          <span className="text-base sm:text-lg font-bold text-[#4B0B4E] tabular-nums truncate">
+        <div className="pt-3.5 mt-auto border-t border-[#E7E0D8] flex items-center justify-between gap-2.5">
+          <span className="inline-flex items-center px-2.5 py-0.5 rounded-md bg-[#FEF3E9] border border-[#F47C1C]/35 text-sm sm:text-base font-bold text-[#9A3412] tabular-nums truncate">
             {formatCurrency(property.price)}
           </span>
           <div className="flex items-center gap-2 shrink-0">
             <Link
               to={`/properties/${property.id}`}
-              className="inline-flex items-center justify-center px-3 py-1.5 text-xs font-semibold text-[#5B105C] border border-[#5B105C]/40 hover:border-[#5B105C] hover:bg-[#F3EDF7] rounded-lg transition-colors whitespace-nowrap"
+              className="inline-flex items-center justify-center px-3 py-1.5 text-xs font-semibold text-[#0C2D6B] bg-white border border-[#0C2D6B] hover:bg-[#EEF3FA] rounded-lg transition-colors whitespace-nowrap"
             >
               Details
             </Link>
@@ -92,7 +94,7 @@ export function PropertyCard({ property, onEnquire }: PropertyCardProps) {
               <button
                 type="button"
                 onClick={() => onEnquire(property)}
-                className="inline-flex items-center justify-center px-3 py-1.5 text-xs font-semibold btn-brand-gradient rounded-lg whitespace-nowrap cursor-pointer"
+                className="inline-flex items-center justify-center px-3 py-1.5 text-xs font-semibold text-white bg-[#0C2D6B] hover:bg-[#092252] rounded-lg transition-colors whitespace-nowrap cursor-pointer"
               >
                 Enquire
               </button>
