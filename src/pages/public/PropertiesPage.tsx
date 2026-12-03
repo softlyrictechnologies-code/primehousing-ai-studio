@@ -40,7 +40,7 @@ export function PropertiesPage() {
     items: [],
     total: 0,
     page: 1,
-    pageSize: 6,
+    pageSize: 8,
     totalPages: 1,
   });
   const [loading, setLoading] = useState(true);
@@ -122,7 +122,7 @@ export function PropertiesPage() {
             items: [],
             total: 0,
             page: 1,
-            pageSize: 6,
+            pageSize: 8,
             totalPages: 1,
           });
           setLoading(false);
@@ -141,7 +141,7 @@ export function PropertiesPage() {
           sortBy,
           search: keyword,
           page,
-          pageSize: 6,
+          pageSize: 8,
         });
         if (active) setResult(res);
       } catch (err) {
@@ -237,7 +237,7 @@ export function PropertiesPage() {
   ].filter(Boolean) as { key: string; label: string }[];
 
   return (
-    <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
+    <div className="page-container py-12 lg:py-16">
       <div className="mb-8">
         <p className="text-xs font-medium text-[#0F766E] mb-1.5">Verified Catalogue</p>
         <h1 className="font-display text-3xl sm:text-4xl font-medium text-[#0C2D6B] tracking-tight">
@@ -477,8 +477,8 @@ export function PropertiesPage() {
           {error}
         </div>
       ) : loading ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {[1, 2, 3, 4, 5, 6].map((n) => (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
             <div key={n} className="h-[380px] rounded-xl bg-white border border-[#E7E0D8] animate-pulse" />
           ))}
         </div>
@@ -500,7 +500,7 @@ export function PropertiesPage() {
         </div>
       ) : (
         <>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             {result.items.map((property) => (
               <PropertyCard
                 key={property.id}

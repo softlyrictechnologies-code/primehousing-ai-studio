@@ -435,8 +435,8 @@ export function SubmitLandPage() {
   }
 
   return (
-    <div className="max-w-[1040px] mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
-      <div className="mb-8 max-w-2xl">
+    <div className="page-container py-12 lg:py-16">
+      <div className="mb-8 max-w-4xl">
         <p className="text-xs font-medium text-[#0F766E] mb-1.5">Resale Plots</p>
         <h1 className="font-display text-3xl sm:text-4xl font-medium text-[#0C2D6B] tracking-tight">
           Resale Plots or Land

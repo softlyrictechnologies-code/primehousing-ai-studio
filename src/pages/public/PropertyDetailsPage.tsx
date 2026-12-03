@@ -185,7 +185,7 @@ export function PropertyDetailsPage() {
 
   if (loading) {
     return (
-      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div className="page-container py-12">
         <div className="h-[460px] rounded-xl bg-white border border-[#E7E0D8] animate-pulse" />
       </div>
     );
@@ -215,7 +215,7 @@ export function PropertyDetailsPage() {
   const activeImage = property.images[activeImageIdx] || property.images[0];
 
   return (
-    <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-14">
+    <div className="page-container py-10 lg:py-14">
       <div className="mb-6">
         <Link
           to="/properties"

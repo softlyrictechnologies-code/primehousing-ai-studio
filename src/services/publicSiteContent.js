@@ -5,9 +5,14 @@ import { formatFirebaseError } from './firebaseUtils';
 const SITE_SETTINGS_COLLECTION = 'siteSettings';
 const WEBSITE_CONTENT_COLLECTION = 'websiteContent';
 
+export const OFFICIAL_CONTACT_ADDRESS =
+  '13, Opp. Government Hospital, Alagesan Nagar, Chengalpattu, Tamil Nadu 603001.';
+export const OFFICIAL_CONTACT_EMAIL = 'senthilprimehousing@gmail.com';
+export const OFFICIAL_CONTACT_PHONE = '+91 90424 61234';
+
 export const EMPTY_WEBSITE_CONTENT = {
-  companyName: '',
-  tagline: '',
+  companyName: 'PRIME HOUSING & PROPERTIES',
+  tagline: 'Trusted Real Estate & Land Advisory',
   heroHeadline: '',
   heroSubheadline: '',
   aboutIntro: '',
@@ -15,10 +20,10 @@ export const EMPTY_WEBSITE_CONTENT = {
   aboutServices: [],
   aboutValues: [],
   whyChooseUs: [],
-  contactAddress: '',
-  contactPhone: '',
-  contactEmail: '',
-  officeHours: '',
+  contactAddress: OFFICIAL_CONTACT_ADDRESS,
+  contactPhone: OFFICIAL_CONTACT_PHONE,
+  contactEmail: OFFICIAL_CONTACT_EMAIL,
+  officeHours: 'Mon – Sat: 9:00 AM – 7:00 PM',
   popularLocationNames: [],
   featuredPropertyIds: [],
 };
@@ -69,6 +74,63 @@ function pickNonEmptyString(...values) {
     }
   }
   return '';
+}
+
+export function isLegacyContactAddress(value) {
+  const normalized = String(value || '')
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, ' ');
+  if (!normalized) return false;
+  return /^(chennai\s*&\s*south\s*india|chennai,?\s*tamil\s*nadu|tamil\s*nadu,?\s*india)$/i.test(
+    normalized
+  );
+}
+
+export function isLegacyContactEmail(value) {
+  const normalized = String(value || '').trim().toLowerCase();
+  if (!normalized) return false;
+  return /^(primehosuing@gamil\.com|primehousing@gmail\.com|hello@primeho.*|contact@primehousing\.co\.in)$/i.test(
+    normalized
+  );
+}
+
+export function isLegacyContactPhone(value) {
+  const digits = String(value || '').replace(/\D/g, '');
+  if (!digits) return false;
+  return (
+    digits === '9840040327' ||
+    digits === '919840040327' ||
+    digits === '09840040327' ||
+    digits === '00919840040327'
+  );
+}
+
+export function resolveContactAddress(...values) {
+  for (const val of values) {
+    if (typeof val === 'string' && val.trim().length > 0 && !isLegacyContactAddress(val)) {
+      return val.trim();
+    }
+  }
+  return OFFICIAL_CONTACT_ADDRESS;
+}
+
+export function resolveContactEmail(...values) {
+  for (const val of values) {
+    if (typeof val === 'string' && val.trim().length > 0 && !isLegacyContactEmail(val)) {
+      return val.trim();
+    }
+  }
+  return OFFICIAL_CONTACT_EMAIL;
+}
+
+export function resolveContactPhone(...values) {
+  for (const val of values) {
+    if (typeof val === 'string' && val.trim().length > 0 && !isLegacyContactPhone(val)) {
+      return val.trim();
+    }
+  }
+  return OFFICIAL_CONTACT_PHONE;
 }
 
 function buildWhyChooseUsFromSite(siteData) {
@@ -286,7 +348,7 @@ export async function getPublicSiteContent() {
       aboutServices: mainAboutServices || siteAboutServices,
       aboutValues: mainAboutValues || siteAboutValues,
       whyChooseUs: mainWhyChooseUs || siteWhyChooseUs,
-      contactAddress: pickNonEmptyString(
+      contactAddress: resolveContactAddress(
         settings.contactAddress,
         settings.address,
         main.contactAddress,
@@ -296,7 +358,7 @@ export async function getPublicSiteContent() {
         site.location,
         legacy.contactAddress
       ),
-      contactPhone: pickNonEmptyString(
+      contactPhone: resolveContactPhone(
         settings.contactPhone,
         settings.phone,
         main.contactPhone,
@@ -305,7 +367,7 @@ export async function getPublicSiteContent() {
         site.phone,
         legacy.contactPhone
       ),
-      contactEmail: pickNonEmptyString(
+      contactEmail: resolveContactEmail(
         settings.contactEmail,
         settings.email,
         main.contactEmail,

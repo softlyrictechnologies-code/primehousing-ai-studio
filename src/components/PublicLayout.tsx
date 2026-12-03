@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { ChevronDown, ChevronRight, Menu, X } from 'lucide-react';
+import { ChevronDown, ChevronRight, Mail, MapPin, Menu, Phone, X } from 'lucide-react';
 import { EMPTY_WEBSITE_CONTENT, getPublicSiteContent } from '../services/publicSiteContent';
 import { PROJECTS_UPDATED_EVENT, getPublishedProjects } from '../services/projectService';
 import type { Project, WebsiteContent } from '../types/realEstate';
@@ -10,6 +10,10 @@ import { sanitizeMailtoHref, sanitizeTelHref } from '../utils/urlSecurity';
 const BRAND_NAME = 'PRIME HOUSING';
 const LOGO_URL =
   'https://firebasestorage.googleapis.com/v0/b/prime-housing-72330.firebasestorage.app/o/logo.png?alt=media&token=1f4ff1d7-9db1-44dd-b7fb-92740bb7b1b7';
+const WHATSAPP_URL = 'https://wa.me/919042461234';
+const WHATSAPP_DISPLAY = '+91 90424 61234';
+const INSTAGRAM_URL = 'https://www.instagram.com/primehousing.properties';
+const FACEBOOK_URL = 'https://www.facebook.com/primehousingproperties';
 
 export function PublicLayout() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -75,10 +79,10 @@ export function PublicLayout() {
     location.pathname.startsWith('/submit-land');
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FFF8F1] text-[#1F2937]">
+    <div className="min-h-screen w-full flex flex-col bg-[#FFF8F1] text-[#1F2937]">
       {/* Sticky Top Bar following strict 3-zone contract */}
-      <header className="sticky top-0 z-40 bg-[#FFFFFF]/95 backdrop-blur-sm border-b border-[#E7E0D8]">
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 h-[92px] sm:h-[120px] flex items-center justify-between gap-8">
+      <header className="full-width-section sticky top-0 z-40 bg-[#FFFFFF]/95 backdrop-blur-sm border-b border-[#E7E0D8]">
+        <div className="page-container h-[92px] sm:h-[120px] flex items-center justify-between gap-6 lg:gap-8">
           {/* Zone 1: Brand Logo */}
           <Link to="/" className="inline-flex items-center shrink-0">
             <img
@@ -214,7 +218,8 @@ export function PublicLayout() {
 
         {/* Mobile Drawer */}
         {mobileMenuOpen && (
-          <div className="md:hidden bg-white border-b border-[#E7E0D8] px-4 py-4 space-y-1.5 max-h-[80vh] overflow-y-auto">
+          <div className="md:hidden bg-white border-b border-[#E7E0D8] py-4 max-h-[80vh] overflow-y-auto">
+            <div className="page-container space-y-1.5">
             <NavLink
               to="/"
               end
@@ -307,132 +312,167 @@ export function PublicLayout() {
             >
               Contact Us
             </NavLink>
+            </div>
           </div>
         )}
       </header>
 
-      <main className="flex-1">
+      <main className="flex-1 w-full min-w-0">
         <Outlet />
       </main>
 
       <SocialSidebar contactPhone={content.contactPhone} />
 
-      {/* Quiet Editorial Footer — Navy Blue #0C2D6B */}
-      <footer className="bg-[#0C2D6B] text-[#E2E8F0] border-t border-[#163D85]">
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-14">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 pb-10 border-b border-white/15">
-            <div>
-              <div className="flex items-center gap-3 mb-3">
+      {/* Official Three-Column Footer — Navy Blue #0C2D6B */}
+      <footer className="site-footer bg-[#0C2D6B] text-[#E2E8F0] border-t border-[#163D85]">
+        <div className="footer-container">
+          <div className="footer-grid pb-10 border-b border-white/15">
+            {/* Column 1 — PRIME HOUSING & PROPERTIES */}
+            <div className="min-w-0 space-y-4">
+              <div className="flex items-center gap-3.5">
                 <img
                   src={LOGO_URL}
                   alt="PRIME HOUSING logo"
-                  className="h-9 w-auto object-contain shrink-0 bg-white rounded-md p-1"
+                  className="h-11 sm:h-12 w-auto object-contain shrink-0 bg-white rounded-md p-1.5"
                 />
-                <p className="font-display text-xl font-semibold text-white">
-                  {displayBrandName}
+                <p className="font-display text-lg sm:text-xl font-semibold text-white tracking-tight">
+                  {displayBrandName === BRAND_NAME ? 'PRIME HOUSING & PROPERTIES' : displayBrandName}
                 </p>
               </div>
-              {content.tagline && (
-                <p className="text-sm text-[#CBD5E1] leading-relaxed">{content.tagline}</p>
+
+              {content.contactAddress && (
+                <div>
+                  <a
+                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                      content.contactAddress
+                    )}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Open ${content.contactAddress} on Google Maps`}
+                    className="inline-flex items-start gap-2.5 text-sm text-[#CBD5E1] hover:text-white leading-relaxed transition-colors py-1"
+                  >
+                    <MapPin className="w-4 h-4 text-[#F47C1C] shrink-0 mt-1" aria-hidden="true" />
+                    <span>{content.contactAddress}</span>
+                  </a>
+                </div>
               )}
             </div>
 
-            <div>
-              <h3 className="text-xs font-semibold tracking-wider text-[#F47C1C] mb-4">Navigation</h3>
-              <ul className="space-y-2.5 text-sm text-[#CBD5E1]">
-                <li>
-                  <Link to="/" className="hover:text-white transition-colors">
-                    Home
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/properties" className="hover:text-white transition-colors">
-                    Explore Properties
-                  </Link>
-                </li>
-                {publishedProjects.slice(0, 3).map((project) => (
-                  <li key={project.id}>
-                    <Link
-                      to={`/projects/${project.slug}`}
-                      className="hover:text-white transition-colors"
-                    >
-                      {project.name}
-                    </Link>
-                  </li>
-                ))}
-                <li>
-                  <Link to="/submit-land" className="hover:text-white transition-colors">
-                    Sell Your Plots
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/about" className="hover:text-white transition-colors">
-                    About Us
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/contact" className="hover:text-white transition-colors">
-                    Contact Us
-                  </Link>
-                </li>
-              </ul>
-            </div>
-
-            <div>
-              <h3 className="text-xs font-semibold tracking-wider text-[#F47C1C] mb-4">
-                Popular Locations
+            {/* Column 2 — CONTACT US */}
+            <div className="min-w-0">
+              <h3 className="text-xs font-semibold tracking-wider uppercase text-[#F47C1C] mb-4">
+                Contact Us
               </h3>
-              <ul className="space-y-2.5 text-sm text-[#CBD5E1]">
-                {content.popularLocationNames.slice(0, 5).map((loc) => (
-                  <li key={loc}>
-                    <Link
-                      to={`/properties?location=${encodeURIComponent(loc)}`}
-                      className="hover:text-white transition-colors"
-                    >
-                      {loc}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div>
-              <h3 className="text-xs font-semibold tracking-wider text-[#F47C1C] mb-4">
-                Advisory Office
-              </h3>
-              <div className="space-y-2.5 text-sm text-[#CBD5E1]">
-                {content.contactAddress && <p>{content.contactAddress}</p>}
+              <ul className="flex flex-col gap-2 text-sm text-[#CBD5E1]">
                 {content.contactPhone && (
-                  <p>
+                  <li>
                     {sanitizeTelHref(content.contactPhone) ? (
                       <a
                         href={sanitizeTelHref(content.contactPhone)}
-                        className="hover:text-white transition-colors"
+                        aria-label={`Call ${content.contactPhone}`}
+                        className="inline-flex items-center gap-3 py-1.5 hover:text-white transition-colors"
                       >
-                        {content.contactPhone}
+                        <Phone className="w-4 h-4 text-[#F47C1C] shrink-0" aria-hidden="true" />
+                        <span className="tabular-nums">{content.contactPhone}</span>
                       </a>
                     ) : (
-                      <span>{content.contactPhone}</span>
+                      <span className="inline-flex items-center gap-3 py-1.5">
+                        <Phone className="w-4 h-4 text-[#F47C1C] shrink-0" aria-hidden="true" />
+                        <span className="tabular-nums">{content.contactPhone}</span>
+                      </span>
                     )}
-                  </p>
+                  </li>
                 )}
+
                 {content.contactEmail && (
-                  <p>
+                  <li>
                     {sanitizeMailtoHref(content.contactEmail) ? (
                       <a
                         href={sanitizeMailtoHref(content.contactEmail)}
-                        className="hover:text-white transition-colors"
+                        aria-label={`Email ${content.contactEmail}`}
+                        className="inline-flex items-center gap-3 py-1.5 hover:text-white transition-colors break-all sm:break-normal"
                       >
-                        {content.contactEmail}
+                        <Mail className="w-4 h-4 text-[#F47C1C] shrink-0" aria-hidden="true" />
+                        <span>{content.contactEmail}</span>
                       </a>
                     ) : (
-                      <span>{content.contactEmail}</span>
+                      <span className="inline-flex items-center gap-3 py-1.5 break-all sm:break-normal">
+                        <Mail className="w-4 h-4 text-[#F47C1C] shrink-0" aria-hidden="true" />
+                        <span>{content.contactEmail}</span>
+                      </span>
                     )}
-                  </p>
+                  </li>
                 )}
-                {content.officeHours && (
-                  <p className="text-xs text-[#94A3B8]">{content.officeHours}</p>
-                )}
+
+                <li>
+                  <a
+                    href={WHATSAPP_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Chat on WhatsApp (${WHATSAPP_DISPLAY})`}
+                    className="inline-flex items-center gap-3 py-1.5 hover:text-white transition-colors"
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="currentColor"
+                      className="w-4 h-4 text-[#F47C1C] shrink-0"
+                      aria-hidden="true"
+                    >
+                      <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2m5.81 14.07c-.24.68-1.42 1.31-1.97 1.38-.52.08-1.18.11-1.91-.12-.44-.14-1.01-.33-1.74-.64-3.05-1.31-5.04-4.38-5.19-4.58-.15-.2-1.24-1.65-1.24-3.15s.78-2.23 1.06-2.54c.28-.3.61-.38.81-.38.2 0 .41 0 .59.01.19.01.44-.07.69.53.26.62.87 2.14.95 2.29.08.15.13.33.03.53-.1.2-.15.33-.3.5-.15.18-.32.4-.46.53-.15.15-.31.32-.13.62.18.3.78 1.29 1.68 2.09 1.16 1.03 2.13 1.35 2.43 1.5.3.15.48.13.66-.08.18-.2.76-.88.96-1.18.2-.3.4-.25.68-.15.28.1 1.77.83 2.07.98.3.15.5.23.58.36.07.12.07.72-.17 1.4z" />
+                    </svg>
+                    <span className="tabular-nums">{WHATSAPP_DISPLAY}</span>
+                  </a>
+                </li>
+              </ul>
+            </div>
+
+            {/* Column 3 — FOLLOW US */}
+            <div className="min-w-0">
+              <h3 className="text-xs font-semibold tracking-wider uppercase text-[#F47C1C] mb-4">
+                Follow Us
+              </h3>
+              <div className="flex items-center gap-3">
+                <a
+                  href={INSTAGRAM_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Follow PRIME HOUSING on Instagram"
+                  title="Instagram"
+                  className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-white/10 text-white hover:bg-[#F47C1C] hover:text-[#1F2937] transition-colors"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="w-5 h-5"
+                    aria-hidden="true"
+                  >
+                    <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+                    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                    <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+                  </svg>
+                </a>
+
+                <a
+                  href={FACEBOOK_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Follow PRIME HOUSING on Facebook"
+                  title="Facebook"
+                  className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-white/10 text-white hover:bg-[#F47C1C] hover:text-[#1F2937] transition-colors"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="currentColor"
+                    className="w-5 h-5"
+                    aria-hidden="true"
+                  >
+                    <path d="M13.5 22v-8h2.7l.4-3h-3.1V9.1c0-.87.24-1.46 1.49-1.46H16.7V4.94c-.3-.04-1.33-.13-2.53-.13-2.5 0-4.21 1.53-4.21 4.33V11H7.2v3h2.76v8h3.54z" />
+                  </svg>
+                </a>
               </div>
             </div>
           </div>

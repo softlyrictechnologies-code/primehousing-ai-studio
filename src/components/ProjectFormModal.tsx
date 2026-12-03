@@ -2831,7 +2831,7 @@ export function ProjectFormModal({
                             : 'Please enter a valid contact phone number (6–18 digits, optional + prefix).',
                         }));
                       }}
-                      placeholder="+91 98765 43210"
+                      placeholder="+91 90424 61234"
                       aria-invalid={Boolean(fieldErrors.contactPhone)}
                       aria-describedby={
                         fieldErrors.contactPhone ? 'proj-form-contact-phone-error' : undefined
@@ -2874,7 +2874,7 @@ export function ProjectFormModal({
                           contactEmail: res.valid ? undefined : res.error,
                         }));
                       }}
-                      placeholder="name@example.com"
+                      placeholder="senthilprimehousing@gmail.com"
                       aria-invalid={Boolean(fieldErrors.contactEmail)}
                       aria-describedby={
                         fieldErrors.contactEmail ? 'proj-form-contact-email-error' : undefined
@@ -2898,6 +2898,7 @@ export function ProjectFormModal({
                     <input
                       type="text"
                       value={form.contactAddress}
+                      placeholder="13, Opp. Government Hospital, Alagesan Nagar, Chengalpattu, Tamil Nadu 603001."
                       onChange={(e) => setForm({ ...form, contactAddress: e.target.value })}
                       className="w-full px-3 py-2 text-sm bg-white border border-[#D1C9BF] rounded-lg"
                     />

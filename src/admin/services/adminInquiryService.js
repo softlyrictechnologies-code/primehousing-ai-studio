@@ -482,6 +482,26 @@ export async function updateWebsiteContentAdmin(content) {
 
     await setDoc(contentDocRef, contentPayload, { merge: true });
 
+    // Sync websiteContent/site contact fields when legacy site doc exists
+    await setDoc(
+      doc(db, WEBSITE_CONTENT_COLLECTION, 'site'),
+      {
+        address: content.contactAddress || '',
+        contactAddress: content.contactAddress || '',
+        phone: content.contactPhone || '',
+        contactPhone: content.contactPhone || '',
+        email: content.contactEmail || '',
+        contactEmail: content.contactEmail || '',
+        updatedAt: serverTimestamp(),
+      },
+      { merge: true }
+    ).catch((siteErr) => {
+      console.warn(
+        '[updateWebsiteContentAdmin:site]',
+        siteErr?.code || siteErr?.message
+      );
+    });
+
     // Legacy siteSettings/main sync is optional; live rules may restrict writes to websiteContent only
     await setDoc(settingsDocRef, settingsPayload, { merge: true }).catch((settingsErr) => {
       console.warn(

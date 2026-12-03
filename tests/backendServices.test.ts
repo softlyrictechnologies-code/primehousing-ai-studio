@@ -827,6 +827,27 @@ describe('Backend & Firebase Service Audit Suite', () => {
       expect(siteContent.contactEmail).toBe('info@primehousing.co.in');
       const categories = await getPublicCategories();
       expect(categories.length).toBeGreaterThan(0);
+
+      // Verify legacy stale Firestore contact values are replaced with official contact details
+      state.docs.delete('siteSettings/main');
+      state.docs.set('websiteContent/main', {
+        companyName: 'Prime Housing',
+        contactAddress: 'Chennai & South India',
+        address: 'Chennai & South India',
+        contactEmail: 'primehosuing@gamil.com',
+        email: 'primehosuing@gamil.com',
+        contactPhone: '+91 98400 40327',
+      });
+      state.docs.set('websiteContent/site', {
+        email: 'hello@primeho',
+        location: 'Chennai & South India',
+      });
+      const resolvedOfficial = await getPublicSiteContent();
+      expect(resolvedOfficial.contactAddress).toBe(
+        '13, Opp. Government Hospital, Alagesan Nagar, Chengalpattu, Tamil Nadu 603001.'
+      );
+      expect(resolvedOfficial.contactEmail).toBe('senthilprimehousing@gmail.com');
+      expect(resolvedOfficial.contactPhone).toBe('+91 90424 61234');
     });
   });
 

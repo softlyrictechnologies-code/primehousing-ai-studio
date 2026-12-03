@@ -4,9 +4,7 @@ import {
   ArrowRight,
   ChevronDown,
   ChevronUp,
-  Mail,
   MapPin,
-  Phone,
   Search,
   SlidersHorizontal,
 } from 'lucide-react';
@@ -28,7 +26,6 @@ import type { CategoryOption, LocationOption, Property, WebsiteContent } from '.
 import { PropertyCard } from '../../components/PropertyCard';
 import { EnquiryModal } from '../../components/EnquiryModal';
 import { ResilientImage } from '../../components/ResilientImage';
-import { sanitizeMailtoHref, sanitizeTelHref } from '../../utils/urlSecurity';
 import { validateAreaRange, validatePriceRange } from '../../utils/validation';
 
 export function HomePage() {
@@ -78,7 +75,7 @@ export function HomePage() {
       const [pubRes, featRes, latRes, locsRes, catsRes] = await Promise.allSettled([
         getPublishedProperties(),
         getFeaturedProperties(wc.featuredPropertyIds),
-        getLatestProperties(3),
+        getLatestProperties(4),
         getActiveLocations(),
         getPublicCategories(),
       ]);
@@ -197,9 +194,9 @@ export function HomePage() {
   };
 
   return (
-    <div>
+    <div className="w-full min-w-0">
       {/* Full-Bleed Hero & Search Bar — Official PRIME HOUSING Navy + Amber + Teal Palette */}
-      <section className="relative bg-[#0C2D6B] text-white overflow-hidden">
+      <section className="full-width-section relative bg-[#0C2D6B] text-white overflow-hidden">
         <div className="absolute inset-0">
           <ResilientImage
             src={ASSET_IMAGES.heroEstateImg}
@@ -210,8 +207,8 @@ export function HomePage() {
           <div className="absolute inset-0 bg-gradient-to-r from-[#071A40]/92 via-[#0C2D6B]/75 to-[#0C2D6B]/50" />
         </div>
 
-        <div className="relative max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 lg:py-24">
-          <div className="max-w-2xl mb-10">
+        <div className="page-container relative py-16 sm:py-20 lg:py-24">
+          <div className="max-w-4xl mb-10">
             {content.tagline && (
               <p className="text-xs font-semibold tracking-wider text-[#F47C1C] uppercase mb-3">
                 {content.tagline}
@@ -223,7 +220,7 @@ export function HomePage() {
               </h1>
             )}
             {content.heroSubheadline && (
-              <p className="text-base sm:text-lg text-[#E2E8F0] leading-relaxed max-w-xl mb-8">
+              <p className="text-base sm:text-lg text-[#E2E8F0] leading-relaxed max-w-3xl mb-8">
                 {content.heroSubheadline}
               </p>
             )}
@@ -259,7 +256,7 @@ export function HomePage() {
             )}
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4 items-end">
-              <div className="lg:col-span-4">
+              <div className="lg:col-span-3 xl:col-span-4">
                 <label className="block text-xs font-medium text-[#4B5563] mb-1.5">
                   Keyword, Locality or Ref ID
                 </label>
@@ -312,7 +309,7 @@ export function HomePage() {
                 </select>
               </div>
 
-              <div className="lg:col-span-3 flex items-center gap-2">
+              <div className="lg:col-span-4 xl:col-span-3 flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => setShowAdvancedFilters((prev) => !prev)}
@@ -477,7 +474,8 @@ export function HomePage() {
       </section>
 
       {/* Featured Property Listings */}
-      <section className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20">
+      <section className="full-width-section py-16 lg:py-20">
+        <div className="page-container">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
           <div>
             <p className="text-xs font-medium text-[#0F766E] mb-1.5">Curated Portfolio</p>
@@ -499,8 +497,8 @@ export function HomePage() {
             {loadError}
           </div>
         ) : loading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {[1, 2, 3].map((n) => (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            {[1, 2, 3, 4].map((n) => (
               <div key={n} className="h-[380px] rounded-xl bg-white border border-[#E7E0D8] animate-pulse" />
             ))}
           </div>
@@ -509,7 +507,7 @@ export function HomePage() {
             Featured listings are currently being updated. View our full property catalogue below.
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             {featured.map((property) => (
               <PropertyCard
                 key={property.id}
@@ -519,11 +517,12 @@ export function HomePage() {
             ))}
           </div>
         )}
+        </div>
       </section>
 
       {/* Popular Locations & Property Categories */}
-      <section className="bg-white border-y border-[#E7E0D8]">
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20 grid grid-cols-1 lg:grid-cols-12 gap-12">
+      <section className="full-width-section bg-white border-y border-[#E7E0D8]">
+        <div className="page-container py-16 lg:py-20 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12">
           <div className="lg:col-span-5">
             <p className="text-xs font-medium text-[#0F766E] mb-1.5">Regional Coverage</p>
             <h2 className="font-display text-3xl font-medium text-[#0C2D6B] tracking-tight mb-4">
@@ -599,7 +598,8 @@ export function HomePage() {
       </section>
 
       {/* Latest Properties */}
-      <section className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20">
+      <section className="full-width-section py-16 lg:py-20">
+        <div className="page-container">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
           <div>
             <p className="text-xs font-medium text-[#0F766E] mb-1.5">Recently Published</p>
@@ -616,7 +616,7 @@ export function HomePage() {
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
           {latest.map((property) => (
             <PropertyCard
               key={property.id}
@@ -625,32 +625,33 @@ export function HomePage() {
             />
           ))}
         </div>
+        </div>
       </section>
 
       {/* About & Why Choose Us */}
-      <section className="bg-white border-t border-[#E7E0D8]">
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20">
-          <div className="max-w-3xl mb-16">
-            <div className="flex flex-col justify-center">
+      <section className="full-width-section bg-white border-t border-[#E7E0D8]">
+        <div className="page-container py-16 lg:py-20">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start mb-14">
+            <div className="lg:col-span-5">
               <p className="text-xs font-medium text-[#0F766E] mb-2">About {content.companyName}</p>
-              <h2 className="font-display text-3xl font-medium text-[#0C2D6B] tracking-tight mb-4">
+              <h2 className="font-display text-3xl font-medium text-[#0C2D6B] tracking-tight mb-6">
                 Built on verified deeds, clear boundaries, and direct counsel.
               </h2>
-              <p className="text-base text-[#374151] leading-relaxed mb-4">
+              <Link
+                to="/about"
+                className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-[#0C2D6B] bg-white border border-[#0C2D6B] hover:bg-[#EEF3FA] rounded-lg transition-colors"
+              >
+                <span>Read Our Story</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
+            <div className="lg:col-span-7 space-y-4">
+              <p className="text-base text-[#374151] leading-relaxed">
                 {content.aboutIntro}
               </p>
-              <p className="text-sm text-[#4B5563] leading-relaxed mb-6">
+              <p className="text-sm text-[#4B5563] leading-relaxed">
                 {content.aboutBackground}
               </p>
-              <div>
-                <Link
-                  to="/about"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-[#0C2D6B] bg-white border border-[#0C2D6B] hover:bg-[#EEF3FA] rounded-lg transition-colors"
-                >
-                  <span>Read Our Story</span>
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
-              </div>
             </div>
           </div>
 
@@ -671,9 +672,9 @@ export function HomePage() {
       </section>
 
       {/* Landowner Promotional CTA Banner — Navy Blue #0C2D6B + Amber Orange #F47C1C with Slate #1F2937 */}
-      <section className="bg-[#0C2D6B] text-white">
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-16 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
-          <div className="max-w-2xl">
+      <section className="full-width-section bg-[#0C2D6B] text-white">
+        <div className="page-container py-16 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+          <div className="max-w-3xl">
             <p className="text-xs font-semibold tracking-wider uppercase text-[#F47C1C] mb-2">
               For Property &amp; Land Owners
             </p>
@@ -697,48 +698,6 @@ export function HomePage() {
             >
               Contact Our Team
             </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* Direct Contact Strip */}
-      <section className="bg-[#FFF8F1] border-t border-[#E7E0D8]">
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-          <div>
-            <h3 className="font-display text-xl font-medium text-[#0C2D6B]">
-              Speak with an Estates Advisor
-            </h3>
-            <p className="text-sm text-[#4B5563] mt-1">{content.contactAddress}</p>
-          </div>
-          <div className="flex flex-wrap items-center gap-6 text-sm text-[#1F2937]">
-            {sanitizeTelHref(content.contactPhone) ? (
-              <a
-                href={sanitizeTelHref(content.contactPhone)}
-                className="inline-flex items-center gap-2 font-medium hover:text-[#0C2D6B]"
-              >
-                <Phone className="w-4 h-4 text-[#0F766E]" />
-                <span>{content.contactPhone}</span>
-              </a>
-            ) : content.contactPhone ? (
-              <span className="inline-flex items-center gap-2 font-medium">
-                <Phone className="w-4 h-4 text-[#0F766E]" />
-                <span>{content.contactPhone}</span>
-              </span>
-            ) : null}
-            {sanitizeMailtoHref(content.contactEmail) ? (
-              <a
-                href={sanitizeMailtoHref(content.contactEmail)}
-                className="inline-flex items-center gap-2 font-medium hover:text-[#0C2D6B]"
-              >
-                <Mail className="w-4 h-4 text-[#0F766E]" />
-                <span>{content.contactEmail}</span>
-              </a>
-            ) : content.contactEmail ? (
-              <span className="inline-flex items-center gap-2 font-medium">
-                <Mail className="w-4 h-4 text-[#0F766E]" />
-                <span>{content.contactEmail}</span>
-              </span>
-            ) : null}
           </div>
         </div>
       </section>

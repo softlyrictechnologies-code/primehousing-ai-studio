@@ -30,11 +30,11 @@ export function AboutPage() {
   }, []);
 
   return (
-    <div>
+    <div className="w-full min-w-0">
       {/* Header */}
-      <section className="bg-white border-b border-[#E7E0D8]">
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-20">
-          <div className="max-w-3xl">
+      <section className="full-width-section bg-white border-b border-[#E7E0D8]">
+        <div className="page-container py-14 lg:py-20">
+          <div className="max-w-5xl">
             <p className="text-xs font-medium text-[#0F766E] mb-2">About {displayBrandName}</p>
             <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-medium text-[#0C2D6B] tracking-tight leading-[1.15] mb-5">
               Trusted land brokerage built on documented verification.
@@ -50,8 +50,9 @@ export function AboutPage() {
       </section>
 
       {/* Services */}
-      <section className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20">
-        <div className="max-w-2xl mb-10">
+      <section className="full-width-section py-16 lg:py-20">
+        <div className="page-container">
+        <div className="max-w-4xl mb-10">
           <p className="text-xs font-medium text-[#0F766E] mb-1.5">What We Do</p>
           <h2 className="font-display text-3xl font-medium text-[#0C2D6B] tracking-tight">
             Advisory &amp; Verification Services
@@ -66,12 +67,13 @@ export function AboutPage() {
             </div>
           ))}
         </div>
+        </div>
       </section>
 
       {/* Business Values */}
-      <section className="bg-white border-y border-[#E7E0D8]">
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20">
-          <div className="max-w-2xl mb-10">
+      <section className="full-width-section bg-white border-y border-[#E7E0D8]">
+        <div className="page-container py-16 lg:py-20">
+          <div className="max-w-4xl mb-10">
             <p className="text-xs font-medium text-[#0F766E] mb-1.5">Operating Principles</p>
             <h2 className="font-display text-3xl font-medium text-[#0C2D6B] tracking-tight">
               Our Core Values
@@ -90,7 +92,8 @@ export function AboutPage() {
       </section>
 
       {/* Why Choose Us & CTA */}
-      <section className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20">
+      <section className="full-width-section py-16 lg:py-20">
+        <div className="page-container">
         <h2 className="font-display text-3xl font-medium text-[#0C2D6B] tracking-tight mb-8">
           Why Customers Choose {displayBrandName}
         </h2>
@@ -127,6 +130,7 @@ export function AboutPage() {
               <span>Contact Us</span>
             </Link>
           </div>
+        </div>
         </div>
       </section>
     </div>

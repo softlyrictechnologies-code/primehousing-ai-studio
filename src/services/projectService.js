@@ -2,6 +2,14 @@ import { collection, doc, getDoc, getDocs, query, where } from 'firebase/firesto
 import { db } from '../firebase';
 import { INITIAL_THANGARAJ_CITY_PROJECT, createEmptyNearbyPlaces } from '../data/initialProjects';
 import { formatFirebaseError, toIsoString } from './firebaseUtils';
+import {
+  OFFICIAL_CONTACT_ADDRESS,
+  OFFICIAL_CONTACT_EMAIL,
+  OFFICIAL_CONTACT_PHONE,
+  isLegacyContactAddress,
+  isLegacyContactEmail,
+  isLegacyContactPhone,
+} from './publicSiteContent';
 import { normalizeProjectAmenity } from '../utils/amenityImageResolver';
 
 export const PROJECTS_COLLECTION = 'projects';
@@ -264,9 +272,24 @@ export function mapProjectDoc(docSnap) {
       ogImage: seoObj.ogImage || '',
       ogImageAlt: seoObj.ogImageAlt || '',
     },
-    contactPhone: data.contactPhone || '',
-    contactEmail: data.contactEmail || '',
-    contactAddress: data.contactAddress || '',
+    contactPhone:
+      typeof data.contactPhone === 'string' && data.contactPhone.trim()
+        ? isLegacyContactPhone(data.contactPhone)
+          ? OFFICIAL_CONTACT_PHONE
+          : data.contactPhone.trim()
+        : '',
+    contactEmail:
+      typeof data.contactEmail === 'string' && data.contactEmail.trim()
+        ? isLegacyContactEmail(data.contactEmail)
+          ? OFFICIAL_CONTACT_EMAIL
+          : data.contactEmail.trim()
+        : '',
+    contactAddress:
+      typeof data.contactAddress === 'string' && data.contactAddress.trim()
+        ? isLegacyContactAddress(data.contactAddress)
+          ? OFFICIAL_CONTACT_ADDRESS
+          : data.contactAddress.trim()
+        : '',
     plotViewUrl: data.plotViewUrl || '',
     editPermissions: normalizeProjectEditPermissions(data.editPermissions || raw?.editPermissions),
     createdAt: toIsoString(data.createdAt || raw?.createdAt),

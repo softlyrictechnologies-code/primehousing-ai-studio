@@ -55,7 +55,7 @@ export function ProjectDetailsPage() {
 
   if (loading) {
     return (
-      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-6">
+      <div className="page-container py-12 space-y-6">
         <div className="h-64 rounded-xl bg-white border border-[#E7E0D8] animate-pulse" />
         <div className="h-96 rounded-xl bg-white border border-[#E7E0D8] animate-pulse" />
       </div>

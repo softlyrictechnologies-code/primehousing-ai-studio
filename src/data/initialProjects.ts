@@ -73,8 +73,8 @@ export function createEmptyProject(): Omit<Project, 'id' | 'createdAt' | 'update
       ogImageAlt: '',
     },
     contactPhone: '',
-    contactEmail: '',
-    contactAddress: '',
+    contactEmail: 'senthilprimehousing@gmail.com',
+    contactAddress: '13, Opp. Government Hospital, Alagesan Nagar, Chengalpattu, Tamil Nadu 603001.',
     plotViewUrl: '',
   };
 }
@@ -356,8 +356,8 @@ export const INITIAL_THANGARAJ_CITY_PROJECT: Project = {
     ogImageAlt: 'THANGARAJ CITY Main Entrance Arch at Chengalpattu – Kalpakkam Road',
   },
   contactPhone: '',
-  contactEmail: '',
-  contactAddress: '',
+  contactEmail: 'senthilprimehousing@gmail.com',
+  contactAddress: '13, Opp. Government Hospital, Alagesan Nagar, Chengalpattu, Tamil Nadu 603001.',
   createdAt: '2026-11-24T00:00:00.000Z',
   updatedAt: '2026-11-24T00:00:00.000Z',
   isInitialSeed: true,

@@ -182,8 +182,9 @@ export function ProjectDetailsTemplate({
   const safeTelHref = sanitizeTelHref(contactPhone);
   const safeMailtoHref = sanitizeMailtoHref(contactEmail);
   const safeGoogleMapsUrl = sanitizeSafeUrl(project.routeMap.googleMapsUrl);
+  const hasOfficeAddress = Boolean(project.contactAddress || siteContent?.contactAddress);
   const contactAddress =
-    project.contactAddress || project.address || project.location || siteContent?.contactAddress || '';
+    project.contactAddress || siteContent?.contactAddress || project.address || project.location || '';
 
   const mainEntrance = project.images.entranceImage?.url ? project.images.entranceImage : null;
   const siteImg1 = project.images.siteImage1?.url ? project.images.siteImage1 : null;
@@ -528,7 +529,7 @@ export function ProjectDetailsTemplate({
           backgroundSize: 'cover',
         }}
       >
-        <div className="w-[min(1160px,90%)] mx-auto py-16 sm:py-20 pb-24 relative z-10">
+        <div className="page-container py-16 sm:py-20 pb-24 relative z-10">
           {!isPreview && (
             <div className="mb-6">
               <Link
@@ -565,13 +566,13 @@ export function ProjectDetailsTemplate({
           </h1>
 
           {project.shortDescription && (
-            <p className="text-[#E2E8F0] max-w-[560px] text-[15px] leading-[1.75]">
+            <p className="text-[#E2E8F0] max-w-3xl text-[15px] leading-[1.75]">
               {project.shortDescription}
             </p>
           )}
 
           {(project.location || project.address) && (
-            <div className="flex items-start gap-2.5 text-[13px] text-[#E2E8F0] my-5 max-w-[600px]">
+            <div className="flex items-start gap-2.5 text-[13px] text-[#E2E8F0] my-5 max-w-3xl">
               <MapPin className="w-4 h-4 text-[#F47C1C] shrink-0 mt-0.5" />
               <span>{project.location || project.address}</span>
             </div>
@@ -638,16 +639,18 @@ export function ProjectDetailsTemplate({
           </div>
         </div>
 
-        <div className="absolute bottom-5 left-[5%] right-[5%] flex justify-between items-center text-[10px] tracking-[1.7px] text-[#CBD5E1] z-10">
-          <span>{project.approvalType ? `${project.approvalType.toUpperCase()} PROJECT` : '01 / FEATURED PROJECT'}</span>
-          <span>PRIME HOUSING &amp; PROPERTIES</span>
+        <div className="absolute bottom-5 inset-x-0 z-10">
+          <div className="page-container flex justify-between items-center text-[10px] tracking-[1.7px] text-[#CBD5E1]">
+            <span>{project.approvalType ? `${project.approvalType.toUpperCase()} PROJECT` : '01 / FEATURED PROJECT'}</span>
+            <span>PRIME HOUSING &amp; PROPERTIES</span>
+          </div>
         </div>
       </section>
 
       {/* STICKY PROJECT SECTION JUMP STRIP */}
       {navAnchorLinks.length > 0 && (
         <div className="bg-white border-b border-[#E7E0D8]">
-          <div className="w-[min(1160px,90%)] mx-auto flex items-center gap-7 overflow-x-auto py-3.5">
+          <div className="page-container flex items-center gap-7 overflow-x-auto py-3.5">
             {navAnchorLinks.map((item) => (
               <a
                 key={item.href}
@@ -665,7 +668,7 @@ export function ProjectDetailsTemplate({
       {quickItems.length > 0 && (
         <section className="py-7 border-b border-[#E7E0D8] bg-white">
           <div
-            className={`w-[min(1160px,90%)] mx-auto grid grid-cols-2 ${
+            className={`page-container grid grid-cols-2 ${
               quickItems.length >= 4
                 ? 'md:grid-cols-4'
                 : quickItems.length === 3
@@ -706,7 +709,7 @@ export function ProjectDetailsTemplate({
       {/* 3. PROJECT OVERVIEW SPLIT SECTION */}
       {(project.fullDescription || project.overviewParagraphs.length > 0 || overviewVisual) && (
         <section id="overview" className="py-16 sm:py-[90px] bg-white">
-          <div className="w-[min(1160px,90%)] mx-auto grid grid-cols-1 md:grid-cols-2 gap-10 lg:gap-16 items-center">
+          <div className="page-container grid grid-cols-1 md:grid-cols-2 gap-10 lg:gap-16 items-center">
             {overviewVisual && sanitizeImageUrl(overviewVisual.url) && (
               <div className="relative">
                 <button
@@ -722,7 +725,7 @@ export function ProjectDetailsTemplate({
                   />
                 </button>
                 {(project.totalPlots || project.availablePlots || project.approvalType) && (
-                  <div className="absolute right-2 sm:-right-4 bottom-6 bg-[#071A40] text-white px-7 py-5 border-b-4 border-[#F47C1C] shadow-xl">
+                  <div className="absolute right-3 sm:right-4 bottom-6 bg-[#071A40] text-white px-7 py-5 border-b-4 border-[#F47C1C] shadow-xl">
                     <b
                       style={HEADING_FONT}
                       className="block text-[28px] sm:text-[34px] font-extrabold text-[#F47C1C] leading-none"
@@ -809,7 +812,7 @@ export function ProjectDetailsTemplate({
       {/* 4. PROJECT AT A GLANCE (DEEP PLUM STATS) */}
       {glanceCards.length > 0 && (
         <section className="py-16 sm:py-[90px] bg-[#071A40] text-white">
-          <div className="w-[min(1160px,90%)] mx-auto">
+          <div className="page-container">
             <div className="text-center">
               <span className="block text-[11px] tracking-[2px] font-bold text-[#F47C1C] uppercase mb-4">
                 PROJECT AT A GLANCE
@@ -859,7 +862,7 @@ export function ProjectDetailsTemplate({
       {/* 5. AMENITIES CARDS (LIGHT CANVAS) */}
       {project.amenities.length > 0 && (
         <section id="amenities" className="py-16 sm:py-[90px] bg-[#FFF8F1]">
-          <div className="w-[min(1160px,90%)] mx-auto">
+          <div className="page-container">
             <span className="block text-[11px] tracking-[2px] font-bold text-[#0F766E] uppercase mb-4">
               DESIGNED FOR BETTER LIVING
             </span>
@@ -885,7 +888,7 @@ export function ProjectDetailsTemplate({
       {/* 6. WHY CHOOSE THIS PROJECT (WHITE SPLIT WITH NUMBERED LIST) */}
       {whyItems.length > 0 && (
         <section className="py-16 sm:py-[90px] bg-white">
-          <div className="w-[min(1160px,90%)] mx-auto grid grid-cols-1 md:grid-cols-2 gap-10 lg:gap-16 items-center">
+          <div className="page-container grid grid-cols-1 md:grid-cols-2 gap-10 lg:gap-16 items-center">
             <div className={whySectionVisual ? '' : 'md:col-span-2 max-w-3xl'}>
               <span className="block text-[11px] tracking-[2px] font-bold text-[#0F766E] uppercase mb-4">
                 THE PRIME ADVANTAGE
@@ -945,7 +948,7 @@ export function ProjectDetailsTemplate({
       {/* 7. PRICING & PLOT DETAILS */}
       {(hasPricing || hasPlotDetails) && (
         <section id="pricing" className="py-16 sm:py-[90px] bg-[#FFF8F1]">
-          <div className="w-[min(1160px,90%)] mx-auto grid grid-cols-1 md:grid-cols-2 gap-10 lg:gap-16 items-center">
+          <div className="page-container grid grid-cols-1 md:grid-cols-2 gap-10 lg:gap-16 items-center">
             <div>
               <span className="block text-[11px] tracking-[2px] font-bold text-[#0F766E] uppercase mb-4">
                 PLOT DETAILS &amp; PRICING
@@ -1070,7 +1073,7 @@ export function ProjectDetailsTemplate({
       {/* 8. LOCATION ADVANTAGES, GOOGLE MAPS, ROUTE MAP & QR CODE (DEEP PLUM) */}
       {hasLocationSection && (
         <section id="location" className="py-16 sm:py-[90px] bg-[#071A40] text-white">
-          <div className="w-[min(1160px,90%)] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+          <div className="page-container grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
             <div className="lg:col-span-5">
               <span className="block text-[11px] tracking-[2px] font-bold text-[#F47C1C] uppercase mb-4">
                 LOCATION ADVANTAGE &amp; ROUTE MAP
@@ -1215,7 +1218,7 @@ export function ProjectDetailsTemplate({
       {/* 10. LAYOUT PLAN, KEY PLAN & PROJECT DOCUMENTS */}
       {hasDocuments && (
         <section id="plans" className="py-16 sm:py-[90px] bg-[#FFF8F1]">
-          <div className="w-[min(1160px,90%)] mx-auto space-y-10">
+          <div className="page-container space-y-10">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-10 lg:gap-16 items-center">
               <div>
                 <span className="block text-[11px] tracking-[2px] font-bold text-[#0F766E] uppercase mb-4">
@@ -1346,7 +1349,7 @@ export function ProjectDetailsTemplate({
       {/* 11. PROJECT GALLERY (MAIN ENTRANCE + SITE 1 + SITE 2 + ADDITIONAL GALLERY) */}
       {combinedGalleryFigures.length > 0 && (
         <section id="gallery" className="py-16 sm:py-[90px] bg-white">
-          <div className="w-[min(1160px,90%)] mx-auto">
+          <div className="page-container">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
               <div>
                 <span className="block text-[11px] tracking-[2px] font-bold text-[#0F766E] uppercase mb-3">
@@ -1431,7 +1434,7 @@ export function ProjectDetailsTemplate({
 
       {/* 12. ENQUIRY FORM & ADVISORY CONTACT SECTION (DEEP PLUM) */}
       <section id="enquiry" className="py-16 sm:py-[90px] bg-[#071A40] text-white">
-        <div className="w-[min(1160px,90%)] mx-auto grid grid-cols-1 md:grid-cols-2 gap-10 lg:gap-16 items-start">
+        <div className="page-container grid grid-cols-1 md:grid-cols-2 gap-10 lg:gap-16 items-start">
           <div>
             <span className="block text-[11px] tracking-[2px] font-bold text-[#F47C1C] uppercase mb-4">
               LET&apos;S FIND YOUR DREAM PLOT
@@ -1515,7 +1518,7 @@ export function ProjectDetailsTemplate({
                   </span>
                   <div>
                     <small className="block text-[10px] tracking-[1px] text-[#CBD5E1] uppercase">
-                      SITE LOCATION
+                      {hasOfficeAddress ? 'OFFICE ADDRESS' : 'SITE LOCATION'}
                     </small>
                     <strong className="text-xs sm:text-sm font-medium text-[#E2E8F0] leading-relaxed">
                       {contactAddress}

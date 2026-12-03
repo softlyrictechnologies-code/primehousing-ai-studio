@@ -247,7 +247,7 @@ export function AdminContentPage() {
   };
 
   return (
-    <div className="max-w-4xl space-y-6">
+    <div className="max-w-6xl space-y-6">
       <div>
         <h1 className="font-display text-2xl sm:text-3xl font-medium text-[#1F2937]">
           Website Content Management
@@ -455,7 +455,7 @@ export function AdminContentPage() {
                   clearFieldError('contactPhone');
                 }}
                 onBlur={() => handleFieldBlur('contactPhone')}
-                placeholder="+91 98765 43210"
+                placeholder="+91 90424 61234"
                 aria-invalid={Boolean(fieldErrors.contactPhone)}
                 className={`w-full px-3 py-2 text-sm border rounded-lg focus:outline-none ${
                   fieldErrors.contactPhone
@@ -483,7 +483,7 @@ export function AdminContentPage() {
                   clearFieldError('contactEmail');
                 }}
                 onBlur={() => handleFieldBlur('contactEmail')}
-                placeholder="name@example.com"
+                placeholder="senthilprimehousing@gmail.com"
                 aria-invalid={Boolean(fieldErrors.contactEmail)}
                 aria-describedby={fieldErrors.contactEmail ? 'wc-contact-email-error' : undefined}
                 className={`w-full px-3 py-2 text-sm border rounded-lg focus:outline-none ${
@@ -513,6 +513,7 @@ export function AdminContentPage() {
                   clearFieldError('contactAddress');
                 }}
                 onBlur={() => handleFieldBlur('contactAddress')}
+                placeholder="13, Opp. Government Hospital, Alagesan Nagar, Chengalpattu, Tamil Nadu 603001."
                 aria-invalid={Boolean(fieldErrors.contactAddress)}
                 className={`w-full px-3 py-2 text-sm border rounded-lg focus:outline-none ${
                   fieldErrors.contactAddress
