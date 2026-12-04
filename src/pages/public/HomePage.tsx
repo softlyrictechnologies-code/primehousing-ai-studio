@@ -44,11 +44,7 @@ export function HomePage() {
   const [enquireProperty, setEnquireProperty] = useState<Property | null>(null);
 
   useEffect(() => {
-    const brandName =
-      !content.companyName || /^(prime housing|verdeland estates?)$/i.test(content.companyName.trim())
-        ? 'PRIME HOUSING'
-        : content.companyName;
-    document.title = `${brandName} — Verified Land & Property Listings`;
+    document.title = 'PRIME HOUSING & PROPERTIES | Your Trusted Real Estate Partner';
   }, [content.companyName]);
 
   useEffect(() => {
@@ -369,27 +365,39 @@ export function HomePage() {
       {/* 5. About & Why Choose Us */}
       <section className="full-width-section bg-white border-t border-[#E7E0D8]">
         <div className="page-container py-16 lg:py-20">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start mb-14">
-            <div className="lg:col-span-5">
-              <Eyebrow className="mb-2">About {content.companyName}</Eyebrow>
-              <h2 className="font-display text-3xl font-medium text-[#0C2D6B] tracking-tight mb-6">
-                Built on verified deeds, clear boundaries, and direct counsel.
-              </h2>
-              <Link
-                to="/about"
-                className="group inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-[#0C2D6B] bg-white border border-[#0C2D6B] hover:bg-[#EEF3FA] rounded-lg transition-colors"
-              >
-                <span>Read Our Story</span>
-                <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" />
-              </Link>
-            </div>
-            <div className="lg:col-span-7 space-y-4">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center mb-14">
+            <div className="lg:col-span-7 space-y-5">
+              <div>
+                <Eyebrow className="mb-2">About {content.companyName}</Eyebrow>
+                <h2 className="font-display text-3xl font-medium text-[#0C2D6B] tracking-tight">
+                  Built on verified deeds, clear boundaries, and direct counsel.
+                </h2>
+              </div>
               {content.aboutIntro && (
                 <p className="text-base text-[#374151] leading-relaxed">{content.aboutIntro}</p>
               )}
               {content.aboutBackground && (
                 <p className="text-sm text-[#4B5563] leading-relaxed">{content.aboutBackground}</p>
               )}
+              <div className="pt-1">
+                <Link
+                  to="/about"
+                  className="group inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-[#0C2D6B] bg-white border border-[#0C2D6B] hover:bg-[#EEF3FA] rounded-lg transition-colors"
+                >
+                  <span>Read Our Story</span>
+                  <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+                </Link>
+              </div>
+            </div>
+            <div className="lg:col-span-5 flex justify-center lg:justify-end">
+              <div className="w-full max-w-[400px] rounded-xl overflow-hidden border border-[#E7E0D8] bg-[#FFF8F1] shadow-sm">
+                <img
+                  src="/assets/aistudio/image_3908e8ab.png"
+                  alt="PRIME HOUSING & PROPERTIES — DTCP Approved Plots in Chengalpattu"
+                  loading="lazy"
+                  className="w-full h-auto block object-contain"
+                />
+              </div>
             </div>
           </div>
 

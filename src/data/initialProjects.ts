@@ -311,7 +311,13 @@ export const INITIAL_THANGARAJ_CITY_PROJECT: Project = {
       altText: 'THANGARAJ CITY main entrance gate and internal paved road',
       title: 'Main Project Entrance Image',
     },
-    siteImage1: null,
+    siteImage1: {
+      url: '/assets/aistudio/image_9f639460.png',
+      caption: 'THANGARAJ CITY — DTCP Approved Villa Plots at Nenmeli, Chengalpattu',
+      altText:
+        'THANGARAJ CITY by PRIME HOUSING & PROPERTIES promotional flyer featuring DTCP Approved Layout at Nenmeli, Chengalpattu, starting price ₹28 Lakhs onwards, black top roads, street lights, groundwater, and clear legal documents',
+      title: 'THANGARAJ CITY Project Highlights',
+    },
     siteImage2: null,
     gallery: [],
   },

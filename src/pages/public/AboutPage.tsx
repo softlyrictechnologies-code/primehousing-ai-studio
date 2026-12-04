@@ -72,18 +72,18 @@ export function AboutPage() {
         <div className="page-container py-14 lg:py-20">
           <Breadcrumb items={[{ label: 'Home', to: '/' }, { label: 'About Us' }]} />
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start animate-fade-up">
-            <div className="lg:col-span-5">
-              <Eyebrow className="mb-2">PRIME HOUSING &amp; PROPERTIES</Eyebrow>
-              <h1 className="font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-medium text-[#0C2D6B] tracking-tight leading-[1.12] text-balance">
-                About PRIME HOUSING &amp; PROPERTIES
-              </h1>
-              <p className="mt-4 text-base sm:text-lg italic font-medium text-[#0F766E] leading-relaxed">
-                Building Trust. Finding the Right Land. Creating Better Opportunities.
-              </p>
-            </div>
-
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center animate-fade-up">
             <div className="lg:col-span-7 space-y-5">
+              <div>
+                <Eyebrow className="mb-2">PRIME HOUSING &amp; PROPERTIES</Eyebrow>
+                <h1 className="font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-medium text-[#0C2D6B] tracking-tight leading-[1.12] text-balance">
+                  About PRIME HOUSING &amp; PROPERTIES
+                </h1>
+                <p className="mt-4 text-base sm:text-lg italic font-medium text-[#0F766E] leading-relaxed">
+                  Building Trust. Finding the Right Land. Creating Better Opportunities.
+                </p>
+              </div>
+
               <p className="text-base sm:text-lg text-[#374151] leading-relaxed">
                 Welcome to <strong className="font-semibold text-[#0C2D6B]">PRIME HOUSING &amp; PROPERTIES</strong>, your destination for land and property opportunities. We aim to make the property search process simple, transparent, and convenient by helping customers explore suitable properties based on their needs and preferences.
               </p>
@@ -105,6 +105,16 @@ export function AboutPage() {
                 >
                   Contact Us
                 </Link>
+              </div>
+            </div>
+
+            <div className="lg:col-span-5 flex justify-center lg:justify-end">
+              <div className="w-full max-w-[420px] rounded-xl overflow-hidden border border-[#E7E0D8] bg-[#FFF8F1] shadow-sm">
+                <img
+                  src="/assets/aistudio/image_3908e8ab.png"
+                  alt="PRIME HOUSING & PROPERTIES — DTCP Approved Plots in Chengalpattu"
+                  className="w-full h-auto block object-contain"
+                />
               </div>
             </div>
           </div>

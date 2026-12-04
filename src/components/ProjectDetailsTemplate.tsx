@@ -186,8 +186,24 @@ export function ProjectDetailsTemplate({
   const contactAddress =
     project.contactAddress || siteContent?.contactAddress || project.address || project.location || '';
 
+  const isThangarajCity =
+    project.slug?.toLowerCase() === 'thangaraj-city' ||
+    project.id?.toLowerCase() === 'thangaraj-city';
+
+  const thangarajPromotionalAsset: ProjectImageAsset = {
+    url: '/assets/aistudio/image_9f639460.png',
+    caption: 'THANGARAJ CITY — DTCP Approved Villa Plots at Nenmeli, Chengalpattu',
+    altText:
+      'THANGARAJ CITY by PRIME HOUSING & PROPERTIES promotional flyer featuring DTCP Approved Layout at Nenmeli, Chengalpattu, starting price ₹28 Lakhs onwards, black top roads, street lights, groundwater, and clear legal documents',
+    title: 'THANGARAJ CITY Project Highlights',
+  };
+
   const mainEntrance = project.images.entranceImage?.url ? project.images.entranceImage : null;
-  const siteImg1 = project.images.siteImage1?.url ? project.images.siteImage1 : null;
+  const siteImg1 = project.images.siteImage1?.url
+    ? project.images.siteImage1
+    : isThangarajCity
+    ? thangarajPromotionalAsset
+    : null;
   const siteImg2 = project.images.siteImage2?.url ? project.images.siteImage2 : null;
   const heroBgUrl = sanitizeCssBackgroundUrl(project.images.heroImage?.url || mainEntrance?.url || '');
 
@@ -931,20 +947,51 @@ export function ProjectDetailsTemplate({
               </div>
             </div>
 
-            {whySectionVisual && sanitizeImageUrl(whySectionVisual.url) && (
-              <button
-                type="button"
-                onClick={() => openImageLightbox(whySectionVisual, project.name)}
-                className="block w-full overflow-hidden rounded-[4px] group"
-              >
-                <img
-                  src={sanitizeImageUrl(whySectionVisual.url)}
-                  alt={whySectionVisual.altText || whySectionVisual.caption || project.name}
-                  referrerPolicy="no-referrer"
-                  className="w-full h-[340px] sm:h-[500px] object-cover transition-transform duration-300 group-hover:scale-[1.02]"
-                />
-              </button>
-            )}
+            {whySectionVisual && sanitizeImageUrl(whySectionVisual.url) && (() => {
+              const isPromoPoster = whySectionVisual.url.includes('image_9f639460.png');
+              if (isPromoPoster) {
+                return (
+                  <div className="flex justify-center md:justify-end">
+                    <button
+                      type="button"
+                      onClick={() => openImageLightbox(whySectionVisual, project.name)}
+                      className="group w-full max-w-[520px] rounded-xl overflow-hidden border border-[#E7E0D8] bg-[#FFF8F1] shadow-sm text-left transition-all hover:shadow-md"
+                    >
+                      <img
+                        src={sanitizeImageUrl(whySectionVisual.url)}
+                        alt={whySectionVisual.altText || whySectionVisual.caption || project.name}
+                        referrerPolicy="no-referrer"
+                        className="w-full h-auto block object-contain transition-transform duration-300 group-hover:scale-[1.01]"
+                      />
+                      <div className="px-4 py-2.5 bg-white border-t border-[#E7E0D8] flex items-center justify-between gap-2 text-xs">
+                        <span className="font-semibold text-[#0C2D6B] truncate">
+                          {whySectionVisual.title || whySectionVisual.caption || project.name}
+                        </span>
+                        <span className="inline-flex items-center gap-1 text-[#0F766E] font-semibold shrink-0">
+                          <Maximize2 className="w-3.5 h-3.5" />
+                          <span>Enlarge</span>
+                        </span>
+                      </div>
+                    </button>
+                  </div>
+                );
+              }
+
+              return (
+                <button
+                  type="button"
+                  onClick={() => openImageLightbox(whySectionVisual, project.name)}
+                  className="block w-full overflow-hidden rounded-[4px] group"
+                >
+                  <img
+                    src={sanitizeImageUrl(whySectionVisual.url)}
+                    alt={whySectionVisual.altText || whySectionVisual.caption || project.name}
+                    referrerPolicy="no-referrer"
+                    className="w-full h-[340px] sm:h-[500px] object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                  />
+                </button>
+              );
+            })()}
           </div>
         </section>
       )}
@@ -1376,12 +1423,15 @@ export function ProjectDetailsTemplate({
                 {combinedGalleryFigures.map((item, idx) => {
                   const safeImgUrl = sanitizeImageUrl(item.asset.url);
                   if (!safeImgUrl) return null;
+                  const isPromoPoster = item.asset.url.includes('image_9f639460.png');
                   return (
                   <button
                     key={`${item.asset.url}-${idx}`}
                     type="button"
                     onClick={() => openImageLightbox(item.asset, item.label)}
-                    className={`group relative overflow-hidden bg-[#071A40] text-left ${
+                    className={`group relative overflow-hidden ${
+                      isPromoPoster ? 'bg-[#FFF8F1] border border-[#E7E0D8]' : 'bg-[#071A40]'
+                    } text-left ${
                       idx === 0 ? 'sm:col-span-2 lg:col-span-1 lg:row-span-2' : ''
                     }`}
                   >
@@ -1389,10 +1439,12 @@ export function ProjectDetailsTemplate({
                       src={safeImgUrl}
                       alt={item.asset.altText || item.label}
                       referrerPolicy="no-referrer"
-                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      className={`w-full h-full ${
+                        isPromoPoster ? 'object-contain p-2' : 'object-cover'
+                      } transition-transform duration-500 group-hover:scale-105`}
                     />
-                    <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/75 to-transparent" />
-                    <span className="absolute bottom-3.5 left-4 right-4 text-white text-xs font-bold flex items-center justify-between gap-2">
+                    <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/80 to-transparent" />
+                    <span className="absolute bottom-3 left-4 right-4 text-white text-xs font-bold flex items-center justify-between gap-2">
                       <span className="truncate">{item.label}</span>
                       <Maximize2 className="w-3.5 h-3.5 shrink-0 opacity-85" />
                     </span>
@@ -1409,24 +1461,48 @@ export function ProjectDetailsTemplate({
                 {combinedGalleryFigures.map((item, idx) => {
                   const safeImgUrl = sanitizeImageUrl(item.asset.url);
                   if (!safeImgUrl) return null;
+                  const isPromoPoster = item.asset.url.includes('image_9f639460.png');
                   return (
                   <button
                     key={`${item.asset.url}-${idx}`}
                     type="button"
                     onClick={() => openImageLightbox(item.asset, item.label)}
-                    className="group relative overflow-hidden bg-[#071A40] text-left aspect-[16/10]"
+                    className={`group relative overflow-hidden ${
+                      isPromoPoster
+                        ? 'bg-[#FFF8F1] border border-[#E7E0D8] flex flex-col justify-between aspect-[4/3]'
+                        : 'bg-[#071A40] aspect-[4/3]'
+                    } text-left`}
                   >
-                    <img
-                      src={safeImgUrl}
-                      alt={item.asset.altText || item.label}
-                      referrerPolicy="no-referrer"
-                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                    />
-                    <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/75 to-transparent" />
-                    <span className="absolute bottom-3.5 left-4 right-4 text-white text-xs font-bold flex items-center justify-between gap-2">
-                      <span className="truncate">{item.label}</span>
-                      <Maximize2 className="w-3.5 h-3.5 shrink-0 opacity-85" />
-                    </span>
+                    {isPromoPoster ? (
+                      <>
+                        <div className="flex-1 min-h-0 w-full p-2 flex items-center justify-center">
+                          <img
+                            src={safeImgUrl}
+                            alt={item.asset.altText || item.label}
+                            referrerPolicy="no-referrer"
+                            className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-[1.02]"
+                          />
+                        </div>
+                        <div className="w-full px-4 py-2.5 bg-[#071A40] text-white text-xs font-bold flex items-center justify-between gap-2 shrink-0">
+                          <span className="truncate">{item.label}</span>
+                          <Maximize2 className="w-3.5 h-3.5 shrink-0 text-[#F47C1C]" />
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        <img
+                          src={safeImgUrl}
+                          alt={item.asset.altText || item.label}
+                          referrerPolicy="no-referrer"
+                          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        />
+                        <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/75 to-transparent" />
+                        <span className="absolute bottom-3.5 left-4 right-4 text-white text-xs font-bold flex items-center justify-between gap-2">
+                          <span className="truncate">{item.label}</span>
+                          <Maximize2 className="w-3.5 h-3.5 shrink-0 opacity-85" />
+                        </span>
+                      </>
+                    )}
                   </button>
                   );
                 })}

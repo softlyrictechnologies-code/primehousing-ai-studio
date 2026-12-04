@@ -1,14 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Prime Housing">
-  <defs>
-    <linearGradient id="phGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#071A40" />
-      <stop offset="100%" stop-color="#0C2D6B" />
-    </linearGradient>
-  </defs>
-  <rect width="64" height="64" rx="14" fill="url(#phGrad)" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="PRIME HOUSING &amp; PROPERTIES">
+  <rect x="1.5" y="1.5" width="61" height="61" rx="11" fill="#FFFFFF" stroke="#E7E0D8" stroke-width="1.25" />
+  <!-- Official PRIME HOUSING orange house outline (#F4811E) -->
   <path
-    d="M32 14L13 30h6v18h26V30h6L32 14zm0 6.2L41 28v15H23V28l9-7.8z"
-    fill="#FFFFFF"
+    d="M52.8 22.0 L37.9 9.7 Q36.0 8.1 34.1 9.7 L11.5 28.4 Q9.4 30.2 11.8 31.8 Q12.6 32.3 14.0 32.3 L17.2 32.3 L17.2 50.6 Q17.2 55.4 22.0 55.4 L51.4 55.4"
+    fill="none"
+    stroke="#F4811E"
+    stroke-width="3.0"
+    stroke-linecap="round"
+    stroke-linejoin="round"
   />
-  <rect x="28" y="33" width="8" height="10" rx="1" fill="#F47C1C" />
+  <!-- Official PRIME bold plum 'P' (#9F0264) -->
+  <path
+    fill="#9F0264"
+    fill-rule="evenodd"
+    d="M26.8 26.2 L35.2 26.2 C39.9 26.2 42.6 28.7 42.6 32.8 C42.6 37.0 39.8 39.5 35.0 39.5 L31.1 39.5 L31.1 47.4 L26.8 47.4 Z M31.1 29.7 L31.1 36.0 L34.6 36.0 C37.0 36.0 38.2 34.8 38.2 32.8 C38.2 30.9 37.0 29.7 34.6 29.7 Z"
+  />
 </svg>
