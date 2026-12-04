@@ -211,16 +211,6 @@ export function ProjectDetailsTemplate({
     (img) => img && img.url && img.visible !== false
   );
 
-  const combinedGalleryFigures: { asset: ProjectImageAsset; label: string }[] = [
-    ...(mainEntrance ? [{ asset: mainEntrance, label: mainEntrance.caption || 'Main Project Entrance' }] : []),
-    ...(siteImg1 ? [{ asset: siteImg1, label: siteImg1.caption || 'Project Site View 1' }] : []),
-    ...(siteImg2 ? [{ asset: siteImg2, label: siteImg2.caption || 'Project Site View 2' }] : []),
-    ...visibleGallery.map((g, idx) => ({
-      asset: g,
-      label: g.caption || g.description || g.title || `${project.name} View ${idx + 1}`,
-    })),
-  ];
-
   const overviewVisual =
     mainEntrance || siteImg1 || siteImg2 || project.images.heroImage || visibleGallery[0] || null;
   const whySectionVisual =
@@ -505,7 +495,6 @@ export function ProjectDetailsTemplate({
     (hasPricing || hasPlotDetails) && { href: '#pricing', label: 'Pricing' },
     hasLocationSection && { href: '#location', label: 'Location & Map' },
     hasDocuments && { href: '#plans', label: 'Layout & Docs' },
-    combinedGalleryFigures.length > 0 && { href: '#gallery', label: 'Gallery' },
     { href: '#enquiry', label: 'Enquiry' },
   ].filter(Boolean) as { href: string; label: string }[];
 
@@ -1389,121 +1378,6 @@ export function ProjectDetailsTemplate({
                     </div>
                     <Download className="w-4 h-4 text-[#0C2D6B] shrink-0" />
                   </a>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-        </section>
-      )}
-
-      {/* 11. PROJECT GALLERY (MAIN ENTRANCE + SITE 1 + SITE 2 + ADDITIONAL GALLERY) */}
-      {combinedGalleryFigures.length > 0 && (
-        <section id="gallery" className="py-16 sm:py-[90px] bg-white">
-          <div className="page-container">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
-              <div>
-                <span className="block text-[11px] tracking-[2px] font-bold text-[#0F766E] uppercase mb-3">
-                  PROJECT GALLERY
-                </span>
-                <h2
-                  style={HEADING_FONT}
-                  className="text-[clamp(28px,4vw,44px)] font-extrabold tracking-[-1.2px] leading-[1.18] text-[#0C2D6B]"
-                >
-                  Take A Closer <span className="text-[#0F766E]">Look.</span>
-                </h2>
-              </div>
-              <p className="text-[13px] text-[#4B5563]">
-                Click any project image to view full resolution.
-              </p>
-            </div>
-
-            {combinedGalleryFigures.length >= 3 ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr] auto-rows-[210px] sm:auto-rows-[220px] gap-3">
-                {combinedGalleryFigures.map((item, idx) => {
-                  const safeImgUrl = sanitizeImageUrl(item.asset.url);
-                  if (!safeImgUrl) return null;
-                  const isPromoPoster = item.asset.url.includes('image_9f639460.png');
-                  return (
-                  <button
-                    key={`${item.asset.url}-${idx}`}
-                    type="button"
-                    onClick={() => openImageLightbox(item.asset, item.label)}
-                    className={`group relative overflow-hidden ${
-                      isPromoPoster ? 'bg-[#FFF8F1] border border-[#E7E0D8]' : 'bg-[#071A40]'
-                    } text-left ${
-                      idx === 0 ? 'sm:col-span-2 lg:col-span-1 lg:row-span-2' : ''
-                    }`}
-                  >
-                    <img
-                      src={safeImgUrl}
-                      alt={item.asset.altText || item.label}
-                      referrerPolicy="no-referrer"
-                      className={`w-full h-full ${
-                        isPromoPoster ? 'object-contain p-2' : 'object-cover'
-                      } transition-transform duration-500 group-hover:scale-105`}
-                    />
-                    <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/80 to-transparent" />
-                    <span className="absolute bottom-3 left-4 right-4 text-white text-xs font-bold flex items-center justify-between gap-2">
-                      <span className="truncate">{item.label}</span>
-                      <Maximize2 className="w-3.5 h-3.5 shrink-0 opacity-85" />
-                    </span>
-                  </button>
-                  );
-                })}
-              </div>
-            ) : (
-              <div
-                className={`grid grid-cols-1 ${
-                  combinedGalleryFigures.length === 2 ? 'md:grid-cols-2' : 'max-w-3xl'
-                } gap-4`}
-              >
-                {combinedGalleryFigures.map((item, idx) => {
-                  const safeImgUrl = sanitizeImageUrl(item.asset.url);
-                  if (!safeImgUrl) return null;
-                  const isPromoPoster = item.asset.url.includes('image_9f639460.png');
-                  return (
-                  <button
-                    key={`${item.asset.url}-${idx}`}
-                    type="button"
-                    onClick={() => openImageLightbox(item.asset, item.label)}
-                    className={`group relative overflow-hidden ${
-                      isPromoPoster
-                        ? 'bg-[#FFF8F1] border border-[#E7E0D8] flex flex-col justify-between aspect-[4/3]'
-                        : 'bg-[#071A40] aspect-[4/3]'
-                    } text-left`}
-                  >
-                    {isPromoPoster ? (
-                      <>
-                        <div className="flex-1 min-h-0 w-full p-2 flex items-center justify-center">
-                          <img
-                            src={safeImgUrl}
-                            alt={item.asset.altText || item.label}
-                            referrerPolicy="no-referrer"
-                            className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-[1.02]"
-                          />
-                        </div>
-                        <div className="w-full px-4 py-2.5 bg-[#071A40] text-white text-xs font-bold flex items-center justify-between gap-2 shrink-0">
-                          <span className="truncate">{item.label}</span>
-                          <Maximize2 className="w-3.5 h-3.5 shrink-0 text-[#F47C1C]" />
-                        </div>
-                      </>
-                    ) : (
-                      <>
-                        <img
-                          src={safeImgUrl}
-                          alt={item.asset.altText || item.label}
-                          referrerPolicy="no-referrer"
-                          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                        />
-                        <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/75 to-transparent" />
-                        <span className="absolute bottom-3.5 left-4 right-4 text-white text-xs font-bold flex items-center justify-between gap-2">
-                          <span className="truncate">{item.label}</span>
-                          <Maximize2 className="w-3.5 h-3.5 shrink-0 opacity-85" />
-                        </span>
-                      </>
-                    )}
-                  </button>
                   );
                 })}
               </div>
