@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { ChevronDown, ChevronRight, Mail, MapPin, Menu, Phone, X } from 'lucide-react';
 import { EMPTY_WEBSITE_CONTENT, getPublicSiteContent } from '../services/publicSiteContent';
@@ -25,6 +25,7 @@ export function PublicLayout() {
   const [content, setContent] = useState<WebsiteContent>(EMPTY_WEBSITE_CONTENT);
   const [publishedProjects, setPublishedProjects] = useState<Project[]>([]);
 
+  const dropdownRef = useRef<HTMLDivElement>(null);
   const location = useLocation();
   const displayBrandName =
     !content.companyName || /^(prime housing|verdeland estates?)$/i.test(content.companyName.trim())
@@ -36,6 +37,28 @@ export function PublicLayout() {
     setDesktopPropsOpen(false);
     setDesktopProjectsOpen(false);
   }, [location.pathname, location.search]);
+
+  useEffect(() => {
+    const handleOutsideClick = (e: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+        setDesktopPropsOpen(false);
+        setDesktopProjectsOpen(false);
+      }
+    };
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setDesktopPropsOpen(false);
+        setDesktopProjectsOpen(false);
+        setMobileMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutsideClick);
+    window.addEventListener('keydown', handleEscape);
+    return () => {
+      document.removeEventListener('mousedown', handleOutsideClick);
+      window.removeEventListener('keydown', handleEscape);
+    };
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -93,13 +116,14 @@ export function PublicLayout() {
           </Link>
 
           {/* Zone 2: Concise single-line navigation links with Properties dropdown */}
-          <nav className="hidden md:flex items-center gap-7">
+          <nav className="hidden md:flex items-center gap-7" aria-label="Main navigation">
             <NavLink to="/" end className={navLinkClass}>
               Home
             </NavLink>
 
-            {/* Properties Hover & Click Dropdown */}
+            {/* Properties Hover & Click Centered Dropdown */}
             <div
+              ref={dropdownRef}
               className="relative"
               onMouseEnter={() => setDesktopPropsOpen(true)}
               onMouseLeave={() => {
@@ -125,7 +149,7 @@ export function PublicLayout() {
                   aria-label="Toggle Properties menu"
                   aria-expanded={desktopPropsOpen}
                   onClick={() => setDesktopPropsOpen((prev) => !prev)}
-                  className="p-0.5 text-[#374151] hover:text-[#0C2D6B]"
+                  className="p-0.5 text-[#374151] hover:text-[#0C2D6B] cursor-pointer"
                 >
                   <ChevronDown
                     className={`w-3.5 h-3.5 transition-transform duration-150 ${
@@ -136,8 +160,8 @@ export function PublicLayout() {
               </div>
 
               {desktopPropsOpen && (
-                <div className="absolute left-0 top-full pt-2 w-56 z-50">
-                  <div className="bg-white border border-[#E7E0D8] rounded-xl shadow-lg py-1.5">
+                <div className="absolute left-1/2 -translate-x-1/2 top-full pt-2.5 w-56 z-50">
+                  <div className="bg-white border border-[#E7E0D8] rounded-xl shadow-[0_18px_40px_-12px_rgba(12,45,107,0.25)] py-1.5 animate-modal-in">
                     {/* Option 1: Projects (Nested Hover & Click Dropdown) */}
                     <div
                       className="relative"
@@ -148,7 +172,7 @@ export function PublicLayout() {
                         type="button"
                         onClick={() => setDesktopProjectsOpen((prev) => !prev)}
                         aria-expanded={desktopProjectsOpen}
-                        className="w-full px-4 py-2.5 text-left text-sm font-medium text-[#1F2937] hover:bg-[#FFF8F1] hover:text-[#0C2D6B] flex items-center justify-between gap-2 transition-colors"
+                        className="w-full px-4 py-2.5 text-left text-sm font-medium text-[#1F2937] hover:bg-[#FFF8F1] hover:text-[#0C2D6B] flex items-center justify-between gap-2 transition-colors cursor-pointer"
                       >
                         <span>Projects</span>
                         <ChevronRight className="w-4 h-4 text-[#0F766E]" />
@@ -156,7 +180,7 @@ export function PublicLayout() {
 
                       {desktopProjectsOpen && (
                         <div className="absolute left-full top-0 pl-1.5 w-64 z-50">
-                          <div className="bg-white border border-[#E7E0D8] rounded-xl shadow-lg py-1.5 max-h-80 overflow-y-auto">
+                          <div className="bg-white border border-[#E7E0D8] rounded-xl shadow-[0_18px_40px_-12px_rgba(12,45,107,0.25)] py-1.5 max-h-80 overflow-y-auto animate-modal-in">
                             {publishedProjects.length === 0 ? (
                               <div className="px-4 py-2.5 text-xs text-[#4B5563]">
                                 No published projects available
@@ -201,7 +225,7 @@ export function PublicLayout() {
           <div className="flex items-center gap-3 shrink-0">
             <Link
               to="/submit-land"
-              className="hidden sm:inline-flex items-center justify-center px-5 py-2.5 text-xs font-semibold text-[#1F2937] bg-[#F47C1C] hover:bg-[#DF6B0E] rounded-lg transition-colors whitespace-nowrap shrink-0"
+              className="hidden sm:inline-flex items-center justify-center h-11 px-5 text-sm font-semibold text-[#1F2937] bg-[#F47C1C] hover:bg-[#DF6B0E] active:scale-[0.98] rounded-lg transition-all whitespace-nowrap shrink-0"
             >
               Sell Your Plots
             </Link>
@@ -209,7 +233,7 @@ export function PublicLayout() {
               type="button"
               onClick={() => setMobileMenuOpen((prev) => !prev)}
               aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-              className="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-lg text-[#1F2937] hover:bg-[#FFF8F1]"
+              className="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-lg text-[#1F2937] hover:bg-[#FFF8F1] cursor-pointer"
             >
               {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
@@ -218,100 +242,109 @@ export function PublicLayout() {
 
         {/* Mobile Drawer */}
         {mobileMenuOpen && (
-          <div className="md:hidden bg-white border-b border-[#E7E0D8] py-4 max-h-[80vh] overflow-y-auto">
+          <div className="md:hidden bg-white border-b border-[#E7E0D8] py-4 max-h-[80vh] overflow-y-auto animate-fade-up">
             <div className="page-container space-y-1.5">
-            <NavLink
-              to="/"
-              end
-              className="block px-3 py-2.5 rounded-lg text-sm font-medium text-[#1F2937] hover:bg-[#FFF8F1]"
-            >
-              Home
-            </NavLink>
+              <NavLink
+                to="/"
+                end
+                className="block px-3 py-2.5 rounded-lg text-sm font-medium text-[#1F2937] hover:bg-[#FFF8F1]"
+              >
+                Home
+              </NavLink>
 
-            {/* Mobile Properties Expandable Dropdown */}
-            <div className="rounded-lg border border-[#E7E0D8] bg-[#FFF8F1]/70">
-              <div className="flex items-center justify-between pr-2">
-                <NavLink
-                  to="/properties"
-                  className="flex-1 px-3 py-2.5 text-sm font-medium text-[#1F2937] hover:text-[#0C2D6B]"
-                >
-                  Properties
-                </NavLink>
-                <button
-                  type="button"
-                  onClick={() => setMobilePropsOpen((prev) => !prev)}
-                  aria-label="Toggle Properties submenu"
-                  aria-expanded={mobilePropsOpen}
-                  className="p-2 text-[#374151]"
-                >
-                  <ChevronDown
-                    className={`w-4 h-4 transition-transform ${mobilePropsOpen ? 'rotate-180' : ''}`}
-                  />
-                </button>
-              </div>
-
-              {mobilePropsOpen && (
-                <div className="pl-3 pr-2 pb-2.5 space-y-1.5 border-t border-[#E7E0D8]">
-                  {/* Mobile Projects Dropdown */}
-                  <div>
-                    <button
-                      type="button"
-                      onClick={() => setMobileProjectsOpen((prev) => !prev)}
-                      aria-expanded={mobileProjectsOpen}
-                      className="w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium text-[#0C2D6B] hover:bg-white"
-                    >
-                      <span>Projects</span>
-                      <ChevronDown
-                        className={`w-4 h-4 transition-transform ${
-                          mobileProjectsOpen ? 'rotate-180' : ''
-                        }`}
-                      />
-                    </button>
-
-                    {mobileProjectsOpen && (
-                      <div className="pl-3 mt-1 space-y-1 border-l border-[#D1C9BF] ml-3">
-                        {publishedProjects.length === 0 ? (
-                          <span className="block px-3 py-1.5 text-xs text-[#4B5563]">
-                            No published projects
-                          </span>
-                        ) : (
-                          publishedProjects.map((project) => (
-                            <Link
-                              key={project.id}
-                              to={`/projects/${project.slug}`}
-                              className="block px-3 py-2 rounded-lg text-sm font-medium text-[#1F2937] hover:bg-[#EBF7F5] hover:text-[#0F766E]"
-                            >
-                              {project.name}
-                            </Link>
-                          ))
-                        )}
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Mobile Resale Plots */}
+              {/* Mobile Properties Expandable Dropdown */}
+              <div className="rounded-lg border border-[#E7E0D8] bg-[#FFF8F1]/70">
+                <div className="flex items-center justify-between pr-2">
                   <NavLink
                     to="/properties"
-                    className="block px-3 py-2 rounded-lg text-sm font-medium text-[#0F766E] bg-[#EBF7F5]"
+                    className="flex-1 px-3 py-2.5 text-sm font-medium text-[#1F2937] hover:text-[#0C2D6B]"
                   >
-                    Resale Plots
+                    Properties
                   </NavLink>
+                  <button
+                    type="button"
+                    onClick={() => setMobilePropsOpen((prev) => !prev)}
+                    aria-label="Toggle Properties submenu"
+                    aria-expanded={mobilePropsOpen}
+                    className="p-2 text-[#374151]"
+                  >
+                    <ChevronDown
+                      className={`w-4 h-4 transition-transform ${mobilePropsOpen ? 'rotate-180' : ''}`}
+                    />
+                  </button>
                 </div>
-              )}
-            </div>
 
-            <NavLink
-              to="/about"
-              className="block px-3 py-2.5 rounded-lg text-sm font-medium text-[#1F2937] hover:bg-[#FFF8F1]"
-            >
-              About Us
-            </NavLink>
-            <NavLink
-              to="/contact"
-              className="block px-3 py-2.5 rounded-lg text-sm font-medium text-[#1F2937] hover:bg-[#FFF8F1]"
-            >
-              Contact Us
-            </NavLink>
+                {mobilePropsOpen && (
+                  <div className="pl-3 pr-2 pb-2.5 space-y-1.5 border-t border-[#E7E0D8]">
+                    {/* Mobile Projects Dropdown */}
+                    <div>
+                      <button
+                        type="button"
+                        onClick={() => setMobileProjectsOpen((prev) => !prev)}
+                        aria-expanded={mobileProjectsOpen}
+                        className="w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium text-[#0C2D6B] hover:bg-white"
+                      >
+                        <span>Projects</span>
+                        <ChevronDown
+                          className={`w-4 h-4 transition-transform ${
+                            mobileProjectsOpen ? 'rotate-180' : ''
+                          }`}
+                        />
+                      </button>
+
+                      {mobileProjectsOpen && (
+                        <div className="pl-3 mt-1 space-y-1 border-l border-[#D1C9BF] ml-3">
+                          {publishedProjects.length === 0 ? (
+                            <span className="block px-3 py-1.5 text-xs text-[#4B5563]">
+                              No published projects
+                            </span>
+                          ) : (
+                            publishedProjects.map((project) => (
+                              <Link
+                                key={project.id}
+                                to={`/projects/${project.slug}`}
+                                className="block px-3 py-2 rounded-lg text-sm font-medium text-[#1F2937] hover:bg-[#EBF7F5] hover:text-[#0F766E]"
+                              >
+                                {project.name}
+                              </Link>
+                            ))
+                          )}
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Mobile Resale Plots */}
+                    <NavLink
+                      to="/properties"
+                      className="block px-3 py-2 rounded-lg text-sm font-medium text-[#0F766E] bg-[#EBF7F5]"
+                    >
+                      Resale Plots
+                    </NavLink>
+                  </div>
+                )}
+              </div>
+
+              <NavLink
+                to="/about"
+                className="block px-3 py-2.5 rounded-lg text-sm font-medium text-[#1F2937] hover:bg-[#FFF8F1]"
+              >
+                About Us
+              </NavLink>
+              <NavLink
+                to="/contact"
+                className="block px-3 py-2.5 rounded-lg text-sm font-medium text-[#1F2937] hover:bg-[#FFF8F1]"
+              >
+                Contact Us
+              </NavLink>
+
+              <div className="pt-2">
+                <Link
+                  to="/submit-land"
+                  className="flex items-center justify-center w-full h-11 px-5 text-sm font-semibold text-[#1F2937] bg-[#F47C1C] hover:bg-[#DF6B0E] rounded-lg transition-colors"
+                >
+                  Sell Your Plots
+                </Link>
+              </div>
             </div>
           </div>
         )}
@@ -324,24 +357,28 @@ export function PublicLayout() {
       <SocialSidebar contactPhone={content.contactPhone} />
 
       {/* Official Three-Column Footer — Navy Blue #0C2D6B */}
-      <footer className="site-footer bg-[#0C2D6B] text-[#E2E8F0] border-t border-[#163D85]">
+      <footer className="site-footer on-dark bg-[#0C2D6B] text-[#E2E8F0] border-t border-[#163D85]">
         <div className="footer-container">
           <div className="footer-grid pb-10 border-b border-white/15">
             {/* Column 1 — PRIME HOUSING & PROPERTIES */}
-            <div className="min-w-0 space-y-4">
-              <div className="flex items-center gap-3.5">
+            <div className="min-w-0">
+              <div className="inline-flex items-center bg-white rounded-md p-2">
                 <img
                   src={LOGO_URL}
                   alt="PRIME HOUSING logo"
-                  className="h-11 sm:h-12 w-auto object-contain shrink-0 bg-white rounded-md p-1.5"
+                  className="h-11 sm:h-12 w-auto object-contain shrink-0"
                 />
-                <p className="font-display text-lg sm:text-xl font-semibold text-white tracking-tight">
-                  {displayBrandName === BRAND_NAME ? 'PRIME HOUSING & PROPERTIES' : displayBrandName}
-                </p>
               </div>
 
+              <h2 className="mt-4 font-display text-xl font-medium text-white tracking-tight">
+                {displayBrandName === BRAND_NAME ? 'PRIME HOUSING & PROPERTIES' : displayBrandName}
+              </h2>
+              <p className="mt-1 text-xs font-semibold uppercase tracking-wider text-[#F47C1C]">
+                {content.tagline || 'Verified Land & Property Advisory'}
+              </p>
+
               {content.contactAddress && (
-                <div>
+                <div className="mt-4 max-w-sm">
                   <a
                     href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
                       content.contactAddress
@@ -474,6 +511,7 @@ export function PublicLayout() {
                   </svg>
                 </a>
               </div>
+              <p className="mt-3 text-xs text-[#CBD5E1]">@primehousing.properties</p>
             </div>
           </div>
 
@@ -482,7 +520,10 @@ export function PublicLayout() {
               © {new Date().getFullYear()} {displayBrandName}. All rights reserved.
             </p>
             <div className="flex items-center gap-6">
-              <Link to="/submit-land" className="hover:text-white transition-colors">
+              <Link
+                to="/submit-land"
+                className="font-medium text-[#F47C1C] hover:text-white transition-colors"
+              >
                 Sell Your Plots
               </Link>
             </div>

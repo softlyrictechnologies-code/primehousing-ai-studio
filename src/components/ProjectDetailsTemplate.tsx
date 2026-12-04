@@ -649,8 +649,12 @@ export function ProjectDetailsTemplate({
 
       {/* STICKY PROJECT SECTION JUMP STRIP */}
       {navAnchorLinks.length > 0 && (
-        <div className="bg-white border-b border-[#E7E0D8]">
-          <div className="page-container flex items-center gap-7 overflow-x-auto py-3.5">
+        <div
+          className={`sticky ${
+            isPreview ? 'top-[42px]' : 'top-[92px] sm:top-[120px]'
+          } z-30 bg-white/95 backdrop-blur-sm border-b border-[#E7E0D8]`}
+        >
+          <div className="page-container flex items-center gap-7 overflow-x-auto no-scrollbar py-3.5">
             {navAnchorLinks.map((item) => (
               <a
                 key={item.href}

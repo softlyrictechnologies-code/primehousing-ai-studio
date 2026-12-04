@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, RotateCcw, Search, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, RotateCcw, X } from 'lucide-react';
 import { getPublishedProperties, parseNumericFilter, queryProperties } from '../../services/propertyService';
 import { getActiveLocations } from '../../services/locationService';
 import { getPublicCategories } from '../../services/publicSiteContent';
@@ -11,8 +11,10 @@ import type {
   Property,
   PropertyQueryFilters,
 } from '../../types/realEstate';
-import { PropertyCard } from '../../components/PropertyCard';
+import { PropertyGrid } from '../../components/PropertyCard';
 import { EnquiryModal } from '../../components/EnquiryModal';
+import { Breadcrumb, Eyebrow } from '../../components/SectionPrimitives';
+import { SearchPanel, type SearchFiltersState } from '../../components/SearchPanel';
 import { formatCurrency } from '../../utils/formatters';
 import {
   normalizeQueryParamEnum,
@@ -31,6 +33,8 @@ const ALLOWED_SORTS = [
   'oldest',
 ] as const;
 
+const PAGE_SIZE = 8;
+
 export function PropertiesPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [locations, setLocations] = useState<LocationOption[]>([]);
@@ -40,14 +44,14 @@ export function PropertiesPage() {
     items: [],
     total: 0,
     page: 1,
-    pageSize: 8,
+    pageSize: PAGE_SIZE,
     totalPages: 1,
   });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [enquireProperty, setEnquireProperty] = useState<Property | null>(null);
+  const resultsTopRef = useRef<HTMLDivElement>(null);
 
-  // Filter values synced with URL query parameters (strictly normalized/allowlisted)
   const locationFilter = searchParams.get('location') || 'all';
   const typeFilter = searchParams.get('type') || 'all';
   const availabilityFilter = normalizeQueryParamEnum(
@@ -122,7 +126,7 @@ export function PropertiesPage() {
             items: [],
             total: 0,
             page: 1,
-            pageSize: 8,
+            pageSize: PAGE_SIZE,
             totalPages: 1,
           });
           setLoading(false);
@@ -141,7 +145,7 @@ export function PropertiesPage() {
           sortBy,
           search: keyword,
           page,
-          pageSize: 8,
+          pageSize: PAGE_SIZE,
         });
         if (active) setResult(res);
       } catch (err) {
@@ -173,6 +177,22 @@ export function PropertiesPage() {
     page,
   ]);
 
+  const handlePanelSearch = (filters: SearchFiltersState) => {
+    const next = new URLSearchParams();
+    if (filters.q.trim()) next.set('q', filters.q.trim());
+    if (filters.location && filters.location !== 'all') next.set('location', filters.location);
+    if (filters.type && filters.type !== 'all') next.set('type', filters.type);
+    if (filters.minPrice.trim()) next.set('minPrice', filters.minPrice.trim());
+    if (filters.maxPrice.trim()) next.set('maxPrice', filters.maxPrice.trim());
+    if (filters.minArea.trim()) next.set('minArea', filters.minArea.trim());
+    if (filters.maxArea.trim()) next.set('maxArea', filters.maxArea.trim());
+    if (filters.availability && filters.availability !== 'all_public') {
+      next.set('availability', filters.availability);
+    }
+    if (filters.sort && filters.sort !== 'newest') next.set('sort', filters.sort);
+    setSearchParams(next);
+  };
+
   const updateParam = (key: string, value: string, resetPage = true) => {
     const next = new URLSearchParams(searchParams);
     if (!value || value === 'all' || (key === 'availability' && value === 'all_public')) {
@@ -186,19 +206,9 @@ export function PropertiesPage() {
     setSearchParams(next);
   };
 
-  const updateMultipleParams = (updates: Record<string, string>, resetPage = true) => {
-    const next = new URLSearchParams(searchParams);
-    Object.entries(updates).forEach(([key, value]) => {
-      if (!value || value === 'all' || (key === 'availability' && value === 'all_public')) {
-        next.delete(key);
-      } else {
-        next.set(key, value);
-      }
-    });
-    if (resetPage) {
-      next.delete('page');
-    }
-    setSearchParams(next);
+  const goToPage = (nextPage: number) => {
+    updateParam('page', String(nextPage), false);
+    resultsTopRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   const resetAllFilters = () => {
@@ -236,308 +246,183 @@ export function PropertiesPage() {
       : null,
   ].filter(Boolean) as { key: string; label: string }[];
 
+  const startItem = result.total === 0 ? 0 : (result.page - 1) * result.pageSize + 1;
+  const endItem = Math.min(result.total, result.page * result.pageSize);
+
+  const pageNumbers = useMemo(() => {
+    const pages: number[] = [];
+    for (let i = 1; i <= result.totalPages; i += 1) {
+      pages.push(i);
+    }
+    return pages;
+  }, [result.totalPages]);
+
   return (
-    <div className="page-container py-12 lg:py-16">
-      <div className="mb-8">
-        <p className="text-xs font-medium text-[#0F766E] mb-1.5">Verified Catalogue</p>
-        <h1 className="font-display text-3xl sm:text-4xl font-medium text-[#0C2D6B] tracking-tight">
-          Browse Available Properties &amp; Land
-        </h1>
-        <p className="text-sm text-[#4B5563] mt-2">
-          Search across approved residential, estate, agricultural, waterfront, and commercial holdings.
-        </p>
-      </div>
-
-      {/* Combined Filter Panel */}
-      <section className="bg-white border border-[#E7E0D8] rounded-xl p-5 mb-8">
-        {filterValidationError && (
-          <div
-            role="alert"
-            className="mb-4 p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700"
-          >
-            {filterValidationError}
-          </div>
-        )}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div>
-            <label className="block text-xs font-medium text-[#4B5563] mb-1">Keyword or Ref ID</label>
-            <div className="relative">
-              <Search className="w-4 h-4 text-[#0F766E] absolute left-3 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                value={keyword}
-                onChange={(e) => updateParam('q', e.target.value)}
-                placeholder="Search title, ref, district..."
-                className="w-full pl-9 pr-3 py-2 text-sm bg-[#FFF8F1] border border-[#E7E0D8] rounded-lg focus:outline-none focus:border-[#0C2D6B]"
-              />
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-xs font-medium text-[#4B5563] mb-1">Location</label>
-            <select
-              value={locationFilter}
-              onChange={(e) => updateParam('location', e.target.value)}
-              className="w-full px-3 py-2 text-sm bg-[#FFF8F1] border border-[#E7E0D8] rounded-lg focus:outline-none focus:border-[#0C2D6B]"
-            >
-              <option value="all">All Locations</option>
-              {locationOptions.map((loc) => (
-                <option key={loc.name} value={loc.name}>
-                  {loc.label}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <label className="block text-xs font-medium text-[#4B5563] mb-1">Property Type</label>
-            <select
-              value={typeFilter}
-              onChange={(e) => updateParam('type', e.target.value)}
-              className="w-full px-3 py-2 text-sm bg-[#FFF8F1] border border-[#E7E0D8] rounded-lg focus:outline-none focus:border-[#0C2D6B]"
-            >
-              <option value="all">All Categories</option>
-              {categories.map((cat) => (
-                <option key={cat.id} value={cat.name}>
-                  {cat.name}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <label className="block text-xs font-medium text-[#4B5563] mb-1">Availability</label>
-            <select
-              value={availabilityFilter}
-              onChange={(e) => updateParam('availability', e.target.value)}
-              className="w-full px-3 py-2 text-sm bg-[#FFF8F1] border border-[#E7E0D8] rounded-lg focus:outline-none focus:border-[#0C2D6B]"
-            >
-              <option value="all_public">All Public Listings</option>
-              <option value="published">Available Only</option>
-              <option value="sold">Sold Properties</option>
-            </select>
-          </div>
-
-          <div>
-            <label className="block text-xs font-medium text-[#4B5563] mb-1">Min Price (₹)</label>
-            <input
-              type="number"
-              min="0"
-              inputMode="decimal"
-              step="any"
-              value={minPrice}
-              onChange={(e) => updateParam('minPrice', e.target.value)}
-              placeholder="0"
-              aria-invalid={!priceRangeCheck.valid}
-              className={`w-full px-3 py-2 text-sm bg-[#FFF8F1] border rounded-lg focus:outline-none ${
-                !priceRangeCheck.valid
-                  ? 'border-red-500 focus:border-red-600'
-                  : 'border-[#E7E0D8] focus:border-[#0C2D6B]'
-              }`}
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-medium text-[#4B5563] mb-1">Max Price (₹)</label>
-            <input
-              type="number"
-              min="0"
-              inputMode="decimal"
-              step="any"
-              value={maxPrice}
-              onChange={(e) => updateParam('maxPrice', e.target.value)}
-              placeholder="Any"
-              aria-invalid={!priceRangeCheck.valid}
-              className={`w-full px-3 py-2 text-sm bg-[#FFF8F1] border rounded-lg focus:outline-none ${
-                !priceRangeCheck.valid
-                  ? 'border-red-500 focus:border-red-600'
-                  : 'border-[#E7E0D8] focus:border-[#0C2D6B]'
-              }`}
-            />
-          </div>
-
-          <div className="grid grid-cols-2 gap-2">
-            <div>
-              <label className="block text-xs font-medium text-[#4B5563] mb-1">Min Size (Sq. Ft.)</label>
-              <input
-                type="number"
-                min="0"
-                inputMode="decimal"
-                step="any"
-                value={minArea}
-                onChange={(e) => updateParam('minArea', e.target.value)}
-                placeholder="0"
-                aria-invalid={!areaRangeCheck.valid}
-                className={`w-full px-3 py-2 text-sm bg-[#FFF8F1] border rounded-lg focus:outline-none ${
-                  !areaRangeCheck.valid
-                    ? 'border-red-500 focus:border-red-600'
-                    : 'border-[#E7E0D8] focus:border-[#0C2D6B]'
-                }`}
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-medium text-[#4B5563] mb-1">Max Size (Sq. Ft.)</label>
-              <input
-                type="number"
-                min="0"
-                inputMode="decimal"
-                step="any"
-                value={maxArea}
-                onChange={(e) => updateParam('maxArea', e.target.value)}
-                placeholder="Any"
-                aria-invalid={!areaRangeCheck.valid}
-                className={`w-full px-3 py-2 text-sm bg-[#FFF8F1] border rounded-lg focus:outline-none ${
-                  !areaRangeCheck.valid
-                    ? 'border-red-500 focus:border-red-600'
-                    : 'border-[#E7E0D8] focus:border-[#0C2D6B]'
-                }`}
-              />
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-xs font-medium text-[#4B5563] mb-1">Sort By</label>
-            <select
-              value={sortBy}
-              onChange={(e) => updateParam('sort', e.target.value)}
-              className="w-full px-3 py-2 text-sm bg-[#FFF8F1] border border-[#E7E0D8] rounded-lg focus:outline-none focus:border-[#0C2D6B]"
-            >
-              <option value="newest">Newest Listed</option>
-              <option value="featured">Featured First</option>
-              <option value="price_asc">Lowest Price First</option>
-              <option value="price_desc">Highest Price First</option>
-              <option value="area_asc">Size: Small to Large</option>
-              <option value="area_desc">Size: Large to Small</option>
-              <option value="oldest">Oldest Listed</option>
-            </select>
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2 mt-4 pt-4 border-t border-[#E7E0D8] text-xs">
-          <span className="text-[#4B5563] font-medium">Quick Budget:</span>
-          {[
-            { label: 'Any', min: '', max: '' },
-            { label: 'Up to ₹50L', min: '', max: '5000000' },
-            { label: '₹50L – ₹1Cr', min: '5000000', max: '10000000' },
-            { label: '₹1Cr – ₹2Cr', min: '10000000', max: '20000000' },
-            { label: '₹2Cr+', min: '20000000', max: '' },
-          ].map((preset) => {
-            const active = minPrice === preset.min && maxPrice === preset.max;
-            return (
-              <button
-                key={preset.label}
-                type="button"
-                onClick={() => updateMultipleParams({ minPrice: preset.min, maxPrice: preset.max })}
-                className={`px-2.5 py-1 rounded-md border transition-colors ${
-                  active
-                    ? 'bg-[#0F766E] text-white border-[#0F766E]'
-                    : 'bg-[#FFF8F1] text-[#374151] border-[#E7E0D8] hover:border-[#0F766E]'
-                }`}
-              >
-                {preset.label}
-              </button>
-            );
-          })}
-        </div>
-
-        <div className="flex flex-wrap items-center justify-between gap-4 mt-4 pt-4 border-t border-[#E7E0D8]">
-          <div className="flex flex-wrap items-center gap-2">
-            <p className="text-xs text-[#4B5563] tabular-nums mr-2">
-              Showing {result.items.length} of {result.total} verified{' '}
-              {result.total === 1 ? 'property' : 'properties'}
+    <div className="w-full min-w-0">
+      {/* Top White Header Band */}
+      <section className="full-width-section bg-white border-b border-[#E7E0D8]">
+        <div className="page-container py-10 lg:py-12">
+          <Breadcrumb items={[{ label: 'Home', to: '/' }, { label: 'Properties' }]} />
+          <div className="max-w-3xl mb-7">
+            <Eyebrow>Verified Catalogue</Eyebrow>
+            <h1 className="mt-2 font-display text-3xl sm:text-4xl font-medium text-[#0C2D6B] tracking-tight">
+              Browse Available Properties &amp; Land
+            </h1>
+            <p className="mt-2.5 text-sm sm:text-base text-[#4B5563] leading-relaxed">
+              Search across approved residential, estate, agricultural, waterfront, and commercial holdings.
             </p>
-            {activeFilterChips.map((chip) => (
-              <button
-                key={chip.key}
-                type="button"
-                onClick={() => updateParam(chip.key, '')}
-                className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium bg-[#EBF7F5] text-[#0F766E] border border-[#0F766E]/30 rounded-md hover:border-[#0F766E]"
-              >
-                <span>{chip.label}</span>
-                <X className="w-3 h-3 text-[#0F766E]" />
-              </button>
-            ))}
           </div>
-          {hasActiveFilters && (
-            <button
-              type="button"
-              onClick={resetAllFilters}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#0F766E] hover:underline"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-              <span>Reset All Filters</span>
-            </button>
-          )}
+
+          <SearchPanel
+            variant="catalog"
+            locations={locationOptions}
+            categories={categories}
+            initialFilters={{
+              q: keyword,
+              location: locationFilter,
+              type: typeFilter,
+              minPrice,
+              maxPrice,
+              minArea,
+              maxArea,
+              availability: availabilityFilter,
+              sort: sortBy,
+            }}
+            onSearch={handlePanelSearch}
+          />
         </div>
       </section>
 
-      {/* Results State Handling */}
-      {error ? (
-        <div className="p-8 bg-red-50 border border-red-200 rounded-xl text-center text-sm text-red-700">
-          {error}
-        </div>
-      ) : loading ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-          {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
-            <div key={n} className="h-[380px] rounded-xl bg-white border border-[#E7E0D8] animate-pulse" />
-          ))}
-        </div>
-      ) : result.items.length === 0 ? (
-        <div className="p-12 bg-white border border-[#E7E0D8] rounded-xl text-center max-w-xl mx-auto">
-          <h2 className="font-display text-2xl font-medium text-[#0C2D6B] mb-2">
-            No Properties Match Your Filters
-          </h2>
-          <p className="text-sm text-[#4B5563] mb-6">
-            Try widening your price or area range, selecting a broader district, or clearing active filters.
-          </p>
-          <button
-            type="button"
-            onClick={resetAllFilters}
-            className="px-5 py-2.5 text-sm font-semibold text-white bg-[#0C2D6B] hover:bg-[#092252] rounded-lg transition-colors"
-          >
-            View All Properties
-          </button>
-        </div>
-      ) : (
-        <>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {result.items.map((property) => (
-              <PropertyCard
-                key={property.id}
-                property={property}
-                onEnquire={setEnquireProperty}
-              />
-            ))}
-          </div>
-
-          {/* Pagination */}
-          {result.totalPages > 1 && (
-            <div className="mt-10 flex items-center justify-center gap-2">
-              <button
-                type="button"
-                disabled={result.page <= 1}
-                onClick={() => updateParam('page', String(result.page - 1), false)}
-                className="inline-flex items-center gap-1 px-3.5 py-2 text-xs font-medium bg-white border border-[#E7E0D8] rounded-lg hover:bg-[#FFF8F1] disabled:opacity-40 disabled:cursor-not-allowed"
-              >
-                <ChevronLeft className="w-4 h-4" />
-                <span>Previous</span>
-              </button>
-              <span className="px-3 text-xs text-[#4B5563] tabular-nums">
-                Page {result.page} of {result.totalPages}
-              </span>
-              <button
-                type="button"
-                disabled={result.page >= result.totalPages}
-                onClick={() => updateParam('page', String(result.page + 1), false)}
-                className="inline-flex items-center gap-1 px-3.5 py-2 text-xs font-medium bg-white border border-[#E7E0D8] rounded-lg hover:bg-[#FFF8F1] disabled:opacity-40 disabled:cursor-not-allowed"
-              >
-                <span>Next</span>
-                <ChevronRight className="w-4 h-4" />
-              </button>
+      {/* Bottom Results Band */}
+      <section ref={resultsTopRef} className="full-width-section py-10 lg:py-12">
+        <div className="page-container">
+          {filterValidationError && (
+            <div
+              role="alert"
+              className="mb-6 p-3.5 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700"
+            >
+              {filterValidationError}
             </div>
           )}
-        </>
-      )}
+
+          {/* Results Counter & Active Chips */}
+          <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
+            <div className="flex flex-wrap items-center gap-2">
+              <p className="text-sm text-[#4B5563] tabular-nums mr-2">
+                {result.total > 0 ? (
+                  <>
+                    Showing <span className="font-semibold text-[#0C2D6B]">{startItem}–{endItem}</span> of{' '}
+                    <span className="font-semibold text-[#0C2D6B]">{result.total}</span> verified{' '}
+                    {result.total === 1 ? 'property' : 'properties'}
+                  </>
+                ) : (
+                  'Showing 0 verified properties'
+                )}
+              </p>
+
+              {activeFilterChips.map((chip) => (
+                <button
+                  key={chip.key}
+                  type="button"
+                  onClick={() => updateParam(chip.key, '')}
+                  className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-medium bg-[#EBF7F5] text-[#0F766E] border border-[#0F766E]/30 rounded-full hover:border-[#0F766E] transition-colors cursor-pointer"
+                >
+                  <span>{chip.label}</span>
+                  <X className="w-3.5 h-3.5 text-[#0F766E]" />
+                </button>
+              ))}
+            </div>
+
+            {hasActiveFilters && (
+              <button
+                type="button"
+                onClick={resetAllFilters}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0F766E] hover:underline cursor-pointer"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>Clear all</span>
+              </button>
+            )}
+          </div>
+
+          {/* Results Grid */}
+          {error ? (
+            <div className="p-8 bg-red-50 border border-red-200 rounded-xl text-center text-sm text-red-700">
+              {error}
+            </div>
+          ) : loading && result.items.length === 0 ? (
+            <PropertyGrid properties={[]} loading skeletonCount={8} />
+          ) : result.items.length === 0 ? (
+            <div className="p-12 bg-white border border-[#E7E0D8] rounded-xl text-center max-w-xl mx-auto">
+              <h2 className="font-display text-2xl font-medium text-[#0C2D6B] mb-2">
+                No Properties Match Your Filters
+              </h2>
+              <p className="text-sm text-[#4B5563] mb-6">
+                Try widening your price or area range, selecting a broader district, or clearing active filters.
+              </p>
+              <button
+                type="button"
+                onClick={resetAllFilters}
+                className="px-5 py-2.5 text-sm font-semibold text-white bg-[#0C2D6B] hover:bg-[#092252] rounded-lg transition-colors cursor-pointer"
+              >
+                View All Properties
+              </button>
+            </div>
+          ) : (
+            <>
+              <PropertyGrid
+                properties={result.items}
+                dimmed={loading}
+                onEnquire={setEnquireProperty}
+              />
+
+              {/* Numbered Pagination */}
+              {result.totalPages > 1 && (
+                <nav
+                  aria-label="Catalogue pagination"
+                  className="mt-10 flex flex-wrap items-center justify-center gap-1.5"
+                >
+                  <button
+                    type="button"
+                    disabled={result.page <= 1}
+                    onClick={() => goToPage(result.page - 1)}
+                    className="inline-flex items-center gap-1 h-10 px-3.5 text-xs font-medium bg-white border border-[#E7E0D8] rounded-lg hover:bg-[#EEF3FA] hover:border-[#0C2D6B]/40 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                  >
+                    <ChevronLeft className="w-4 h-4" />
+                    <span>Prev</span>
+                  </button>
+
+                  {pageNumbers.map((num) => (
+                    <button
+                      key={num}
+                      type="button"
+                      onClick={() => goToPage(num)}
+                      aria-current={num === result.page ? 'page' : undefined}
+                      className={`inline-flex items-center justify-center size-10 text-xs font-semibold rounded-lg tabular-nums transition-colors cursor-pointer ${
+                        num === result.page
+                          ? 'bg-[#0C2D6B] text-white'
+                          : 'bg-white text-[#374151] border border-[#E7E0D8] hover:bg-[#EEF3FA]'
+                      }`}
+                    >
+                      {num}
+                    </button>
+                  ))}
+
+                  <button
+                    type="button"
+                    disabled={result.page >= result.totalPages}
+                    onClick={() => goToPage(result.page + 1)}
+                    className="inline-flex items-center gap-1 h-10 px-3.5 text-xs font-medium bg-white border border-[#E7E0D8] rounded-lg hover:bg-[#EEF3FA] hover:border-[#0C2D6B]/40 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                  >
+                    <span>Next</span>
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+                </nav>
+              )}
+            </>
+          )}
+        </div>
+      </section>
 
       <EnquiryModal property={enquireProperty} onClose={() => setEnquireProperty(null)} />
     </div>

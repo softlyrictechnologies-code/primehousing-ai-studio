@@ -10,6 +10,7 @@ import { ProjectDetailsPage } from './pages/public/ProjectDetailsPage';
 import { SubmitLandPage } from './pages/public/SubmitLandPage';
 import { AboutPage } from './pages/public/AboutPage';
 import { ContactPage } from './pages/public/ContactPage';
+import { NotFoundPage } from './pages/public/NotFoundPage';
 import { AdminLoginPage } from './pages/admin/AdminLoginPage';
 import { AdminDashboardPage } from './pages/admin/AdminDashboardPage';
 import { AdminSubmissionsPage } from './pages/admin/AdminSubmissionsPage';
@@ -44,6 +45,7 @@ export default function App() {
             <Route path="/submit-land" element={<SubmitLandPage />} />
             <Route path="/about" element={<AboutPage />} />
             <Route path="/contact" element={<ContactPage />} />
+            <Route path="*" element={<NotFoundPage />} />
           </Route>
 
           {/* Admin Authentication */}

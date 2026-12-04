@@ -1,14 +1,15 @@
-import { useRef, useState, type FormEvent } from 'react';
-import { CheckCircle2, X } from 'lucide-react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { CheckCircle2, MapPin, MessageCircle } from 'lucide-react';
 import type { Property } from '../types/realEstate';
 import { createInquiry } from '../services/inquiryService';
-import { formatCurrency } from '../utils/formatters';
+import { formatArea, formatCurrency } from '../utils/formatters';
 import {
   focusFirstInvalidField,
   validateEmail,
   validateIndianMobile,
   validateTextLength,
 } from '../utils/validation';
+import { Modal } from './Modal';
 
 interface EnquiryModalProps {
   property: Property | null;
@@ -34,7 +35,11 @@ export function EnquiryModal({ property, onClose }: EnquiryModalProps) {
   const emailRef = useRef<HTMLInputElement>(null);
   const messageRef = useRef<HTMLTextAreaElement>(null);
 
-  if (!property) return null;
+  useEffect(() => {
+    setSubmittedRef(null);
+    setError('');
+    setFieldErrors({});
+  }, [property?.id]);
 
   const validateSingleField = (field: EnquiryField, value: string): string | undefined => {
     switch (field) {
@@ -81,7 +86,7 @@ export function EnquiryModal({ property, onClose }: EnquiryModalProps) {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (submitLockRef.current || submitting) return;
+    if (!property || submitLockRef.current || submitting) return;
     setError('');
 
     const nextErrors: Partial<Record<EnquiryField, string>> = {
@@ -132,211 +137,237 @@ export function EnquiryModal({ property, onClose }: EnquiryModalProps) {
     }
   };
 
+  const whatsappText = property
+    ? encodeURIComponent(
+        `Hello PRIME HOUSING, I would like details on ${property.title} (${property.propertyRef}) in ${property.location}.`
+      )
+    : '';
+  const whatsappUrl = `https://wa.me/919042461234?text=${whatsappText}`;
+
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#071A40]/60 backdrop-blur-xs"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="enquiry-modal-title"
-    >
-      <div className="w-full max-w-lg bg-white border border-[#E7E0D8] rounded-xl shadow-xl overflow-hidden">
-        <div className="flex items-start justify-between gap-4 px-6 py-4 border-b border-[#E7E0D8]">
-          <div>
-            <p className="text-xs font-mono font-medium text-[#0F766E]">{property.propertyRef}</p>
+    <Modal open={Boolean(property)} onClose={onClose} titleId="enquiry-modal-title">
+      {property && (
+        <>
+          <div className="px-6 py-4 pr-14 border-b border-[#E7E0D8]">
+            {property.propertyRef && (
+              <p className="text-xs font-mono font-medium text-[#0F766E]">{property.propertyRef}</p>
+            )}
             <h2 id="enquiry-modal-title" className="font-display text-xl font-medium text-[#0C2D6B]">
               Enquire About Property
             </h2>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close modal"
-            className="p-1.5 rounded-lg text-[#4B5563] hover:bg-[#FFF8F1] hover:text-[#1F2937]"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
 
-        <div className="p-6">
-          {submittedRef ? (
-            <div className="text-center py-4 space-y-3">
-              <CheckCircle2 className="w-11 h-11 text-[#0F766E] mx-auto" />
-              <h3 className="font-display text-xl font-medium text-[#0C2D6B]">
-                Enquiry Received
-              </h3>
-              <p className="text-sm text-[#374151]">
-                Thank you, {buyerName}. Our advisory team has logged your enquiry for{' '}
-                <span className="font-medium text-[#1F2937]">{property.title}</span>.
-              </p>
-              <div className="pt-3">
-                <button
-                  type="button"
-                  onClick={onClose}
-                  className="px-5 py-2.5 text-sm font-semibold text-white bg-[#0C2D6B] hover:bg-[#092252] rounded-lg transition-colors"
-                >
-                  Done
-                </button>
-              </div>
-            </div>
-          ) : (
-            <form onSubmit={handleSubmit} noValidate className="space-y-4">
-              <div className="p-3.5 rounded-lg bg-[#FFF8F1] border border-[#E7E0D8] flex items-center justify-between gap-4">
-                <div className="min-w-0">
-                  <p className="text-sm font-medium text-[#0C2D6B] truncate">{property.title}</p>
-                  <p className="text-xs text-[#4B5563] truncate">{property.location}</p>
+          <div className="p-6">
+            {submittedRef ? (
+              <div className="text-center py-4 space-y-3.5">
+                <CheckCircle2 className="w-11 h-11 text-[#0F766E] mx-auto" />
+                <h3 className="font-display text-xl font-medium text-[#0C2D6B]">
+                  Enquiry Received
+                </h3>
+                <p className="inline-block px-3 py-1 rounded-full bg-[#EEF3FA] text-xs font-mono font-medium text-[#0C2D6B]">
+                  Reference: {submittedRef}
+                </p>
+                <p className="text-sm text-[#374151] leading-relaxed">
+                  Thank you, {buyerName}. Our advisory team has logged your enquiry for{' '}
+                  <span className="font-medium text-[#1F2937]">{property.title}</span> and will respond shortly.
+                </p>
+                <div className="pt-3 flex flex-wrap items-center justify-center gap-3">
+                  <a
+                    href={whatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-[#0F766E] bg-[#EBF7F5] hover:bg-[#D8EFEA] rounded-lg transition-colors"
+                  >
+                    <MessageCircle className="w-4 h-4" />
+                    <span>Follow up on WhatsApp</span>
+                  </a>
+                  <button
+                    type="button"
+                    onClick={onClose}
+                    className="px-5 py-2.5 text-sm font-semibold text-white bg-[#0C2D6B] hover:bg-[#092252] rounded-lg transition-colors cursor-pointer"
+                  >
+                    Done
+                  </button>
                 </div>
-                <span className="px-2.5 py-0.5 rounded-md bg-[#FEF3E9] border border-[#F47C1C]/35 text-sm font-semibold text-[#9A3412] tabular-nums shrink-0">
-                  {formatCurrency(property.price)}
-                </span>
               </div>
-
-              {error && (
-                <div
-                  role="alert"
-                  className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700"
-                >
-                  {error}
+            ) : (
+              <form onSubmit={handleSubmit} noValidate className="space-y-4">
+                <div className="p-3.5 rounded-lg bg-[#FFF8F1] border border-[#E7E0D8] flex items-center justify-between gap-4">
+                  <div className="min-w-0 space-y-0.5">
+                    <p className="text-sm font-semibold text-[#0C2D6B] truncate">{property.title}</p>
+                    <p className="flex items-center gap-1.5 text-xs text-[#4B5563] truncate">
+                      <MapPin className="w-3.5 h-3.5 text-[#0F766E] shrink-0" />
+                      <span className="truncate">{property.location}</span>
+                      <span aria-hidden="true">·</span>
+                      <span className="tabular-nums shrink-0">
+                        {formatArea(property.area, property.areaUnit)}
+                      </span>
+                    </p>
+                  </div>
+                  <span className="px-2.5 py-0.5 rounded-md bg-[#FEF3E9] border border-[#F47C1C]/35 text-sm font-bold text-[#9A3412] tabular-nums shrink-0">
+                    {formatCurrency(property.price)}
+                  </span>
                 </div>
-              )}
 
-              <div>
-                <label htmlFor="modal-enq-name" className="block text-xs font-medium text-[#374151] mb-1">
-                  Full Name <span className="text-red-600">*</span>
-                </label>
-                <input
-                  id="modal-enq-name"
-                  ref={buyerNameRef}
-                  type="text"
-                  value={buyerName}
-                  onChange={(e) => handleFieldChange('buyerName', e.target.value)}
-                  onBlur={(e) => handleBlur('buyerName', e.target.value)}
-                  placeholder="Your full name"
-                  maxLength={120}
-                  autoComplete="name"
-                  aria-invalid={Boolean(fieldErrors.buyerName)}
-                  aria-describedby={fieldErrors.buyerName ? 'modal-enq-name-error' : undefined}
-                  className={`w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none ${
-                    fieldErrors.buyerName
-                      ? 'border-red-500 focus:border-red-600'
-                      : 'border-[#D1C9BF] focus:border-[#0C2D6B]'
-                  }`}
-                />
-                {fieldErrors.buyerName && (
-                  <p id="modal-enq-name-error" className="text-xs text-red-600 mt-1">
-                    {fieldErrors.buyerName}
-                  </p>
+                {error && (
+                  <div
+                    role="alert"
+                    className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700"
+                  >
+                    {error}
+                  </div>
                 )}
-              </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
-                  <label htmlFor="modal-enq-phone" className="block text-xs font-medium text-[#374151] mb-1">
-                    Mobile Number <span className="text-red-600">*</span>
+                  <label htmlFor="modal-enq-name" className="block text-xs font-medium text-[#374151] mb-1">
+                    Full Name <span className="text-red-600">*</span>
                   </label>
                   <input
-                    id="modal-enq-phone"
-                    ref={phoneRef}
-                    type="tel"
-                    inputMode="tel"
-                    autoComplete="tel"
-                    maxLength={20}
-                    value={phone}
-                    onChange={(e) => handleFieldChange('phone', e.target.value)}
-                    onBlur={(e) => handleBlur('phone', e.target.value)}
-                    placeholder="+91 98765 43210"
-                    aria-invalid={Boolean(fieldErrors.phone)}
-                    aria-describedby={fieldErrors.phone ? 'modal-enq-phone-error' : undefined}
+                    id="modal-enq-name"
+                    ref={buyerNameRef}
+                    type="text"
+                    value={buyerName}
+                    onChange={(e) => handleFieldChange('buyerName', e.target.value)}
+                    onBlur={(e) => handleBlur('buyerName', e.target.value)}
+                    placeholder="Your full name"
+                    maxLength={120}
+                    autoComplete="name"
+                    aria-invalid={Boolean(fieldErrors.buyerName)}
+                    aria-describedby={fieldErrors.buyerName ? 'modal-enq-name-error' : undefined}
                     className={`w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none ${
-                      fieldErrors.phone
+                      fieldErrors.buyerName
                         ? 'border-red-500 focus:border-red-600'
                         : 'border-[#D1C9BF] focus:border-[#0C2D6B]'
                     }`}
                   />
-                  {fieldErrors.phone && (
-                    <p id="modal-enq-phone-error" className="text-xs text-red-600 mt-1">
-                      {fieldErrors.phone}
+                  {fieldErrors.buyerName && (
+                    <p id="modal-enq-name-error" className="text-xs text-red-600 mt-1">
+                      {fieldErrors.buyerName}
                     </p>
                   )}
                 </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <div>
+                    <label htmlFor="modal-enq-phone" className="block text-xs font-medium text-[#374151] mb-1">
+                      Mobile Number <span className="text-red-600">*</span>
+                    </label>
+                    <input
+                      id="modal-enq-phone"
+                      ref={phoneRef}
+                      type="tel"
+                      inputMode="tel"
+                      autoComplete="tel"
+                      maxLength={20}
+                      value={phone}
+                      onChange={(e) => handleFieldChange('phone', e.target.value)}
+                      onBlur={(e) => handleBlur('phone', e.target.value)}
+                      placeholder="+91 98765 43210"
+                      aria-invalid={Boolean(fieldErrors.phone)}
+                      aria-describedby={fieldErrors.phone ? 'modal-enq-phone-error' : undefined}
+                      className={`w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none ${
+                        fieldErrors.phone
+                          ? 'border-red-500 focus:border-red-600'
+                          : 'border-[#D1C9BF] focus:border-[#0C2D6B]'
+                      }`}
+                    />
+                    {fieldErrors.phone && (
+                      <p id="modal-enq-phone-error" className="text-xs text-red-600 mt-1">
+                        {fieldErrors.phone}
+                      </p>
+                    )}
+                  </div>
+                  <div>
+                    <label htmlFor="modal-enq-email" className="block text-xs font-medium text-[#374151] mb-1">
+                      Email Address (Optional)
+                    </label>
+                    <input
+                      id="modal-enq-email"
+                      ref={emailRef}
+                      type="email"
+                      inputMode="email"
+                      autoComplete="email"
+                      maxLength={254}
+                      value={email}
+                      onChange={(e) => handleFieldChange('email', e.target.value)}
+                      onBlur={(e) => handleBlur('email', e.target.value)}
+                      placeholder="you@example.com"
+                      aria-invalid={Boolean(fieldErrors.email)}
+                      aria-describedby={fieldErrors.email ? 'modal-enq-email-error' : undefined}
+                      className={`w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none ${
+                        fieldErrors.email
+                          ? 'border-red-500 focus:border-red-600'
+                          : 'border-[#D1C9BF] focus:border-[#0C2D6B]'
+                      }`}
+                    />
+                    {fieldErrors.email && (
+                      <p id="modal-enq-email-error" className="text-xs text-red-600 mt-1">
+                        {fieldErrors.email}
+                      </p>
+                    )}
+                  </div>
+                </div>
+
                 <div>
-                  <label htmlFor="modal-enq-email" className="block text-xs font-medium text-[#374151] mb-1">
-                    Email Address (Optional)
+                  <label htmlFor="modal-enq-message" className="block text-xs font-medium text-[#374151] mb-1">
+                    Message <span className="text-red-600">*</span>
                   </label>
-                  <input
-                    id="modal-enq-email"
-                    ref={emailRef}
-                    type="email"
-                    inputMode="email"
-                    autoComplete="email"
-                    maxLength={254}
-                    value={email}
-                    onChange={(e) => handleFieldChange('email', e.target.value)}
-                    onBlur={(e) => handleBlur('email', e.target.value)}
-                    placeholder="you@example.com"
-                    aria-invalid={Boolean(fieldErrors.email)}
-                    aria-describedby={fieldErrors.email ? 'modal-enq-email-error' : undefined}
+                  <textarea
+                    id="modal-enq-message"
+                    ref={messageRef}
+                    rows={3}
+                    maxLength={2000}
+                    value={message}
+                    onChange={(e) => handleFieldChange('message', e.target.value)}
+                    onBlur={(e) => handleBlur('message', e.target.value)}
+                    placeholder="Ask about site visits, documentation, road access, or pricing..."
+                    aria-invalid={Boolean(fieldErrors.message)}
+                    aria-describedby={fieldErrors.message ? 'modal-enq-message-error' : undefined}
                     className={`w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none ${
-                      fieldErrors.email
+                      fieldErrors.message
                         ? 'border-red-500 focus:border-red-600'
                         : 'border-[#D1C9BF] focus:border-[#0C2D6B]'
                     }`}
                   />
-                  {fieldErrors.email && (
-                    <p id="modal-enq-email-error" className="text-xs text-red-600 mt-1">
-                      {fieldErrors.email}
+                  {fieldErrors.message && (
+                    <p id="modal-enq-message-error" className="text-xs text-red-600 mt-1">
+                      {fieldErrors.message}
                     </p>
                   )}
                 </div>
-              </div>
 
-              <div>
-                <label htmlFor="modal-enq-message" className="block text-xs font-medium text-[#374151] mb-1">
-                  Message <span className="text-red-600">*</span>
-                </label>
-                <textarea
-                  id="modal-enq-message"
-                  ref={messageRef}
-                  rows={3}
-                  maxLength={2000}
-                  value={message}
-                  onChange={(e) => handleFieldChange('message', e.target.value)}
-                  onBlur={(e) => handleBlur('message', e.target.value)}
-                  placeholder="Ask about site visits, documentation, road access, or pricing..."
-                  aria-invalid={Boolean(fieldErrors.message)}
-                  aria-describedby={fieldErrors.message ? 'modal-enq-message-error' : undefined}
-                  className={`w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none ${
-                    fieldErrors.message
-                      ? 'border-red-500 focus:border-red-600'
-                      : 'border-[#D1C9BF] focus:border-[#0C2D6B]'
-                  }`}
-                />
-                {fieldErrors.message && (
-                  <p id="modal-enq-message-error" className="text-xs text-red-600 mt-1">
-                    {fieldErrors.message}
-                  </p>
-                )}
-              </div>
-
-              <div className="flex items-center justify-end gap-3 pt-2">
-                <button
-                  type="button"
-                  onClick={onClose}
-                  className="px-4 py-2 text-sm font-medium text-[#374151] hover:bg-[#FFF8F1] rounded-lg transition-colors"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="px-5 py-2 text-sm font-semibold text-white bg-[#0C2D6B] hover:bg-[#092252] disabled:opacity-60 rounded-lg transition-colors"
-                >
-                  {submitting ? 'Submitting...' : 'Send Enquiry'}
-                </button>
-              </div>
-            </form>
-          )}
-        </div>
-      </div>
-    </div>
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+                  <a
+                    href={whatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#0F766E] bg-[#EBF7F5] hover:bg-[#D8EFEA] rounded-lg transition-colors"
+                  >
+                    <MessageCircle className="w-4 h-4" />
+                    <span>WhatsApp</span>
+                  </a>
+                  <div className="flex items-center gap-2.5 ml-auto">
+                    <button
+                      type="button"
+                      onClick={onClose}
+                      className="px-4 py-2 text-sm font-medium text-[#374151] hover:bg-[#FFF8F1] rounded-lg transition-colors cursor-pointer"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={submitting}
+                      className="px-5 py-2 text-sm font-semibold text-white bg-[#0C2D6B] hover:bg-[#092252] active:scale-[0.98] disabled:opacity-60 rounded-lg transition-all cursor-pointer"
+                    >
+                      {submitting ? 'Submitting...' : 'Send Enquiry'}
+                    </button>
+                  </div>
+                </div>
+              </form>
+            )}
+          </div>
+        </>
+      )}
+    </Modal>
   );
 }
