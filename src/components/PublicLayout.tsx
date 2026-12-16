@@ -90,10 +90,10 @@ export function PublicLayout() {
   }, []);
 
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
-    `whitespace-nowrap shrink-0 text-sm font-medium transition-colors py-1.5 border-b-2 ${
+    `whitespace-nowrap shrink-0 text-sm font-medium transition-colors py-1 border-b-2 ${
       isActive
-        ? 'text-[#8A0257] border-[#8A0257] font-semibold'
-        : 'text-[#374151] border-transparent hover:text-[#8A0257] hover:border-[#8A0257]/40'
+        ? 'text-[#0C2D6B] border-[#0C2D6B]'
+        : 'text-[#374151] border-transparent hover:text-[#0C2D6B]'
     }`;
 
   const isPropertiesSectionActive =
@@ -101,24 +101,22 @@ export function PublicLayout() {
     location.pathname.startsWith('/projects') ||
     location.pathname.startsWith('/submit-land');
 
-  const safePhoneHref = sanitizeTelHref(content.contactPhone);
-
   return (
-    <div className="min-h-screen w-full flex flex-col bg-[#FAF6F2] text-[#1F2937]">
+    <div className="min-h-screen w-full flex flex-col bg-[#FFF8F1] text-[#1F2937]">
       {/* Sticky Top Bar following strict 3-zone contract */}
-      <header className="full-width-section sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#E7E0D8]">
-        <div className="page-container h-[74px] sm:h-[84px] flex items-center justify-between gap-4 lg:gap-8">
+      <header className="full-width-section sticky top-0 z-40 bg-[#FFFFFF]/95 backdrop-blur-sm border-b border-[#E7E0D8]">
+        <div className="page-container h-[92px] sm:h-[120px] flex items-center justify-between gap-4 lg:gap-8">
           {/* Zone 1: Brand Logo */}
           <Link to="/" className="inline-flex items-center shrink-0">
             <img
               src={LOGO_URL}
               alt="PRIME HOUSING & PROPERTIES logo"
-              className="w-[116px] sm:w-[144px] h-auto object-contain shrink-0"
+              className="w-[132px] sm:w-[180px] h-auto object-contain shrink-0"
             />
           </Link>
 
           {/* Zone 2: Concise single-line navigation links with Properties dropdown */}
-          <nav className="hidden md:flex items-center gap-6 lg:gap-7" aria-label="Main navigation">
+          <nav className="hidden md:flex items-center gap-7" aria-label="Main navigation">
             <NavLink to="/" end className={navLinkClass}>
               Home
             </NavLink>
@@ -137,10 +135,10 @@ export function PublicLayout() {
                 <NavLink
                   to="/properties"
                   className={() =>
-                    `whitespace-nowrap shrink-0 text-sm font-medium transition-colors py-1.5 border-b-2 ${
+                    `whitespace-nowrap shrink-0 text-sm font-medium transition-colors py-1 border-b-2 ${
                       isPropertiesSectionActive
-                        ? 'text-[#8A0257] border-[#8A0257] font-semibold'
-                        : 'text-[#374151] border-transparent hover:text-[#8A0257] hover:border-[#8A0257]/40'
+                        ? 'text-[#0C2D6B] border-[#0C2D6B]'
+                        : 'text-[#374151] border-transparent hover:text-[#0C2D6B]'
                     }`
                   }
                 >
@@ -151,7 +149,7 @@ export function PublicLayout() {
                   aria-label="Toggle Properties menu"
                   aria-expanded={desktopPropsOpen}
                   onClick={() => setDesktopPropsOpen((prev) => !prev)}
-                  className="p-0.5 text-[#374151] hover:text-[#8A0257] cursor-pointer"
+                  className="p-0.5 text-[#374151] hover:text-[#0C2D6B] cursor-pointer"
                 >
                   <ChevronDown
                     className={`w-3.5 h-3.5 transition-transform duration-150 ${
@@ -174,10 +172,10 @@ export function PublicLayout() {
                         type="button"
                         onClick={() => setDesktopProjectsOpen((prev) => !prev)}
                         aria-expanded={desktopProjectsOpen}
-                        className="w-full px-4 py-2.5 text-left text-sm font-medium text-[#1F2937] hover:bg-[#FAF6F2] hover:text-[#8A0257] flex items-center justify-between gap-2 transition-colors cursor-pointer"
+                        className="w-full px-4 py-2.5 text-left text-sm font-medium text-[#1F2937] hover:bg-[#FFF8F1] hover:text-[#0C2D6B] flex items-center justify-between gap-2 transition-colors cursor-pointer"
                       >
                         <span>Projects</span>
-                        <ChevronRight className="w-4 h-4 text-[#E05E08]" />
+                        <ChevronRight className="w-4 h-4 text-[#0F766E]" />
                       </button>
 
                       {desktopProjectsOpen && (
@@ -192,7 +190,7 @@ export function PublicLayout() {
                                 <Link
                                   key={project.id}
                                   to={`/projects/${project.slug}`}
-                                  className="block px-4 py-2.5 text-sm font-medium text-[#1F2937] hover:bg-[#FDF2F8] hover:text-[#8A0257] transition-colors truncate"
+                                  className="block px-4 py-2.5 text-sm font-medium text-[#1F2937] hover:bg-[#EBF7F5] hover:text-[#0F766E] transition-colors truncate"
                                 >
                                   {project.name}
                                 </Link>
@@ -206,7 +204,7 @@ export function PublicLayout() {
                     {/* Option 2: Resale Plots */}
                     <Link
                       to="/properties"
-                      className="block px-4 py-2.5 text-sm font-medium text-[#1F2937] hover:bg-[#FDF2F8] hover:text-[#8A0257] transition-colors"
+                      className="block px-4 py-2.5 text-sm font-medium text-[#1F2937] hover:bg-[#EBF7F5] hover:text-[#0F766E] transition-colors"
                     >
                       Resale Plots
                     </Link>
@@ -223,21 +221,11 @@ export function PublicLayout() {
             </NavLink>
           </nav>
 
-          {/* Zone 3: Direct Phone + Primary Orange CTA + Mobile menu toggle */}
-          <div className="flex items-center gap-4 shrink-0">
-            {content.contactPhone && safePhoneHref && (
-              <a
-                href={safePhoneHref}
-                aria-label={`Call ${content.contactPhone}`}
-                className="hidden lg:inline-flex items-center gap-2 text-sm font-semibold text-[#8A0257] hover:text-[#6F0146] transition-colors whitespace-nowrap shrink-0 tabular-nums"
-              >
-                <Phone className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span>{content.contactPhone}</span>
-              </a>
-            )}
+          {/* Zone 3: Primary Amber Orange CTA + Mobile menu toggle */}
+          <div className="flex items-center gap-3 shrink-0">
             <Link
               to="/submit-land"
-              className="hidden sm:inline-flex items-center justify-center gap-2 h-10 px-4 lg:px-5 text-sm font-semibold text-white bg-[#E05E08] hover:bg-[#C64F03] active:scale-[0.98] rounded-lg shadow-sm transition-all whitespace-nowrap shrink-0"
+              className="hidden sm:inline-flex items-center justify-center gap-2 h-10 px-5 text-sm font-semibold text-[#1F2937] bg-[#F47C1C] hover:bg-[#DF6B0E] active:scale-[0.98] rounded-lg transition-all whitespace-nowrap shrink-0"
             >
               <span>Sell Your Plots</span>
             </Link>
@@ -245,7 +233,7 @@ export function PublicLayout() {
               type="button"
               onClick={() => setMobileMenuOpen((prev) => !prev)}
               aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-              className="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-lg text-[#1F2937] hover:bg-[#FAF6F2] cursor-pointer"
+              className="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-lg text-[#1F2937] hover:bg-[#FFF8F1] cursor-pointer"
             >
               {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>

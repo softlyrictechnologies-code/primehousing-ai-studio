@@ -11,23 +11,13 @@ interface EyebrowProps {
 
 export function Eyebrow({ children, dark = false, centered = false, className = '' }: EyebrowProps) {
   return (
-    <div
-      className={`inline-flex items-center gap-2.5 text-xs font-bold uppercase tracking-[0.14em] ${
-        dark ? 'text-[#FDBA74]' : 'text-[#EA580C]'
-      } ${centered ? 'justify-center' : ''} ${className}`}
+    <p
+      className={`text-xs font-semibold tracking-wider uppercase ${
+        dark ? 'text-[#F47C1C]' : 'font-medium text-[#0F766E]'
+      } ${centered ? 'text-center' : ''} ${className}`}
     >
-      <span
-        aria-hidden="true"
-        className={`h-[1.5px] w-6 shrink-0 ${dark ? 'bg-[#F47C1C]' : 'bg-[#F47C1C]'}`}
-      />
-      <span>{children}</span>
-      {centered && (
-        <span
-          aria-hidden="true"
-          className={`h-[1.5px] w-6 shrink-0 ${dark ? 'bg-[#F47C1C]' : 'bg-[#F47C1C]'}`}
-        />
-      )}
-    </div>
+      {children}
+    </p>
   );
 }
 
@@ -52,7 +42,7 @@ export function SectionHeading({
     return (
       <div className={`text-center max-w-2xl mx-auto mb-10 ${className}`}>
         <Eyebrow centered>{eyebrow}</Eyebrow>
-        <h2 className="mt-2 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#111827] text-balance">
+        <h2 className="mt-2 font-display text-3xl font-medium tracking-tight text-[#0C2D6B] text-balance">
           {title}
         </h2>
         {description && (
@@ -70,7 +60,7 @@ export function SectionHeading({
     >
       <div className="max-w-2xl">
         <Eyebrow>{eyebrow}</Eyebrow>
-        <h2 className="mt-2 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#111827]">
+        <h2 className="mt-2 font-display text-3xl font-medium tracking-tight text-[#0C2D6B]">
           {title}
         </h2>
         {description && (
@@ -83,7 +73,7 @@ export function SectionHeading({
       {action && (
         <Link
           to={action.to}
-          className="group inline-flex items-center gap-1.5 text-sm font-semibold text-[#8A0257] hover:text-[#6F0146] hover:underline whitespace-nowrap shrink-0"
+          className="group inline-flex items-center gap-1.5 text-sm font-medium text-[#0F766E] hover:underline whitespace-nowrap shrink-0"
         >
           <span>{action.label}</span>
           <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" />
@@ -139,41 +129,35 @@ export function CtaBanner({
   primaryTo = '/submit-land',
   primaryLabel = 'Sell Your Plots',
   secondaryTo = '/contact',
-  secondaryLabel = 'Book a Site Visit',
+  secondaryLabel = 'Contact Our Team',
 }: CtaBannerProps) {
   return (
-    <section className="full-width-section py-14 lg:py-20 bg-[#FAF6F2]">
-      <div className="page-container">
-        <div className="on-dark relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#10347A] via-[#0C2D6B] to-[#071A40] px-6 py-12 sm:px-12 sm:py-16 text-white shadow-[0_24px_60px_-24px_rgba(7,26,64,0.55)]">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -top-24 -right-16 size-72 rounded-full bg-[#F47C1C]/20 blur-3xl"
-          />
-          <div className="relative grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            <div className="lg:col-span-8">
-              <Eyebrow dark>{eyebrow}</Eyebrow>
-              <h2 className="mt-3 font-display text-3xl sm:text-4xl font-bold tracking-tight text-white text-balance">
-                {title}
-              </h2>
-              <p className="mt-3 text-sm sm:text-base text-[#E2E8F0] leading-relaxed max-w-2xl">
-                {description}
-              </p>
-            </div>
+    <section className="full-width-section on-dark bg-[#0C2D6B] text-white">
+      <div className="page-container py-16 lg:py-20">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div className="lg:col-span-8">
+            <Eyebrow dark>{eyebrow}</Eyebrow>
+            <h2 className="mt-2.5 font-display text-3xl sm:text-4xl font-medium tracking-tight text-white text-balance">
+              {title}
+            </h2>
+            <p className="mt-3 text-sm sm:text-base text-[#E2E8F0] leading-relaxed max-w-2xl">
+              {description}
+            </p>
+          </div>
 
-            <div className="lg:col-span-4 flex flex-wrap lg:justify-end items-center gap-3.5 shrink-0">
-              <Link
-                to={primaryTo}
-                className="inline-flex items-center justify-center px-6 py-3 text-sm font-semibold text-white bg-[#E05E08] hover:bg-[#C64F03] active:scale-[0.98] rounded-full shadow-lg shadow-black/20 transition-all whitespace-nowrap"
-              >
-                {primaryLabel}
-              </Link>
-              <Link
-                to={secondaryTo}
-                className="inline-flex items-center justify-center px-6 py-3 text-sm font-semibold text-[#0C2D6B] bg-white hover:bg-[#EEF3FA] active:scale-[0.98] rounded-full transition-all whitespace-nowrap"
-              >
-                {secondaryLabel}
-              </Link>
-            </div>
+          <div className="lg:col-span-4 flex flex-wrap lg:justify-end items-center gap-3.5 shrink-0">
+            <Link
+              to={primaryTo}
+              className="inline-flex items-center justify-center px-6 py-3 text-sm font-semibold text-[#1F2937] bg-[#F47C1C] hover:bg-[#DF6B0E] active:scale-[0.98] rounded-lg transition-all whitespace-nowrap"
+            >
+              {primaryLabel}
+            </Link>
+            <Link
+              to={secondaryTo}
+              className="inline-flex items-center justify-center px-6 py-3 text-sm font-semibold text-white border border-white/35 hover:bg-white/10 active:scale-[0.98] rounded-lg transition-all whitespace-nowrap"
+            >
+              {secondaryLabel}
+            </Link>
           </div>
         </div>
       </div>

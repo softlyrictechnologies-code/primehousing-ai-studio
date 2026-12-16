@@ -5,13 +5,13 @@
   --brand-plum: #8A0257;
   --brand-orange: #F47C1C;
   --brand-teal: #0F766E;
-  --background: #FAF6F2;
+  --background: #FFF8F1;
   --surface: #FFFFFF;
   --text-primary: #1F2937;
 }
 
 @theme {
-  --font-display: "Manrope", "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: "Fraunces", Georgia, serif;
   --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
@@ -32,7 +32,7 @@
   --color-brand-teal-tint: #EBF7F5;
 
   /* Neutral Surfaces, Borders & Slate Ink */
-  --color-canvas: #FAF6F2;
+  --color-canvas: #FFF8F1;
   --color-surface: #FFFFFF;
   --color-ink: #1F2937;
   --color-ink-secondary: #374151;
