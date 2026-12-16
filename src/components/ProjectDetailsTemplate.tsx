@@ -191,7 +191,7 @@ export function ProjectDetailsTemplate({
     project.id?.toLowerCase() === 'thangaraj-city';
 
   const thangarajPromotionalAsset: ProjectImageAsset = {
-    url: '/assets/aistudio/image_9f639460.png',
+    url: '/assets/projects/image_9f639460.png',
     caption: 'THANGARAJ CITY — DTCP Approved Villa Plots at Nenmeli, Chengalpattu',
     altText:
       'THANGARAJ CITY by PRIME HOUSING & PROPERTIES promotional flyer featuring DTCP Approved Layout at Nenmeli, Chengalpattu, starting price ₹28 Lakhs onwards, black top roads, street lights, groundwater, and clear legal documents',
@@ -656,7 +656,7 @@ export function ProjectDetailsTemplate({
       {navAnchorLinks.length > 0 && (
         <div
           className={`sticky ${
-            isPreview ? 'top-[42px]' : 'top-[92px] sm:top-[120px]'
+            isPreview ? 'top-[42px]' : 'top-[74px] sm:top-[84px]'
           } z-30 bg-white/95 backdrop-blur-sm border-b border-[#E7E0D8]`}
         >
           <div className="page-container flex items-center gap-7 overflow-x-auto no-scrollbar py-3.5">

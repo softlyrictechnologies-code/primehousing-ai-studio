@@ -300,19 +300,19 @@ export const INITIAL_THANGARAJ_CITY_PROJECT: Project = {
   },
   images: {
     heroImage: {
-      url: '/assets/aistudio/image_c6b453f4.png',
+      url: '/assets/projects/image_c6b453f4.png',
       caption: 'THANGARAJ CITY — Main Entrance Arch & Blacktop Road',
       altText: 'Main entrance arch of THANGARAJ CITY residential layout with blacktop avenue road',
       title: 'THANGARAJ CITY Main Entrance',
     },
     entranceImage: {
-      url: '/assets/aistudio/image_c6b453f4.png',
+      url: '/assets/projects/image_c6b453f4.png',
       caption: 'Main Project Entrance — THANGARAJ CITY',
       altText: 'THANGARAJ CITY main entrance gate and internal paved road',
       title: 'Main Project Entrance Image',
     },
     siteImage1: {
-      url: '/assets/aistudio/image_9f639460.png',
+      url: '/assets/projects/image_9f639460.png',
       caption: 'THANGARAJ CITY — DTCP Approved Villa Plots at Nenmeli, Chengalpattu',
       altText:
         'THANGARAJ CITY by PRIME HOUSING & PROPERTIES promotional flyer featuring DTCP Approved Layout at Nenmeli, Chengalpattu, starting price ₹28 Lakhs onwards, black top roads, street lights, groundwater, and clear legal documents',
@@ -323,7 +323,7 @@ export const INITIAL_THANGARAJ_CITY_PROJECT: Project = {
   },
   routeMap: {
     image: {
-      url: '/assets/aistudio/image_eafb5031.png',
+      url: '/assets/projects/image_eafb5031.png',
       title: 'Thangaraj City Route Map',
       description:
         'Route connectivity via Chengalpattu – Thirukazhukundram SH-58, Thiruporur – Chengalpattu Road, GST Road (NH-45), OMR, and ECR.',
@@ -344,7 +344,7 @@ export const INITIAL_THANGARAJ_CITY_PROJECT: Project = {
       name: 'Thangaraj City Master Layout Plan',
       description:
         'DTCP Approved residential layout plan at Chengalpattu – Kalpakkam Road showing 30 ft, 23 ft, and 22 ft roads and park areas.',
-      url: '/assets/aistudio/image_d204c926.png',
+      url: '/assets/projects/image_d204c926.png',
       fileType: 'image/png',
       visible: true,
     },
@@ -358,7 +358,7 @@ export const INITIAL_THANGARAJ_CITY_PROJECT: Project = {
     metaDescription:
       'Explore THANGARAJ CITY by PRIME HOUSING & PROPERTIES at Chengalpattu – Kalpakkam Road, Nemmel(i), Tamil Nadu. DTCP Approved residential plots behind City Union Bank & Indian Oil Petrol Bunk.',
     slug: 'thangaraj-city',
-    ogImage: '/assets/aistudio/image_c6b453f4.png',
+    ogImage: '/assets/projects/image_c6b453f4.png',
     ogImageAlt: 'THANGARAJ CITY Main Entrance Arch at Chengalpattu – Kalpakkam Road',
   },
   contactPhone: '',

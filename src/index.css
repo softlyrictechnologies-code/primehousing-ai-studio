@@ -2,15 +2,16 @@
 
 :root {
   --brand-primary: #0C2D6B;
+  --brand-plum: #8A0257;
   --brand-orange: #F47C1C;
   --brand-teal: #0F766E;
-  --background: #FFF8F1;
+  --background: #FAF6F2;
   --surface: #FFFFFF;
   --text-primary: #1F2937;
 }
 
 @theme {
-  --font-display: "Fraunces", Georgia, serif;
+  --font-display: "Manrope", "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
@@ -20,6 +21,9 @@
   --color-brand-navy-deep: #071A40;
   --color-brand-navy-surface: #163D85;
   --color-brand-navy-tint: #EEF3FA;
+  --color-brand-plum: #8A0257;
+  --color-brand-plum-hover: #6F0146;
+  --color-brand-plum-tint: #FDF2F8;
   --color-brand-orange: #F47C1C;
   --color-brand-orange-hover: #DF6B0E;
   --color-brand-orange-tint: #FEF3E9;
@@ -28,7 +32,7 @@
   --color-brand-teal-tint: #EBF7F5;
 
   /* Neutral Surfaces, Borders & Slate Ink */
-  --color-canvas: #FFF8F1;
+  --color-canvas: #FAF6F2;
   --color-surface: #FFFFFF;
   --color-ink: #1F2937;
   --color-ink-secondary: #374151;

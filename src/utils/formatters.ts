@@ -9,6 +9,18 @@ export function formatCurrency(amount: number): string {
   }).format(numeric);
 }
 
+export function formatCompactCurrency(amount: number): string {
+  const numeric = Number.isFinite(amount) ? amount : 0;
+  if (numeric <= 0) return 'Price on Request';
+  if (numeric >= 10000000) {
+    return `₹${(numeric / 10000000).toFixed(2)} Cr`;
+  }
+  if (numeric >= 100000) {
+    return `₹${(numeric / 100000).toFixed(2)} Lakh`;
+  }
+  return formatCurrency(numeric);
+}
+
 export function formatArea(area: number, unit: string): string {
   const formatted = new Intl.NumberFormat('en-US', {
     maximumFractionDigits: 2,

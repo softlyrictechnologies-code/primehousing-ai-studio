@@ -28,7 +28,7 @@ const WHATSAPP_URL = 'https://wa.me/919042461234';
 export function ContactPage() {
   const [content, setContent] = useState<WebsiteContent>(EMPTY_WEBSITE_CONTENT);
   const displayBrandName =
-    !content.companyName || /^(prime housing|verdeland estates?)$/i.test(content.companyName.trim())
+    !content.companyName || /^prime housing$/i.test(content.companyName.trim())
       ? 'PRIME HOUSING'
       : content.companyName;
 

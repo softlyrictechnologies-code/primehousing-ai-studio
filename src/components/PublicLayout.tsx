@@ -28,7 +28,7 @@ export function PublicLayout() {
   const dropdownRef = useRef<HTMLDivElement>(null);
   const location = useLocation();
   const displayBrandName =
-    !content.companyName || /^(prime housing|verdeland estates?)$/i.test(content.companyName.trim())
+    !content.companyName || /^prime housing$/i.test(content.companyName.trim())
       ? BRAND_NAME
       : content.companyName;
 
@@ -90,10 +90,10 @@ export function PublicLayout() {
   }, []);
 
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
-    `whitespace-nowrap shrink-0 text-sm font-medium transition-colors py-1 border-b-2 ${
+    `whitespace-nowrap shrink-0 text-sm font-medium transition-colors py-1.5 border-b-2 ${
       isActive
-        ? 'text-[#0C2D6B] border-[#0C2D6B]'
-        : 'text-[#374151] border-transparent hover:text-[#0C2D6B] hover:border-[#0C2D6B]/40'
+        ? 'text-[#8A0257] border-[#8A0257] font-semibold'
+        : 'text-[#374151] border-transparent hover:text-[#8A0257] hover:border-[#8A0257]/40'
     }`;
 
   const isPropertiesSectionActive =
@@ -101,22 +101,24 @@ export function PublicLayout() {
     location.pathname.startsWith('/projects') ||
     location.pathname.startsWith('/submit-land');
 
+  const safePhoneHref = sanitizeTelHref(content.contactPhone);
+
   return (
-    <div className="min-h-screen w-full flex flex-col bg-[#FFF8F1] text-[#1F2937]">
+    <div className="min-h-screen w-full flex flex-col bg-[#FAF6F2] text-[#1F2937]">
       {/* Sticky Top Bar following strict 3-zone contract */}
-      <header className="full-width-section sticky top-0 z-40 bg-[#FFFFFF]/95 backdrop-blur-sm border-b border-[#E7E0D8]">
-        <div className="page-container h-[92px] sm:h-[120px] flex items-center justify-between gap-6 lg:gap-8">
+      <header className="full-width-section sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#E7E0D8]">
+        <div className="page-container h-[74px] sm:h-[84px] flex items-center justify-between gap-4 lg:gap-8">
           {/* Zone 1: Brand Logo */}
           <Link to="/" className="inline-flex items-center shrink-0">
             <img
               src={LOGO_URL}
-              alt="PRIME HOUSING logo"
-              className="w-[132px] sm:w-[180px] h-auto object-contain shrink-0"
+              alt="PRIME HOUSING & PROPERTIES logo"
+              className="w-[116px] sm:w-[144px] h-auto object-contain shrink-0"
             />
           </Link>
 
           {/* Zone 2: Concise single-line navigation links with Properties dropdown */}
-          <nav className="hidden md:flex items-center gap-7" aria-label="Main navigation">
+          <nav className="hidden md:flex items-center gap-6 lg:gap-7" aria-label="Main navigation">
             <NavLink to="/" end className={navLinkClass}>
               Home
             </NavLink>
@@ -135,10 +137,10 @@ export function PublicLayout() {
                 <NavLink
                   to="/properties"
                   className={() =>
-                    `whitespace-nowrap shrink-0 text-sm font-medium transition-colors py-1 border-b-2 ${
+                    `whitespace-nowrap shrink-0 text-sm font-medium transition-colors py-1.5 border-b-2 ${
                       isPropertiesSectionActive
-                        ? 'text-[#0C2D6B] border-[#0C2D6B]'
-                        : 'text-[#374151] border-transparent hover:text-[#0C2D6B] hover:border-[#0C2D6B]/40'
+                        ? 'text-[#8A0257] border-[#8A0257] font-semibold'
+                        : 'text-[#374151] border-transparent hover:text-[#8A0257] hover:border-[#8A0257]/40'
                     }`
                   }
                 >
@@ -149,7 +151,7 @@ export function PublicLayout() {
                   aria-label="Toggle Properties menu"
                   aria-expanded={desktopPropsOpen}
                   onClick={() => setDesktopPropsOpen((prev) => !prev)}
-                  className="p-0.5 text-[#374151] hover:text-[#0C2D6B] cursor-pointer"
+                  className="p-0.5 text-[#374151] hover:text-[#8A0257] cursor-pointer"
                 >
                   <ChevronDown
                     className={`w-3.5 h-3.5 transition-transform duration-150 ${
@@ -161,7 +163,7 @@ export function PublicLayout() {
 
               {desktopPropsOpen && (
                 <div className="absolute left-1/2 -translate-x-1/2 top-full pt-2.5 w-56 z-50">
-                  <div className="bg-white border border-[#E7E0D8] rounded-xl shadow-[0_18px_40px_-12px_rgba(12,45,107,0.25)] py-1.5 animate-modal-in">
+                  <div className="bg-white border border-[#E7E0D8] rounded-xl shadow-[0_18px_40px_-12px_rgba(12,45,107,0.22)] py-1.5 animate-modal-in">
                     {/* Option 1: Projects (Nested Hover & Click Dropdown) */}
                     <div
                       className="relative"
@@ -172,15 +174,15 @@ export function PublicLayout() {
                         type="button"
                         onClick={() => setDesktopProjectsOpen((prev) => !prev)}
                         aria-expanded={desktopProjectsOpen}
-                        className="w-full px-4 py-2.5 text-left text-sm font-medium text-[#1F2937] hover:bg-[#FFF8F1] hover:text-[#0C2D6B] flex items-center justify-between gap-2 transition-colors cursor-pointer"
+                        className="w-full px-4 py-2.5 text-left text-sm font-medium text-[#1F2937] hover:bg-[#FAF6F2] hover:text-[#8A0257] flex items-center justify-between gap-2 transition-colors cursor-pointer"
                       >
                         <span>Projects</span>
-                        <ChevronRight className="w-4 h-4 text-[#0F766E]" />
+                        <ChevronRight className="w-4 h-4 text-[#E05E08]" />
                       </button>
 
                       {desktopProjectsOpen && (
                         <div className="absolute left-full top-0 pl-1.5 w-64 z-50">
-                          <div className="bg-white border border-[#E7E0D8] rounded-xl shadow-[0_18px_40px_-12px_rgba(12,45,107,0.25)] py-1.5 max-h-80 overflow-y-auto animate-modal-in">
+                          <div className="bg-white border border-[#E7E0D8] rounded-xl shadow-[0_18px_40px_-12px_rgba(12,45,107,0.22)] py-1.5 max-h-80 overflow-y-auto animate-modal-in">
                             {publishedProjects.length === 0 ? (
                               <div className="px-4 py-2.5 text-xs text-[#4B5563]">
                                 No published projects available
@@ -190,7 +192,7 @@ export function PublicLayout() {
                                 <Link
                                   key={project.id}
                                   to={`/projects/${project.slug}`}
-                                  className="block px-4 py-2.5 text-sm font-medium text-[#1F2937] hover:bg-[#EBF7F5] hover:text-[#0F766E] transition-colors truncate"
+                                  className="block px-4 py-2.5 text-sm font-medium text-[#1F2937] hover:bg-[#FDF2F8] hover:text-[#8A0257] transition-colors truncate"
                                 >
                                   {project.name}
                                 </Link>
@@ -204,7 +206,7 @@ export function PublicLayout() {
                     {/* Option 2: Resale Plots */}
                     <Link
                       to="/properties"
-                      className="block px-4 py-2.5 text-sm font-medium text-[#1F2937] hover:bg-[#EBF7F5] hover:text-[#0F766E] transition-colors"
+                      className="block px-4 py-2.5 text-sm font-medium text-[#1F2937] hover:bg-[#FDF2F8] hover:text-[#8A0257] transition-colors"
                     >
                       Resale Plots
                     </Link>
@@ -221,19 +223,29 @@ export function PublicLayout() {
             </NavLink>
           </nav>
 
-          {/* Zone 3: Secondary Amber Orange CTA + Mobile menu toggle */}
-          <div className="flex items-center gap-3 shrink-0">
+          {/* Zone 3: Direct Phone + Primary Orange CTA + Mobile menu toggle */}
+          <div className="flex items-center gap-4 shrink-0">
+            {content.contactPhone && safePhoneHref && (
+              <a
+                href={safePhoneHref}
+                aria-label={`Call ${content.contactPhone}`}
+                className="hidden lg:inline-flex items-center gap-2 text-sm font-semibold text-[#8A0257] hover:text-[#6F0146] transition-colors whitespace-nowrap shrink-0 tabular-nums"
+              >
+                <Phone className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>{content.contactPhone}</span>
+              </a>
+            )}
             <Link
               to="/submit-land"
-              className="hidden sm:inline-flex items-center justify-center h-11 px-5 text-sm font-semibold text-[#1F2937] bg-[#F47C1C] hover:bg-[#DF6B0E] active:scale-[0.98] rounded-lg transition-all whitespace-nowrap shrink-0"
+              className="hidden sm:inline-flex items-center justify-center gap-2 h-10 px-4 lg:px-5 text-sm font-semibold text-white bg-[#E05E08] hover:bg-[#C64F03] active:scale-[0.98] rounded-lg shadow-sm transition-all whitespace-nowrap shrink-0"
             >
-              Sell Your Plots
+              <span>Sell Your Plots</span>
             </Link>
             <button
               type="button"
               onClick={() => setMobileMenuOpen((prev) => !prev)}
               aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-              className="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-lg text-[#1F2937] hover:bg-[#FFF8F1] cursor-pointer"
+              className="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-lg text-[#1F2937] hover:bg-[#FAF6F2] cursor-pointer"
             >
               {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
@@ -475,21 +487,37 @@ export function PublicLayout() {
                   rel="noopener noreferrer"
                   aria-label="Follow PRIME HOUSING on Instagram"
                   title="Instagram"
-                  className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-white/10 text-white hover:bg-[#F47C1C] hover:text-[#1F2937] transition-colors"
+                  className="inline-flex items-center justify-center w-10 h-10 rounded-full overflow-hidden shadow-sm ring-1 ring-white/20 transition-transform duration-200 hover:scale-105"
                 >
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    className="w-5 h-5"
-                    aria-hidden="true"
-                  >
-                    <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
-                    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
-                    <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+                  <svg viewBox="0 0 40 40" className="w-10 h-10" aria-hidden="true">
+                    <defs>
+                      <linearGradient id="ig-footer-grad" x1="12%" y1="88%" x2="88%" y2="12%">
+                        <stop offset="0%" stopColor="#F58529" />
+                        <stop offset="35%" stopColor="#DD2A7B" />
+                        <stop offset="70%" stopColor="#8134AF" />
+                        <stop offset="100%" stopColor="#515BD4" />
+                      </linearGradient>
+                    </defs>
+                    <circle cx="20" cy="20" r="20" fill="url(#ig-footer-grad)" />
+                    <rect
+                      x="11.5"
+                      y="11.5"
+                      width="17"
+                      height="17"
+                      rx="5"
+                      fill="none"
+                      stroke="#FFFFFF"
+                      strokeWidth="2.1"
+                    />
+                    <circle
+                      cx="20"
+                      cy="20"
+                      r="4.1"
+                      fill="none"
+                      stroke="#FFFFFF"
+                      strokeWidth="2.1"
+                    />
+                    <circle cx="24.9" cy="15.1" r="1.25" fill="#FFFFFF" />
                   </svg>
                 </a>
 
@@ -499,15 +527,31 @@ export function PublicLayout() {
                   rel="noopener noreferrer"
                   aria-label="Follow PRIME HOUSING on Facebook"
                   title="Facebook"
-                  className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-white/10 text-white hover:bg-[#F47C1C] hover:text-[#1F2937] transition-colors"
+                  className="inline-flex items-center justify-center w-10 h-10 rounded-full overflow-hidden shadow-sm ring-1 ring-white/20 transition-transform duration-200 hover:scale-105"
                 >
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="currentColor"
-                    className="w-5 h-5"
-                    aria-hidden="true"
-                  >
-                    <path d="M13.5 22v-8h2.7l.4-3h-3.1V9.1c0-.87.24-1.46 1.49-1.46H16.7V4.94c-.3-.04-1.33-.13-2.53-.13-2.5 0-4.21 1.53-4.21 4.33V11H7.2v3h2.76v8h3.54z" />
+                  <svg viewBox="0 0 40 40" className="w-10 h-10" aria-hidden="true">
+                    <circle cx="20" cy="20" r="20" fill="#1877F2" />
+                    <path
+                      fill="#FFFFFF"
+                      d="M25.6 25.4l.8-5.1h-4.9v-3.3c0-1.4.7-2.8 2.9-2.8h2.2v-4.3s-2-.3-3.9-.3c-4 0-6.6 2.4-6.6 6.8v3.9h-4.5v5.1h4.5V39.6a19.7 19.7 0 0 0 5.4 0V25.4h4.1z"
+                    />
+                  </svg>
+                </a>
+
+                <a
+                  href={WHATSAPP_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Chat on WhatsApp (${WHATSAPP_DISPLAY})`}
+                  title={`WhatsApp (${WHATSAPP_DISPLAY})`}
+                  className="inline-flex items-center justify-center w-10 h-10 rounded-full overflow-hidden shadow-sm ring-1 ring-white/20 transition-transform duration-200 hover:scale-105"
+                >
+                  <svg viewBox="0 0 40 40" className="w-10 h-10" aria-hidden="true">
+                    <circle cx="20" cy="20" r="20" fill="#25D366" />
+                    <path
+                      fill="#FFFFFF"
+                      d="M20.05 9.2c-5.95 0-10.78 4.82-10.78 10.76 0 1.9.5 3.75 1.44 5.38l-1.53 5.58 5.71-1.5a10.76 10.76 0 0 0 5.16 1.32c5.94 0 10.77-4.82 10.77-10.76 0-2.88-1.12-5.58-3.16-7.62a10.7 10.7 0 0 0-7.61-3.16zm6.31 15.29c-.27.74-1.54 1.42-2.14 1.51-.56.08-1.28.12-2.07-.13-.48-.15-1.1-.36-1.89-.7-3.31-1.43-5.48-4.76-5.64-4.98-.17-.22-1.35-1.79-1.35-3.42s.85-2.43 1.15-2.76c.3-.33.66-.41.88-.41.22 0 .44 0 .64.01.2.01.48-.08.75.57.28.67.95 2.32 1.03 2.49.08.17.14.36.03.58-.11.22-.17.36-.33.55-.17.19-.35.43-.5.58-.16.16-.34.34-.14.67.2.33.85 1.4 1.83 2.27 1.26 1.12 2.32 1.47 2.64 1.63.33.17.52.14.71-.08.19-.22.83-.96 1.05-1.29.22-.33.44-.27.74-.16.3.11 1.92.9 2.25 1.07.33.17.55.25.63.39.08.14.08.79-.19 1.53z"
+                    />
                   </svg>
                 </a>
               </div>

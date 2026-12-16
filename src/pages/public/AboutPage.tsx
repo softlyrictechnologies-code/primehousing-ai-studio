@@ -111,7 +111,7 @@ export function AboutPage() {
             <div className="lg:col-span-5 flex justify-center lg:justify-end">
               <div className="w-full max-w-[420px] rounded-xl overflow-hidden border border-[#E7E0D8] bg-[#FFF8F1] shadow-sm">
                 <img
-                  src="/assets/aistudio/image_3908e8ab.png"
+                  src="/assets/projects/image_3908e8ab.png"
                   alt="PRIME HOUSING & PROPERTIES — DTCP Approved Plots in Chengalpattu"
                   className="w-full h-auto block object-contain"
                 />
