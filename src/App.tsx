@@ -6,6 +6,7 @@ import { AdminGuard } from './components/AdminGuard';
 import { HomePage } from './pages/public/HomePage';
 import { PropertiesPage } from './pages/public/PropertiesPage';
 import { PropertyDetailsPage } from './pages/public/PropertyDetailsPage';
+import { ProjectsPage } from './pages/public/ProjectsPage';
 import { ProjectDetailsPage } from './pages/public/ProjectDetailsPage';
 import { SubmitLandPage } from './pages/public/SubmitLandPage';
 import { AboutPage } from './pages/public/AboutPage';
@@ -41,6 +42,7 @@ export default function App() {
             <Route path="/" element={<HomePage />} />
             <Route path="/properties" element={<PropertiesPage />} />
             <Route path="/properties/:id" element={<PropertyDetailsPage />} />
+            <Route path="/projects" element={<ProjectsPage />} />
             <Route path="/projects/:slug" element={<ProjectDetailsPage />} />
             <Route path="/submit-land" element={<SubmitLandPage />} />
             <Route path="/about" element={<AboutPage />} />

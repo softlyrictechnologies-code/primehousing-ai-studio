@@ -27,6 +27,7 @@ vi.mock('../src/firebase', () => ({
 
 vi.mock('firebase/firestore', () => ({
   getFirestore: vi.fn(() => ({ __mock: true })),
+  initializeFirestore: vi.fn(() => ({ __mock: true })),
   addDoc: mocks.addDoc,
   setDoc: mocks.setDoc,
   collection: mocks.collection,

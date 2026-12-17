@@ -5,17 +5,16 @@ import { ArrowRight, ChevronRight } from 'lucide-react';
 interface EyebrowProps {
   children: ReactNode;
   dark?: boolean;
+  centered?: boolean;
   className?: string;
 }
 
-export function Eyebrow({ children, dark = false, className = '' }: EyebrowProps) {
+export function Eyebrow({ children, dark = false, centered = false, className = '' }: EyebrowProps) {
   return (
     <p
-      className={`${
-        dark
-          ? 'text-xs font-semibold uppercase tracking-wider text-[#F47C1C]'
-          : 'text-xs font-medium text-[#0F766E]'
-      } ${className}`}
+      className={`text-xs font-semibold tracking-wider uppercase ${
+        dark ? 'text-[#F47C1C]' : 'font-medium text-[#0F766E]'
+      } ${centered ? 'text-center' : ''} ${className}`}
     >
       {children}
     </p>
@@ -27,6 +26,7 @@ interface SectionHeadingProps {
   title: string;
   description?: string;
   action?: { label: string; to: string };
+  centered?: boolean;
   className?: string;
 }
 
@@ -35,8 +35,25 @@ export function SectionHeading({
   title,
   description,
   action,
+  centered = false,
   className = '',
 }: SectionHeadingProps) {
+  if (centered) {
+    return (
+      <div className={`text-center max-w-2xl mx-auto mb-10 ${className}`}>
+        <Eyebrow centered>{eyebrow}</Eyebrow>
+        <h2 className="mt-2 font-display text-3xl font-medium tracking-tight text-[#0C2D6B] text-balance">
+          {title}
+        </h2>
+        {description && (
+          <p className="mt-2.5 text-sm sm:text-base text-[#4B5563] leading-relaxed">
+            {description}
+          </p>
+        )}
+      </div>
+    );
+  }
+
   return (
     <div
       className={`flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10 ${className}`}
@@ -47,7 +64,7 @@ export function SectionHeading({
           {title}
         </h2>
         {description && (
-          <p className="mt-2.5 text-sm sm:text-base text-[#4B5563] leading-relaxed">
+          <p className="mt-2 text-sm sm:text-base text-[#4B5563] leading-relaxed">
             {description}
           </p>
         )}
@@ -107,48 +124,41 @@ interface CtaBannerProps {
 
 export function CtaBanner({
   eyebrow = 'For Property & Land Owners',
-  title = 'Submit your land for verification and private buyer placement.',
-  description = 'Share your parcel details, location, and supporting documentation privately with our review desk. Approved listings are presented cleanly to serious buyers without exposing your personal contact details publicly.',
+  title = 'Ready to buy or list your verified land?',
+  description = 'Share your plot details, location, or visit requirements with our advisory desk. Approved listings and site visits are handled directly with full documentation transparency.',
   primaryTo = '/submit-land',
   primaryLabel = 'Sell Your Plots',
   secondaryTo = '/contact',
   secondaryLabel = 'Contact Our Team',
 }: CtaBannerProps) {
   return (
-    <section className="full-width-section on-dark relative overflow-hidden bg-[#0C2D6B] text-white">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-[0.08]"
-        style={{
-          backgroundImage:
-            'linear-gradient(to right, #ffffff 1px, transparent 1px), linear-gradient(to bottom, #ffffff 1px, transparent 1px)',
-          backgroundSize: '56px 56px',
-        }}
-      />
-      <div className="page-container relative py-16 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-        <div className="lg:col-span-8">
-          <Eyebrow dark>{eyebrow}</Eyebrow>
-          <h2 className="mt-2 font-display text-3xl font-medium tracking-tight text-white">
-            {title}
-          </h2>
-          <p className="mt-3 text-sm sm:text-base text-[#E2E8F0] leading-relaxed max-w-3xl">
-            {description}
-          </p>
-        </div>
+    <section className="full-width-section on-dark bg-[#0C2D6B] text-white">
+      <div className="page-container py-16 lg:py-20">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div className="lg:col-span-8">
+            <Eyebrow dark>{eyebrow}</Eyebrow>
+            <h2 className="mt-2.5 font-display text-3xl sm:text-4xl font-medium tracking-tight text-white text-balance">
+              {title}
+            </h2>
+            <p className="mt-3 text-sm sm:text-base text-[#E2E8F0] leading-relaxed max-w-2xl">
+              {description}
+            </p>
+          </div>
 
-        <div className="lg:col-span-4 flex flex-wrap lg:justify-end items-center gap-3.5 shrink-0">
-          <Link
-            to={primaryTo}
-            className="inline-flex items-center justify-center px-6 py-3 text-sm font-semibold text-[#1F2937] bg-[#F47C1C] hover:bg-[#DF6B0E] active:scale-[0.98] rounded-lg transition-all whitespace-nowrap"
-          >
-            {primaryLabel}
-          </Link>
-          <Link
-            to={secondaryTo}
-            className="inline-flex items-center justify-center px-6 py-3 text-sm font-medium text-white border border-white/35 hover:bg-white/10 active:scale-[0.98] rounded-lg transition-all whitespace-nowrap"
-          >
-            {secondaryLabel}
-          </Link>
+          <div className="lg:col-span-4 flex flex-wrap lg:justify-end items-center gap-3.5 shrink-0">
+            <Link
+              to={primaryTo}
+              className="inline-flex items-center justify-center px-6 py-3 text-sm font-semibold text-[#1F2937] bg-[#F47C1C] hover:bg-[#DF6B0E] active:scale-[0.98] rounded-lg transition-all whitespace-nowrap"
+            >
+              {primaryLabel}
+            </Link>
+            <Link
+              to={secondaryTo}
+              className="inline-flex items-center justify-center px-6 py-3 text-sm font-semibold text-white border border-white/35 hover:bg-white/10 active:scale-[0.98] rounded-lg transition-all whitespace-nowrap"
+            >
+              {secondaryLabel}
+            </Link>
+          </div>
         </div>
       </div>
     </section>

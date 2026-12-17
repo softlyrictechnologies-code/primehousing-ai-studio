@@ -1,68 +1,157 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
   ArrowUpRight,
+  Award,
   Building2,
   CheckCircle2,
   Compass,
   Eye,
-  Headphones,
-  Home,
+  FileCheck2,
+  Handshake,
+  Layers,
   MapPin,
+  Repeat,
+  ShieldCheck,
+  Users,
 } from 'lucide-react';
+import {
+  OFFICIAL_FACEBOOK_URL,
+  OFFICIAL_INSTAGRAM_URL,
+  OFFICIAL_LOGO_URL,
+} from '../../constants/brand';
+import { EMPTY_WEBSITE_CONTENT, getPublicSiteContent } from '../../services/publicSiteContent';
+import { PROJECTS_UPDATED_EVENT, getPublishedProjects } from '../../services/projectService';
+import type { Project, WebsiteContent } from '../../types/realEstate';
+import { ASSET_IMAGES } from '../../assets/media';
+import { BuyerFaqSection } from '../../components/BuyerFaqSection';
+import { FeaturedProjects } from '../../components/FeaturedProjects';
+import { ResilientImage } from '../../components/ResilientImage';
 import { Breadcrumb, Eyebrow } from '../../components/SectionPrimitives';
+import { TestimonialsSection } from '../../components/TestimonialsSection';
 
-const LOGO_URL =
-  'https://firebasestorage.googleapis.com/v0/b/prime-housing-72330.firebasestorage.app/o/logo.png?alt=media&token=1f4ff1d7-9db1-44dd-b7fb-92740bb7b1b7';
-
-const FACEBOOK_URL = 'https://www.facebook.com/primehousingproperties';
-const INSTAGRAM_URL = 'https://www.instagram.com/primehousing.properties';
-
-const OFFERINGS = [
+const EXPERTISE_PILLARS = [
   {
     num: '01',
-    title: 'Residential Plots',
-    description: 'Explore land options for building your dream home.',
-    icon: Home,
+    title: 'Land Aggregation',
+    description:
+      'Identifying and bringing together land opportunities to create promising real estate investment possibilities.',
+    icon: Layers,
   },
   {
     num: '02',
-    title: 'Land Opportunities',
-    description: 'Discover available land options in different locations.',
-    icon: MapPin,
-  },
-  {
-    num: '03',
-    title: 'Property Guidance',
-    description: 'Get assistance when exploring and selecting properties.',
-    icon: Compass,
-  },
-  {
-    num: '04',
-    title: 'Completed Projects',
-    description: 'View our completed projects and development work.',
+    title: 'Layout Development',
+    description:
+      'Developing residential layouts with a focus on quality, convenience and long-term value.',
     icon: Building2,
   },
   {
-    num: '05',
-    title: 'Customer Support',
-    description: 'Contact our team for property details and enquiries.',
-    icon: Headphones,
+    num: '03',
+    title: 'Resale Plot Buying & Selling',
+    description:
+      'Supporting property buyers and sellers through professional guidance and transparent property transactions.',
+    icon: Repeat,
   },
 ] as const;
 
-const WHY_CHOOSE_POINTS = [
-  'Clear and accessible property information.',
-  'Support throughout your property enquiry.',
-  'Multiple property options to explore.',
-  'A customer-focused approach.',
-  'Convenient communication with our team.',
+const MISSION_BULLETS = [
+  'Identify and provide promising real estate investment opportunities.',
+  'Develop quality residential layouts with a focus on value and convenience.',
+  'Ensure transparency and trust in every property transaction.',
+  'Build long-term relationships through dedicated customer service.',
+  'Help every customer turn their dream of owning land into reality.',
+] as const;
+
+const WHY_CHOOSE_ITEMS = [
+  {
+    title: 'Experience Since 2013',
+    description: 'Over a decade of experience in the real estate industry.',
+    icon: Award,
+  },
+  {
+    title: 'Experienced Leadership',
+    description: 'Founded and led by professionals with industry knowledge and expertise.',
+    icon: Users,
+  },
+  {
+    title: '700+ Satisfied Clients',
+    description: 'A growing customer base built through trust and professional service.',
+    icon: CheckCircle2,
+  },
+  {
+    title: 'Specialized Expertise',
+    description:
+      'Strong focus on land aggregation, layout development and resale plot transactions.',
+    icon: Compass,
+  },
+  {
+    title: 'Transparent Approach',
+    description: 'Commitment to ethical business practices and transparent dealings.',
+    icon: ShieldCheck,
+  },
+  {
+    title: 'Customer-First Service',
+    description:
+      'Dedicated to understanding customer requirements and delivering attentive guidance through registration.',
+    icon: Handshake,
+  },
+] as const;
+
+const APPROVAL_PILLARS = [
+  {
+    title: 'DTCP & CMDA Approvals',
+    description: 'Sanctioned layout maps, road width specifications, and OSR compliance verified upfront.',
+  },
+  {
+    title: 'Patta, Chitta & FMB',
+    description: 'Revenue records and survey subdivision sketches verified for clear demarcation.',
+  },
+  {
+    title: 'Encumbrance & Title Deed Chain',
+    description: 'Transparent parent deed continuity and EC history provided before any booking advance.',
+  },
 ] as const;
 
 export function AboutPage() {
+  const [content, setContent] = useState<WebsiteContent>(EMPTY_WEBSITE_CONTENT);
+  const [projects, setProjects] = useState<Project[]>([]);
+  const [projectsLoading, setProjectsLoading] = useState(true);
+
   useEffect(() => {
     document.title = 'About Us — PRIME HOUSING & PROPERTIES';
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    getPublicSiteContent()
+      .then((data) => {
+        if (active) setContent(data);
+      })
+      .catch((err) => {
+        console.error('[AboutPage:siteContent]', err);
+      });
+
+    const loadProjects = () => {
+      getPublishedProjects()
+        .then((list) => {
+          if (active) setProjects(list);
+        })
+        .catch((err) => {
+          console.error('[AboutPage:projects]', err);
+        })
+        .finally(() => {
+          if (active) setProjectsLoading(false);
+        });
+    };
+
+    loadProjects();
+    window.addEventListener(PROJECTS_UPDATED_EVENT, loadProjects);
+
+    return () => {
+      active = false;
+      window.removeEventListener(PROJECTS_UPDATED_EVENT, loadProjects);
+    };
   }, []);
 
   return (
@@ -75,20 +164,29 @@ export function AboutPage() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center animate-fade-up">
             <div className="lg:col-span-7 space-y-5">
               <div>
-                <Eyebrow className="mb-2">PRIME HOUSING &amp; PROPERTIES</Eyebrow>
+                <Eyebrow className="mb-2">PRIME HOUSING &amp; PROPERTIES · EST. 2013</Eyebrow>
                 <h1 className="font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-medium text-[#0C2D6B] tracking-tight leading-[1.12] text-balance">
                   About PRIME HOUSING &amp; PROPERTIES
                 </h1>
                 <p className="mt-4 text-base sm:text-lg italic font-medium text-[#0F766E] leading-relaxed">
-                  Building Trust. Finding the Right Land. Creating Better Opportunities.
+                  Building Trust. Creating Value. Shaping Your Future.
                 </p>
               </div>
 
               <p className="text-base sm:text-lg text-[#374151] leading-relaxed">
-                Welcome to <strong className="font-semibold text-[#0C2D6B]">PRIME HOUSING &amp; PROPERTIES</strong>, your destination for land and property opportunities. We aim to make the property search process simple, transparent, and convenient by helping customers explore suitable properties based on their needs and preferences.
+                Established in <strong className="font-semibold text-[#0C2D6B]">2013</strong>,{' '}
+                <strong className="font-semibold text-[#0C2D6B]">Prime Housing and Properties</strong> is committed to providing reliable real estate solutions and creating valuable property investment opportunities.
+              </p>
+              <p className="text-sm sm:text-base text-[#374151] leading-relaxed">
+                Founded by <strong className="font-semibold text-[#0C2D6B]">Mr. M. Senthil Kumar (B.Tech)</strong> and{' '}
+                <strong className="font-semibold text-[#0C2D6B]">Mr. M. Thomas (MBA)</strong>, our company combines professional expertise, industry knowledge and hands-on experience to serve the diverse real estate needs of buyers, investors and landowners.
               </p>
               <p className="text-sm sm:text-base text-[#4B5563] leading-relaxed">
-                Whether you are looking for residential land, investment opportunities, or a location to build your dream home, we are here to help you take the next step with confidence.
+                With expertise in <strong className="font-semibold text-[#1F2937]">Land Aggregation, Layout Development, and Resale Plot Buying and Selling</strong>, we have successfully served <strong className="font-semibold text-[#0F766E]">700+ satisfied clients</strong> through transparent transactions, strategic property selection, and a customer-first approach.
+              </p>
+              <p className="text-sm sm:text-base text-[#4B5563] leading-relaxed">
+                {content.aboutBackground ||
+                  'At Prime Housing and Properties, we understand that owning land is more than just a purchase. It represents a dream, a valuable investment and a foundation for the future. Our commitment is to make every property journey a confident and rewarding experience.'}
               </p>
 
               <div className="pt-2 flex flex-wrap items-center gap-3.5">
@@ -100,90 +198,313 @@ export function AboutPage() {
                   <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" />
                 </Link>
                 <Link
-                  to="/contact"
+                  to="/projects"
                   className="inline-flex items-center justify-center px-5 py-2.5 text-sm font-semibold text-[#0C2D6B] bg-white border border-[#0C2D6B] hover:bg-[#EEF3FA] rounded-lg transition-colors whitespace-nowrap"
+                >
+                  View Projects
+                </Link>
+                <Link
+                  to="/contact"
+                  className="inline-flex items-center justify-center px-5 py-2.5 text-sm font-semibold text-[#1F2937] bg-[#F47C1C] hover:bg-[#DF6B0E] rounded-lg transition-colors whitespace-nowrap"
                 >
                   Contact Us
                 </Link>
               </div>
             </div>
 
-            <div className="lg:col-span-5 flex justify-center lg:justify-end">
+            <div className="lg:col-span-5 flex flex-col gap-5 items-center lg:items-end">
               <div className="w-full max-w-[420px] rounded-xl overflow-hidden border border-[#E7E0D8] bg-[#FFF8F1] shadow-sm">
                 <img
-                  src="/assets/aistudio/image_3908e8ab.png"
+                  src="/assets/projects/image_3908e8ab.png"
                   alt="PRIME HOUSING & PROPERTIES — DTCP Approved Plots in Chengalpattu"
                   className="w-full h-auto block object-contain"
                 />
+              </div>
+
+              <div className="w-full max-w-[420px] grid grid-cols-3 divide-x divide-[#E7E0D8] rounded-xl border border-[#E7E0D8] bg-[#FFF8F1]">
+                <div className="px-4 py-3.5 text-center">
+                  <p className="font-display text-xl sm:text-2xl font-semibold text-[#0C2D6B] tabular-nums">
+                    2013
+                  </p>
+                  <p className="text-[11px] font-medium text-[#4B5563]">Established</p>
+                </div>
+                <div className="px-4 py-3.5 text-center">
+                  <p className="font-display text-xl sm:text-2xl font-semibold text-[#0F766E] tabular-nums">
+                    700+
+                  </p>
+                  <p className="text-[11px] font-medium text-[#4B5563]">Satisfied Clients</p>
+                </div>
+                <div className="px-4 py-3.5 text-center">
+                  <p className="font-display text-xl sm:text-2xl font-semibold text-[#0C2D6B] tabular-nums">
+                    3
+                  </p>
+                  <p className="text-[11px] font-medium text-[#4B5563]">Core Verticals</p>
+                </div>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 2. Our Mission & Our Vision */}
-      <section className="full-width-section py-16 lg:py-20">
-        <div className="page-container grid grid-cols-1 md:grid-cols-2 gap-6">
-          <article className="p-7 sm:p-8 bg-white border border-[#E7E0D8] rounded-xl transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0C2D6B]/45 hover:shadow-md">
-            <div className="size-12 rounded-lg bg-[#EBF7F5] text-[#0F766E] grid place-items-center mb-5">
-              <Compass className="w-6 h-6" />
+      {/* 2. Our Story & Founders Leadership */}
+      <section className="full-width-section bg-[#FFF8F1] py-16 lg:py-20">
+        <div className="page-container grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+          <div className="lg:col-span-5 space-y-5">
+            <div>
+              <Eyebrow className="mb-1.5">Our Story</Eyebrow>
+              <h2 className="font-display text-3xl font-medium text-[#0C2D6B] tracking-tight text-balance">
+                A Journey Built on Trust Since 2013
+              </h2>
             </div>
-            <h2 className="font-display text-2xl sm:text-3xl font-medium text-[#0C2D6B] tracking-tight mb-3">
-              Our Mission
-            </h2>
             <p className="text-sm sm:text-base text-[#374151] leading-relaxed">
-              Our mission is to make property discovery easier by providing clear information, helpful guidance, and a smooth customer experience throughout the property selection process.
+              Since our establishment in 2013, Prime Housing and Properties has focused on helping people discover meaningful property opportunities.
             </p>
+            <p className="text-sm sm:text-base text-[#4B5563] leading-relaxed">
+              What drives us is our commitment to connecting people with the right properties while maintaining transparency, professional service and long-term customer relationships.
+            </p>
+            <p className="text-sm sm:text-base text-[#4B5563] leading-relaxed">
+              With the combined leadership and expertise of our founders, we continue to focus on delivering real estate solutions that meet the evolving needs of our customers.
+            </p>
+            <div className="pt-2 flex flex-wrap items-center gap-3">
+              <Link
+                to="/contact"
+                className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#0C2D6B] hover:bg-[#092252] rounded-lg transition-colors"
+              >
+                <span>Schedule an Advisory Meeting</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+              <Link
+                to="/properties"
+                className="inline-flex items-center justify-center px-5 py-2.5 text-sm font-semibold text-[#0C2D6B] bg-white border border-[#E7E0D8] hover:border-[#0C2D6B] rounded-lg transition-colors"
+              >
+                Browse Verified Plots
+              </Link>
+            </div>
+          </div>
+
+          <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-5 items-stretch">
+            <article className="rounded-2xl overflow-hidden border border-[#E7E0D8] bg-white shadow-sm flex flex-col">
+              <div className="aspect-[4/4] bg-[#EEF3FA]">
+                <ResilientImage
+                  src={ASSET_IMAGES.founderSenthilkumar}
+                  alt="Mr. M. Senthil Kumar (B.Tech) — Co-Founder, PRIME HOUSING & PROPERTIES"
+                  className="w-full h-full object-cover object-top"
+                />
+              </div>
+              <div className="p-5 border-t border-[#E7E0D8] flex-1 flex flex-col justify-between gap-2">
+                <div>
+                  <p className="font-display text-lg font-medium text-[#0C2D6B]">
+                    Mr. M. Senthil Kumar <span className="text-sm font-normal text-[#4B5563]">(B.Tech)</span>
+                  </p>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-[#0F766E]">
+                    Founder &amp; Managing Partner
+                  </p>
+                </div>
+                <p className="text-xs text-[#4B5563] leading-relaxed">
+                  Leads layout engineering, land aggregation strategy, DTCP/CMDA approvals, and on-site technical execution.
+                </p>
+              </div>
+            </article>
+
+            <article className="rounded-2xl border border-[#E7E0D8] bg-white shadow-sm p-6 flex flex-col justify-between gap-5">
+              <div className="space-y-4">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="size-14 rounded-xl bg-[#0C2D6B] text-white font-display text-xl font-semibold grid place-items-center shrink-0">
+                    MT
+                  </div>
+                  <span className="text-xs font-medium text-[#4B5563] tabular-nums">
+                    Co-Founder · Est. 2013
+                  </span>
+                </div>
+
+                <div>
+                  <p className="font-display text-xl font-medium text-[#0C2D6B]">
+                    Mr. M. Thomas <span className="text-sm font-normal text-[#4B5563]">(MBA)</span>
+                  </p>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-[#0F766E]">
+                    Co-Founder &amp; Strategic Director
+                  </p>
+                </div>
+
+                <p className="text-sm text-[#4B5563] leading-relaxed">
+                  Guides investor relations, business operations, resale plot advisory, and transparent buyer-seller coordination across Tamil Nadu growth corridors.
+                </p>
+              </div>
+
+              <div className="pt-4 border-t border-[#E7E0D8] space-y-2 text-xs text-[#374151]">
+                <div className="flex items-center justify-between">
+                  <span className="text-[#4B5563]">Office Location</span>
+                  <span className="font-medium text-[#0C2D6B]">Chengalpattu, TN</span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-[#4B5563]">Client Track Record</span>
+                  <span className="font-medium text-[#0F766E] tabular-nums">700+ Satisfied Clients</span>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      {/* 2B. Our Vision & Our Mission */}
+      <section className="full-width-section bg-white border-t border-[#E7E0D8] py-16 lg:py-20">
+        <div className="page-container grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          <article className="lg:col-span-5 p-7 sm:p-8 bg-[#FFF8F1] border border-[#E7E0D8] rounded-xl flex flex-col justify-between transition-all duration-200 hover:border-[#0C2D6B]/45">
+            <div>
+              <div className="size-12 rounded-lg bg-white border border-[#E7E0D8] text-[#0C2D6B] grid place-items-center mb-5">
+                <Eye className="w-6 h-6" aria-hidden="true" />
+              </div>
+              <Eyebrow className="mb-1.5">Long-Term Direction</Eyebrow>
+              <h2 className="font-display text-2xl sm:text-3xl font-medium text-[#0C2D6B] tracking-tight mb-3">
+                Our Vision
+              </h2>
+              <p className="text-sm sm:text-base text-[#374151] leading-relaxed">
+                To become one of the most trusted and respected real estate companies by creating lasting value through quality developments, ethical business practices and customer satisfaction.
+              </p>
+            </div>
+            <div className="mt-6 pt-5 border-t border-[#E7E0D8] text-xs font-medium text-[#0F766E] flex items-center gap-2">
+              <MapPin className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>Trusted across Chengalpattu &amp; Chennai corridors since 2013</span>
+            </div>
           </article>
 
-          <article className="p-7 sm:p-8 bg-white border border-[#E7E0D8] rounded-xl transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0C2D6B]/45 hover:shadow-md">
-            <div className="size-12 rounded-lg bg-[#EEF3FA] text-[#0C2D6B] grid place-items-center mb-5">
-              <Eye className="w-6 h-6" />
+          <article className="lg:col-span-7 p-7 sm:p-8 bg-[#FFF8F1] border border-[#E7E0D8] rounded-xl transition-all duration-200 hover:border-[#0C2D6B]/45">
+            <div className="size-12 rounded-lg bg-[#EBF7F5] text-[#0F766E] grid place-items-center mb-5">
+              <Compass className="w-6 h-6" aria-hidden="true" />
             </div>
-            <h2 className="font-display text-2xl sm:text-3xl font-medium text-[#0C2D6B] tracking-tight mb-3">
-              Our Vision
+            <Eyebrow className="mb-1.5">Everyday Commitment</Eyebrow>
+            <h2 className="font-display text-2xl sm:text-3xl font-medium text-[#0C2D6B] tracking-tight mb-2">
+              Our Mission
             </h2>
-            <p className="text-sm sm:text-base text-[#374151] leading-relaxed">
-              To become a trusted name in the real estate sector by focusing on customer satisfaction, transparency, and long-term relationships.
+            <p className="text-sm sm:text-base font-medium text-[#1F2937] leading-relaxed mb-5">
+              Our mission is to make property ownership accessible, transparent and rewarding.
             </p>
+            <ul className="space-y-3">
+              {MISSION_BULLETS.map((point) => (
+                <li key={point} className="flex items-start gap-3 text-sm text-[#374151] leading-relaxed">
+                  <CheckCircle2 className="w-4 h-4 text-[#0F766E] shrink-0 mt-1" aria-hidden="true" />
+                  <span>{point}</span>
+                </li>
+              ))}
+            </ul>
           </article>
         </div>
       </section>
 
-      {/* 3. What We Offer */}
-      <section className="full-width-section bg-white border-y border-[#E7E0D8]">
-        <div className="page-container py-16 lg:py-20">
-          <div className="max-w-3xl mb-10">
-            <Eyebrow className="mb-1.5">Property Offerings</Eyebrow>
-            <h2 className="font-display text-3xl font-medium text-[#0C2D6B] tracking-tight">
-              What We Offer
-            </h2>
+      {/* 3. Projects Gallery */}
+      <FeaturedProjects
+        projects={projects}
+        loading={projectsLoading}
+        eyebrow="Development Track Record"
+        title="Our Plotted Developments"
+        description="Explore approved layout developments currently open for inspection and buyer enquiries."
+      />
+
+      {/* 4. Our Expertise & Legal Verification Pillars */}
+      <section className="full-width-section bg-[#FFF8F1] py-16 lg:py-20">
+        <div className="page-container space-y-12">
+          <div>
+            <div className="max-w-3xl mb-10">
+              <Eyebrow className="mb-1.5">Our Expertise</Eyebrow>
+              <h2 className="font-display text-3xl font-medium text-[#0C2D6B] tracking-tight">
+                Real Estate Solutions That Create Value
+              </h2>
+              <p className="mt-2 text-sm sm:text-base text-[#4B5563] leading-relaxed">
+                Three specialized verticals designed to serve residential homebuyers, long-term investors, and landowners.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {EXPERTISE_PILLARS.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <article
+                    key={item.title}
+                    className="p-6 sm:p-7 rounded-xl bg-white border border-[#E7E0D8] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0C2D6B]/45 hover:shadow-md flex flex-col justify-between"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-3 mb-5">
+                        <div className="size-11 rounded-lg bg-[#EBF7F5] text-[#0F766E] grid place-items-center">
+                          <Icon className="w-5 h-5" aria-hidden="true" />
+                        </div>
+                        <span className="font-mono text-xs font-medium text-[#4B5563] tabular-nums">
+                          {item.num}
+                        </span>
+                      </div>
+                      <h3 className="text-lg font-semibold text-[#0C2D6B] mb-2">{item.title}</h3>
+                      <p className="text-sm text-[#4B5563] leading-relaxed">{item.description}</p>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-6">
-            {OFFERINGS.map((item, idx) => {
+          <div className="p-6 sm:p-8 rounded-2xl bg-white border border-[#E7E0D8]">
+            <div className="flex items-center gap-2.5 mb-5">
+              <FileCheck2 className="w-5 h-5 text-[#0F766E]" aria-hidden="true" />
+              <h2 className="font-display text-2xl font-medium text-[#0C2D6B]">
+                Approval &amp; Title Due Diligence
+              </h2>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+              {APPROVAL_PILLARS.map((pillar) => (
+                <div key={pillar.title} className="p-5 rounded-xl bg-[#FFF8F1] border border-[#E7E0D8]">
+                  <h3 className="text-sm font-semibold text-[#0C2D6B]">{pillar.title}</h3>
+                  <p className="mt-1.5 text-xs sm:text-sm text-[#4B5563] leading-relaxed">
+                    {pillar.description}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 5. Why Choose PRIME HOUSING & PROPERTIES? */}
+      <section className="full-width-section bg-white border-t border-[#E7E0D8] py-16 lg:py-20">
+        <div className="page-container space-y-10">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+            <div className="max-w-2xl">
+              <Eyebrow className="mb-1.5">Why Choose Us</Eyebrow>
+              <h2 className="font-display text-3xl font-medium text-[#0C2D6B] tracking-tight text-balance">
+                Why Choose PRIME HOUSING AND PROPERTIES?
+              </h2>
+              <p className="mt-2 text-sm sm:text-base text-[#4B5563] leading-relaxed">
+                Built on over a decade of transparent transactions, specialized land expertise, and dedicated customer-first guidance.
+              </p>
+            </div>
+
+            <div className="inline-flex items-center gap-4 p-3.5 bg-[#FFF8F1] border border-[#E7E0D8] rounded-xl shrink-0 self-start lg:self-auto">
+              <img
+                src={OFFICIAL_LOGO_URL}
+                alt="PRIME HOUSING & PROPERTIES logo"
+                referrerPolicy="no-referrer"
+                className="h-11 w-auto object-contain shrink-0"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {WHY_CHOOSE_ITEMS.map((item, idx) => {
               const Icon = item.icon;
-              const spanClass =
-                idx < 2
-                  ? 'lg:col-span-3'
-                  : idx === 4
-                    ? 'sm:col-span-2 lg:col-span-2'
-                    : 'lg:col-span-2';
               return (
                 <article
                   key={item.title}
-                  className={`${spanClass} p-6 sm:p-7 rounded-xl bg-[#FFF8F1] border border-[#E7E0D8] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0C2D6B]/45 hover:shadow-md`}
+                  className="p-6 rounded-xl bg-[#FFF8F1] border border-[#E7E0D8] transition-colors hover:border-[#0C2D6B]/45"
                 >
-                  <div className="flex items-center justify-between gap-3 mb-5">
-                    <div className="size-11 rounded-lg bg-[#EBF7F5] text-[#0F766E] grid place-items-center">
-                      <Icon className="w-5 h-5" />
+                  <div className="flex items-center justify-between gap-3 mb-4">
+                    <div className="size-10 rounded-lg bg-white border border-[#E7E0D8] text-[#0F766E] grid place-items-center">
+                      <Icon className="w-5 h-5" aria-hidden="true" />
                     </div>
-                    <span className="font-mono text-xs font-medium text-[#4B5563] tabular-nums">
-                      {item.num}
+                    <span className="font-mono text-xs text-[#4B5563] tabular-nums">
+                      0{idx + 1}
                     </span>
                   </div>
-                  <h3 className="text-lg font-semibold text-[#0C2D6B] mb-2">{item.title}</h3>
-                  <p className="text-sm text-[#4B5563] leading-relaxed">{item.description}</p>
+                  <h3 className="text-base font-semibold text-[#0C2D6B] mb-1.5">{item.title}</h3>
+                  <p className="text-xs sm:text-sm text-[#4B5563] leading-relaxed">
+                    {item.description}
+                  </p>
                 </article>
               );
             })}
@@ -191,49 +512,13 @@ export function AboutPage() {
         </div>
       </section>
 
-      {/* 4. Why Choose PRIME HOUSING & PROPERTIES? */}
-      <section className="full-width-section py-16 lg:py-20">
-        <div className="page-container grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-          <div className="lg:col-span-5 space-y-6">
-            <div>
-              <Eyebrow className="mb-1.5">Our Approach</Eyebrow>
-              <h2 className="font-display text-3xl font-medium text-[#0C2D6B] tracking-tight text-balance">
-                Why Choose PRIME HOUSING &amp; PROPERTIES?
-              </h2>
-            </div>
+      {/* Buyer Frequently Asked Questions */}
+      <BuyerFaqSection />
 
-            <div className="inline-flex items-center gap-4 p-4 bg-white border border-[#E7E0D8] rounded-xl">
-              <img
-                src={LOGO_URL}
-                alt="PRIME HOUSING & PROPERTIES logo"
-                referrerPolicy="no-referrer"
-                className="h-12 w-auto object-contain shrink-0"
-              />
-            </div>
-          </div>
+      {/* Conditional Real CMS Testimonials */}
+      <TestimonialsSection testimonials={content.testimonials} />
 
-          <div className="lg:col-span-7 bg-white border border-[#E7E0D8] rounded-xl divide-y divide-[#E7E0D8]">
-            {WHY_CHOOSE_POINTS.map((point, idx) => (
-              <div
-                key={point}
-                className="flex items-center gap-4 p-5 sm:px-6 transition-colors hover:bg-[#FFF8F1]/60"
-              >
-                <div className="size-10 rounded-lg bg-[#EEF3FA] text-[#0C2D6B] grid place-items-center shrink-0">
-                  <CheckCircle2 className="w-5 h-5 text-[#0F766E]" />
-                </div>
-                <p className="text-sm sm:text-base font-medium text-[#1F2937] flex-1">
-                  {point}
-                </p>
-                <span className="hidden sm:inline font-mono text-xs text-[#4B5563] tabular-nums">
-                  0{idx + 1}
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 5. Let's Find the Right Property for You CTA Banner */}
+      {/* 6. CTA Banner */}
       <section className="full-width-section on-dark relative overflow-hidden bg-[#0C2D6B] text-white">
         <div
           aria-hidden="true"
@@ -275,7 +560,7 @@ export function AboutPage() {
         </div>
       </section>
 
-      {/* 6. Connect With Us */}
+      {/* 7. Connect With Us */}
       <section className="full-width-section bg-white border-t border-[#E7E0D8]">
         <div className="page-container py-14 lg:py-16 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
           <div className="max-w-xl">
@@ -290,7 +575,7 @@ export function AboutPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 shrink-0">
             <a
-              href={FACEBOOK_URL}
+              href={OFFICIAL_FACEBOOK_URL}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Follow PRIME HOUSING & PROPERTIES on Facebook (opens in a new tab)"
@@ -309,7 +594,7 @@ export function AboutPage() {
             </a>
 
             <a
-              href={INSTAGRAM_URL}
+              href={OFFICIAL_INSTAGRAM_URL}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Follow PRIME HOUSING & PROPERTIES on Instagram (opens in a new tab)"

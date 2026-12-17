@@ -1,6 +1,6 @@
 export type PropertyStatus = 'draft' | 'published' | 'sold' | 'unavailable';
 
-export type AreaUnit = 'Acres' | 'Sq. Ft.' | 'Perches' | 'Hectares';
+export type AreaUnit = 'Acres' | 'Sq. Ft.' | 'Cents' | 'Perches' | 'Hectares';
 
 export type SubmissionReviewStatus =
   | 'pending'
@@ -104,6 +104,14 @@ export interface ContentBlock {
   description: string;
 }
 
+export interface TestimonialItem {
+  id: string;
+  name: string;
+  role?: string;
+  location?: string;
+  quote: string;
+}
+
 export interface WebsiteContent {
   companyName: string;
   tagline: string;
@@ -120,6 +128,8 @@ export interface WebsiteContent {
   officeHours: string;
   popularLocationNames: string[];
   featuredPropertyIds: string[];
+  propertyCategories?: CategoryOption[] | null;
+  testimonials?: TestimonialItem[];
 }
 
 export interface ActivityLogItem {
@@ -131,7 +141,9 @@ export interface ActivityLogItem {
 
 export interface PropertyQueryFilters {
   location?: string;
+  district?: string;
   propertyType?: string;
+  approval?: string;
   availability?: 'all_public' | 'published' | 'sold';
   minPrice?: number;
   maxPrice?: number;
