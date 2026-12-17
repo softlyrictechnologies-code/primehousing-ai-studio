@@ -115,8 +115,22 @@ export function filterAndSortProperties(properties = [], filters = {}) {
     );
   }
 
+  if (filters.district && filters.district !== 'all') {
+    const distLower = String(filters.district).toLowerCase().trim();
+    results = results.filter(
+      (p) =>
+        (p.district || '').toLowerCase().includes(distLower) ||
+        (p.location || '').toLowerCase().includes(distLower)
+    );
+  }
+
   if (filters.propertyType && filters.propertyType !== 'all') {
     results = results.filter((p) => matchesPropertyCategory(p.propertyType, filters.propertyType));
+  }
+
+  if (filters.approval && filters.approval !== 'all') {
+    const appLower = String(filters.approval).toLowerCase().trim();
+    results = results.filter((p) => (p.approvalDetails || '').toLowerCase().includes(appLower));
   }
 
   const minPrice = parseNumericFilter(filters.minPrice);

@@ -1,7 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, RotateCcw, X } from 'lucide-react';
-import { getPublishedProperties, parseNumericFilter, queryProperties } from '../../services/propertyService';
+import {
+  filterAndSortProperties,
+  getPublishedProperties,
+  parseNumericFilter,
+  queryProperties,
+} from '../../services/propertyService';
 import { getActiveLocations } from '../../services/locationService';
 import { getPublicCategories } from '../../services/publicSiteContent';
 import type {
@@ -11,10 +16,17 @@ import type {
   Property,
   PropertyQueryFilters,
 } from '../../types/realEstate';
-import { PropertyGrid } from '../../components/PropertyCard';
+import { useFavourites } from '../../hooks/useBuyerTools';
+import { CompareProperties } from '../../components/CompareProperties';
 import { EnquiryModal } from '../../components/EnquiryModal';
+import { PropertyGrid } from '../../components/PropertyCard';
+import {
+  PropertyFilterPanel,
+  type PropertyFilterValues,
+} from '../../components/PropertyFilterPanel';
+import { PropertySearchBar } from '../../components/PropertySearchBar';
+import { RecentlyViewed } from '../../components/RecentlyViewed';
 import { Breadcrumb, Eyebrow } from '../../components/SectionPrimitives';
-import { SearchPanel, type SearchFiltersState } from '../../components/SearchPanel';
 import { formatCurrency } from '../../utils/formatters';
 import {
   normalizeQueryParamEnum,
@@ -23,6 +35,7 @@ import {
 } from '../../utils/validation';
 
 const ALLOWED_AVAILABILITY = ['all_public', 'published', 'sold'] as const;
+const ALLOWED_APPROVAL = ['all', 'DTCP', 'CMDA', 'RERA', 'Patta'] as const;
 const ALLOWED_SORTS = [
   'newest',
   'featured',
@@ -52,8 +65,16 @@ export function PropertiesPage() {
   const [enquireProperty, setEnquireProperty] = useState<Property | null>(null);
   const resultsTopRef = useRef<HTMLDivElement>(null);
 
+  const { favouriteIds } = useFavourites();
+
   const locationFilter = searchParams.get('location') || 'all';
+  const districtFilter = searchParams.get('district') || 'all';
   const typeFilter = searchParams.get('type') || 'all';
+  const approvalFilter = normalizeQueryParamEnum(
+    searchParams.get('approval'),
+    ALLOWED_APPROVAL,
+    'all'
+  );
   const availabilityFilter = normalizeQueryParamEnum(
     searchParams.get('availability'),
     ALLOWED_AVAILABILITY,
@@ -69,6 +90,7 @@ export function PropertiesPage() {
     'newest'
   ) as NonNullable<PropertyQueryFilters['sortBy']>;
   const keyword = searchParams.get('q') || '';
+  const savedOnly = searchParams.get('saved') === '1';
   const parsedPage = Number(searchParams.get('page') || '1');
   const page = Number.isFinite(parsedPage) ? Math.max(1, Math.floor(parsedPage)) : 1;
 
@@ -81,7 +103,7 @@ export function PropertiesPage() {
       : '';
 
   useEffect(() => {
-    document.title = 'Properties Catalogue — PRIME HOUSING';
+    document.title = 'Properties Catalogue — PRIME HOUSING & PROPERTIES';
   }, []);
 
   useEffect(() => {
@@ -115,6 +137,17 @@ export function PropertiesPage() {
     return Array.from(map.values());
   }, [locations, allPublished]);
 
+  const districtOptions = useMemo(() => {
+    const set = new Set<string>();
+    locations.forEach((loc) => {
+      if (loc.district) set.add(loc.district.trim());
+    });
+    allPublished.forEach((p) => {
+      if (p.district) set.add(p.district.trim());
+    });
+    return Array.from(set).filter(Boolean).sort((a, b) => a.localeCompare(b));
+  }, [locations, allPublished]);
+
   useEffect(() => {
     let active = true;
     const runQuery = async () => {
@@ -133,10 +166,39 @@ export function PropertiesPage() {
         }
         return;
       }
+
       try {
+        if (savedOnly) {
+          const favSet = new Set(favouriteIds);
+          const source =
+            allPublished.length > 0 ? allPublished : await getPublishedProperties();
+          const savedSource = source.filter((p) => favSet.has(p.id));
+          const res = filterAndSortProperties(savedSource, {
+            location: locationFilter,
+            district: districtFilter,
+            propertyType: typeFilter,
+            approval: approvalFilter,
+            availability: availabilityFilter,
+            minPrice: priceRangeCheck.normalized?.min,
+            maxPrice: priceRangeCheck.normalized?.max,
+            minArea: areaRangeCheck.normalized?.min,
+            maxArea: areaRangeCheck.normalized?.max,
+            sortBy,
+            search: keyword,
+            page,
+            pageSize: PAGE_SIZE,
+          });
+          if (active) {
+            setResult(res);
+          }
+          return;
+        }
+
         const res = await queryProperties({
           location: locationFilter,
+          district: districtFilter,
           propertyType: typeFilter,
+          approval: approvalFilter,
           availability: availabilityFilter,
           minPrice: priceRangeCheck.normalized?.min,
           maxPrice: priceRangeCheck.normalized?.max,
@@ -167,29 +229,82 @@ export function PropertiesPage() {
     };
   }, [
     locationFilter,
+    districtFilter,
     typeFilter,
+    approvalFilter,
     availabilityFilter,
     priceRangeCheck,
     areaRangeCheck,
     filterValidationError,
     sortBy,
     keyword,
+    savedOnly,
+    favouriteIds,
+    allPublished,
     page,
   ]);
 
-  const handlePanelSearch = (filters: SearchFiltersState) => {
-    const next = new URLSearchParams();
+  const handleSearchBar = (filters: {
+    q: string;
+    location: string;
+    type: string;
+    minPrice: string;
+    maxPrice: string;
+  }) => {
+    const next = new URLSearchParams(searchParams);
     if (filters.q.trim()) next.set('q', filters.q.trim());
+    else next.delete('q');
+
     if (filters.location && filters.location !== 'all') next.set('location', filters.location);
+    else next.delete('location');
+
     if (filters.type && filters.type !== 'all') next.set('type', filters.type);
+    else next.delete('type');
+
     if (filters.minPrice.trim()) next.set('minPrice', filters.minPrice.trim());
+    else next.delete('minPrice');
+
     if (filters.maxPrice.trim()) next.set('maxPrice', filters.maxPrice.trim());
-    if (filters.minArea.trim()) next.set('minArea', filters.minArea.trim());
-    if (filters.maxArea.trim()) next.set('maxArea', filters.maxArea.trim());
-    if (filters.availability && filters.availability !== 'all_public') {
-      next.set('availability', filters.availability);
+    else next.delete('maxPrice');
+
+    next.delete('page');
+    setSearchParams(next);
+  };
+
+  const handleFilterPanel = (values: PropertyFilterValues) => {
+    const next = new URLSearchParams(searchParams);
+
+    if (values.district && values.district !== 'all') next.set('district', values.district);
+    else next.delete('district');
+
+    if (values.approval && values.approval !== 'all') next.set('approval', values.approval);
+    else next.delete('approval');
+
+    if (values.minPrice.trim()) next.set('minPrice', values.minPrice.trim());
+    else next.delete('minPrice');
+
+    if (values.maxPrice.trim()) next.set('maxPrice', values.maxPrice.trim());
+    else next.delete('maxPrice');
+
+    if (values.minArea.trim()) next.set('minArea', values.minArea.trim());
+    else next.delete('minArea');
+
+    if (values.maxArea.trim()) next.set('maxArea', values.maxArea.trim());
+    else next.delete('maxArea');
+
+    if (values.availability && values.availability !== 'all_public') {
+      next.set('availability', values.availability);
+    } else {
+      next.delete('availability');
     }
-    if (filters.sort && filters.sort !== 'newest') next.set('sort', filters.sort);
+
+    if (values.sort && values.sort !== 'newest') next.set('sort', values.sort);
+    else next.delete('sort');
+
+    if (values.savedOnly) next.set('saved', '1');
+    else next.delete('saved');
+
+    next.delete('page');
     setSearchParams(next);
   };
 
@@ -225,7 +340,10 @@ export function PropertiesPage() {
   const activeFilterChips = [
     keyword ? { key: 'q', label: `Keyword: ${keyword}` } : null,
     locationFilter !== 'all' ? { key: 'location', label: `Location: ${locationFilter}` } : null,
+    districtFilter !== 'all' ? { key: 'district', label: `District: ${districtFilter}` } : null,
     typeFilter !== 'all' ? { key: 'type', label: `Category: ${typeFilter}` } : null,
+    approvalFilter !== 'all' ? { key: 'approval', label: `Approval: ${approvalFilter}` } : null,
+    savedOnly ? { key: 'saved', label: 'Saved Favourites' } : null,
     availabilityFilter !== 'all_public'
       ? {
           key: 'availability',
@@ -239,10 +357,10 @@ export function PropertiesPage() {
       ? { key: 'maxPrice', label: `Max: ${formatCurrency(parsedMaxPrice)}` }
       : null,
     parsedMinArea !== undefined
-      ? { key: 'minArea', label: `Min Size: ${parsedMinArea} Sq. Ft.` }
+      ? { key: 'minArea', label: `Min Area: ${parsedMinArea}` }
       : null,
     parsedMaxArea !== undefined
-      ? { key: 'maxArea', label: `Max Size: ${parsedMaxArea} Sq. Ft.` }
+      ? { key: 'maxArea', label: `Max Area: ${parsedMaxArea}` }
       : null,
   ].filter(Boolean) as { key: string; label: string }[];
 
@@ -257,43 +375,61 @@ export function PropertiesPage() {
     return pages;
   }, [result.totalPages]);
 
+  const savedInPublishedCount = useMemo(() => {
+    const favSet = new Set(favouriteIds);
+    return allPublished.filter((p) => favSet.has(p.id)).length;
+  }, [allPublished, favouriteIds]);
+
   return (
     <div className="w-full min-w-0">
-      {/* Top White Header Band */}
+      {/* Top White Search & Filter Band */}
       <section className="full-width-section bg-white border-b border-[#E7E0D8]">
-        <div className="page-container py-10 lg:py-12">
-          <Breadcrumb items={[{ label: 'Home', to: '/' }, { label: 'Properties' }]} />
-          <div className="max-w-3xl mb-7">
-            <Eyebrow>Verified Catalogue</Eyebrow>
-            <h1 className="mt-2 font-display text-3xl sm:text-4xl font-medium text-[#0C2D6B] tracking-tight">
-              Browse Available Properties &amp; Land
-            </h1>
-            <p className="mt-2.5 text-sm sm:text-base text-[#4B5563] leading-relaxed">
-              Search across approved residential, estate, agricultural, waterfront, and commercial holdings.
-            </p>
+        <div className="page-container py-10 lg:py-12 space-y-5">
+          <div>
+            <Breadcrumb items={[{ label: 'Home', to: '/' }, { label: 'Properties' }]} />
+            <div className="max-w-3xl">
+              <Eyebrow>Verified Catalogue</Eyebrow>
+              <h1 className="mt-2 font-display text-3xl sm:text-4xl font-medium text-[#0C2D6B] tracking-tight">
+                Browse Available Properties &amp; Land
+              </h1>
+              <p className="mt-2.5 text-sm sm:text-base text-[#4B5563] leading-relaxed">
+                Search across DTCP, CMDA, and RERA vetted residential plots, villas, estates, and commercial holdings.
+              </p>
+            </div>
           </div>
 
-          <SearchPanel
-            variant="catalog"
+          <PropertySearchBar
             locations={locationOptions}
             categories={categories}
-            initialFilters={{
-              q: keyword,
-              location: locationFilter,
-              type: typeFilter,
+            initialKeyword={keyword}
+            initialLocation={locationFilter}
+            initialType={typeFilter}
+            initialMinPrice={minPrice}
+            initialMaxPrice={maxPrice}
+            onSearch={handleSearchBar}
+          />
+
+          <PropertyFilterPanel
+            districts={districtOptions}
+            savedCount={savedInPublishedCount}
+            values={{
+              district: districtFilter,
+              approval: approvalFilter,
               minPrice,
               maxPrice,
               minArea,
               maxArea,
               availability: availabilityFilter,
               sort: sortBy,
+              savedOnly,
             }}
-            onSearch={handlePanelSearch}
+            onApply={handleFilterPanel}
+            onReset={resetAllFilters}
           />
         </div>
       </section>
 
-      {/* Bottom Results Band */}
+      {/* Results Band */}
       <section ref={resultsTopRef} className="full-width-section py-10 lg:py-12">
         <div className="page-container">
           {filterValidationError && (
@@ -305,7 +441,7 @@ export function PropertiesPage() {
             </div>
           )}
 
-          {/* Results Counter & Active Chips */}
+          {/* Results Counter & Active Filter Chips */}
           <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
             <div className="flex flex-wrap items-center gap-2">
               <p className="text-sm text-[#4B5563] tabular-nums mr-2">
@@ -345,7 +481,6 @@ export function PropertiesPage() {
             )}
           </div>
 
-          {/* Results Grid */}
           {error ? (
             <div className="p-8 bg-red-50 border border-red-200 rounded-xl text-center text-sm text-red-700">
               {error}
@@ -355,10 +490,12 @@ export function PropertiesPage() {
           ) : result.items.length === 0 ? (
             <div className="p-12 bg-white border border-[#E7E0D8] rounded-xl text-center max-w-xl mx-auto">
               <h2 className="font-display text-2xl font-medium text-[#0C2D6B] mb-2">
-                No Properties Match Your Filters
+                {savedOnly ? 'No Saved Properties Found' : 'No Properties Match Your Filters'}
               </h2>
               <p className="text-sm text-[#4B5563] mb-6">
-                Try widening your price or area range, selecting a broader district, or clearing active filters.
+                {savedOnly
+                  ? 'Click the heart icon on any property card to save listings to your shortlist.'
+                  : 'Try widening your price or area range, selecting a broader district, or clearing active filters.'}
               </p>
               <button
                 type="button"
@@ -376,7 +513,6 @@ export function PropertiesPage() {
                 onEnquire={setEnquireProperty}
               />
 
-              {/* Numbered Pagination */}
               {result.totalPages > 1 && (
                 <nav
                   aria-label="Catalogue pagination"
@@ -424,6 +560,8 @@ export function PropertiesPage() {
         </div>
       </section>
 
+      <RecentlyViewed properties={allPublished} onEnquire={setEnquireProperty} />
+      <CompareProperties properties={allPublished} />
       <EnquiryModal property={enquireProperty} onClose={() => setEnquireProperty(null)} />
     </div>
   );

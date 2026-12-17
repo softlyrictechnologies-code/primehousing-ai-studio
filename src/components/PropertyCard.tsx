@@ -1,13 +1,17 @@
 import { Link } from 'react-router-dom';
-import { MapPin } from 'lucide-react';
+import { GitCompareArrows, MapPin } from 'lucide-react';
 import type { Property } from '../types/realEstate';
 import { formatArea, formatCompactCurrency } from '../utils/formatters';
+import { useCompareProperties } from '../hooks/useBuyerTools';
+import { ApprovalBadge } from './ApprovalBadge';
+import { FavouriteButton } from './FavouriteButton';
 import { ResilientImage } from './ResilientImage';
 
 interface PropertyCardProps {
   property: Property;
   onEnquire?: (property: Property) => void;
   showEnquireButton?: boolean;
+  showCompare?: boolean;
 }
 
 function PlotSizeIcon() {
@@ -36,9 +40,18 @@ export function PropertyCard({
   property,
   onEnquire,
   showEnquireButton = true,
+  showCompare = true,
 }: PropertyCardProps) {
   const isSold = property.status === 'sold';
   const isUnavailable = property.status === 'unavailable';
+  const { isCompared, toggleCompare } = useCompareProperties();
+  const compared = isCompared(property.id);
+
+  const statusText = isSold
+    ? 'Sold'
+    : isUnavailable
+      ? 'Under Negotiation'
+      : 'Available';
 
   return (
     <article className="group flex flex-col bg-white border border-[#E7E0D8] rounded-xl overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0C2D6B]/45 hover:shadow-md">
@@ -52,31 +65,74 @@ export function PropertyCard({
           />
         </Link>
 
-        {isSold ? (
-          <span className="absolute top-3 left-3 px-2.5 py-1 rounded-md text-[11px] font-semibold tracking-wide bg-[#0C2D6B]/92 text-white shadow-sm">
-            Sold
-          </span>
-        ) : property.isFeatured ? (
-          <span className="absolute top-3 left-3 px-2.5 py-1 rounded-md text-[11px] font-semibold tracking-wide bg-[#F47C1C] text-[#1F2937] shadow-sm">
-            Featured
-          </span>
-        ) : isUnavailable ? (
-          <span className="absolute top-3 left-3 px-2.5 py-1 rounded-md text-[11px] font-semibold tracking-wide bg-white/95 text-[#0C2D6B] shadow-sm">
-            Under Negotiation
-          </span>
-        ) : null}
+        <div className="absolute top-3 left-3 flex items-center gap-1.5">
+          {isSold ? (
+            <span className="px-2.5 py-1 rounded-md text-[11px] font-semibold tracking-wide bg-[#0C2D6B]/92 text-white shadow-sm">
+              Sold
+            </span>
+          ) : property.isFeatured ? (
+            <span className="px-2.5 py-1 rounded-md text-[11px] font-semibold tracking-wide bg-[#F47C1C] text-[#1F2937] shadow-sm">
+              Featured
+            </span>
+          ) : isUnavailable ? (
+            <span className="px-2.5 py-1 rounded-md text-[11px] font-semibold tracking-wide bg-white/95 text-[#0C2D6B] shadow-sm">
+              Under Negotiation
+            </span>
+          ) : (
+            <span className="px-2.5 py-1 rounded-md text-[11px] font-semibold tracking-wide bg-white/95 text-[#0F766E] shadow-sm">
+              {statusText}
+            </span>
+          )}
+        </div>
+
+        <div className="absolute top-3 right-3 flex items-center gap-1.5">
+          {showCompare && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                toggleCompare(property.id);
+              }}
+              aria-pressed={compared}
+              aria-label={
+                compared
+                  ? `Remove ${property.title} from comparison`
+                  : `Compare ${property.title}`
+              }
+              title={compared ? 'Added to comparison' : 'Compare property'}
+              className={`inline-flex items-center justify-center size-9 rounded-full bg-white/95 border shadow-sm transition-all duration-150 hover:scale-105 cursor-pointer ${
+                compared
+                  ? 'border-[#0C2D6B] text-[#0C2D6B] bg-[#EEF3FA]'
+                  : 'border-[#E7E0D8] text-[#4B5563] hover:text-[#0C2D6B]'
+              }`}
+            >
+              <GitCompareArrows className="w-4 h-4" aria-hidden="true" />
+            </button>
+          )}
+          <FavouriteButton propertyId={property.id} propertyTitle={property.title} />
+        </div>
       </div>
 
       <div className="flex flex-col flex-1 p-5">
-        <Link to={`/properties/${property.id}`} className="block mb-2">
+        <div className="flex items-center justify-between gap-2 text-xs text-[#4B5563] mb-1.5">
+          <span className="font-medium text-[#0F766E] truncate">{property.propertyType}</span>
+          {property.propertyRef && (
+            <span className="font-mono text-[11px] text-[#4B5563] shrink-0">
+              {property.propertyRef}
+            </span>
+          )}
+        </div>
+
+        <Link to={`/properties/${property.id}`} className="block mb-2.5">
           <h3 className="text-[17px] font-semibold text-[#0C2D6B] leading-snug group-hover:text-[#092252] transition-colors line-clamp-2">
             {property.title}
           </h3>
         </Link>
 
-        <div className="space-y-1.5 mb-4 text-xs sm:text-sm text-[#4B5563]">
+        <div className="space-y-1.5 mb-3.5 text-xs sm:text-sm text-[#4B5563]">
           <div className="flex items-center gap-2 min-w-0">
-            <MapPin className="w-4 h-4 text-[#0F766E] shrink-0" />
+            <MapPin className="w-4 h-4 text-[#0F766E] shrink-0" aria-hidden="true" />
             <span className="truncate">{property.location}</span>
           </div>
           <div className="flex items-center gap-2 min-w-0">
@@ -87,11 +143,15 @@ export function PropertyCard({
             <span aria-hidden="true" className="text-[#D1C9BF]">
               ·
             </span>
-            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-[#EBF7F5] text-[#0F766E] truncate">
-              {property.propertyType}
-            </span>
+            <span className="text-xs text-[#4B5563] truncate">{statusText}</span>
           </div>
         </div>
+
+        {property.approvalDetails && (
+          <div className="mb-4">
+            <ApprovalBadge approvalText={property.approvalDetails} compact />
+          </div>
+        )}
 
         <div className="pt-3.5 mt-auto border-t border-[#E7E0D8] flex items-center justify-between gap-2.5">
           <span className="inline-flex items-center px-2.5 py-1 rounded-md bg-[#FEF3E9] border border-[#F47C1C]/35 text-[#9A3412] text-sm font-bold tabular-nums truncate">
@@ -102,7 +162,7 @@ export function PropertyCard({
               to={`/properties/${property.id}`}
               className="inline-flex items-center justify-center h-9 px-3 text-xs font-semibold text-[#0C2D6B] bg-white border border-[#0C2D6B] hover:bg-[#EEF3FA] rounded-lg transition-colors whitespace-nowrap"
             >
-              Details
+              View Details
             </Link>
             {showEnquireButton && onEnquire && !isSold && (
               <button
@@ -125,6 +185,7 @@ export function PropertyCardSkeleton() {
     <div className="flex flex-col bg-white border border-[#E7E0D8] rounded-xl overflow-hidden animate-pulse">
       <div className="aspect-[4/3] bg-[#EEF3FA]" />
       <div className="p-5 space-y-3">
+        <div className="h-3 bg-[#EEF3FA] rounded w-1/3" />
         <div className="h-5 bg-[#EEF3FA] rounded w-4/5" />
         <div className="h-4 bg-[#FFF8F1] rounded w-3/5" />
         <div className="h-4 bg-[#FFF8F1] rounded w-2/3" />
@@ -145,6 +206,7 @@ interface PropertyGridProps {
   dimmed?: boolean;
   columns?: 3 | 4;
   showEnquireButton?: boolean;
+  showCompare?: boolean;
 }
 
 export function PropertyGrid({
@@ -155,6 +217,7 @@ export function PropertyGrid({
   dimmed = false,
   columns = 4,
   showEnquireButton = true,
+  showCompare = true,
 }: PropertyGridProps) {
   const gridColsClass =
     columns === 3
@@ -183,6 +246,7 @@ export function PropertyGrid({
           property={property}
           onEnquire={onEnquire}
           showEnquireButton={showEnquireButton}
+          showCompare={showCompare}
         />
       ))}
     </div>

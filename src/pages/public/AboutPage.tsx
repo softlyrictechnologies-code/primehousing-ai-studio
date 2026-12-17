@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
@@ -7,17 +7,25 @@ import {
   CheckCircle2,
   Compass,
   Eye,
+  FileCheck2,
   Headphones,
   Home,
   MapPin,
 } from 'lucide-react';
+import {
+  OFFICIAL_FACEBOOK_URL,
+  OFFICIAL_INSTAGRAM_URL,
+  OFFICIAL_LOGO_URL,
+} from '../../constants/brand';
+import { EMPTY_WEBSITE_CONTENT, getPublicSiteContent } from '../../services/publicSiteContent';
+import { PROJECTS_UPDATED_EVENT, getPublishedProjects } from '../../services/projectService';
+import type { Project, WebsiteContent } from '../../types/realEstate';
+import { ASSET_IMAGES } from '../../assets/media';
+import { BuyerFaqSection } from '../../components/BuyerFaqSection';
+import { FeaturedProjects } from '../../components/FeaturedProjects';
+import { ResilientImage } from '../../components/ResilientImage';
 import { Breadcrumb, Eyebrow } from '../../components/SectionPrimitives';
-
-const LOGO_URL =
-  'https://firebasestorage.googleapis.com/v0/b/prime-housing-72330.firebasestorage.app/o/logo.png?alt=media&token=1f4ff1d7-9db1-44dd-b7fb-92740bb7b1b7';
-
-const FACEBOOK_URL = 'https://www.facebook.com/primehousingproperties';
-const INSTAGRAM_URL = 'https://www.instagram.com/primehousing.properties';
+import { TestimonialsSection } from '../../components/TestimonialsSection';
 
 const OFFERINGS = [
   {
@@ -40,29 +48,80 @@ const OFFERINGS = [
   },
   {
     num: '04',
-    title: 'Completed Projects',
-    description: 'View our completed projects and development work.',
+    title: 'Completed & Ongoing Projects',
+    description: 'View our approved plotted developments and layout work.',
     icon: Building2,
   },
   {
     num: '05',
     title: 'Customer Support',
-    description: 'Contact our team for property details and enquiries.',
+    description: 'Contact our team for property details, legal checks, and site visits.',
     icon: Headphones,
   },
 ] as const;
 
 const WHY_CHOOSE_POINTS = [
   'Clear and accessible property information.',
-  'Support throughout your property enquiry.',
-  'Multiple property options to explore.',
-  'A customer-focused approach.',
-  'Convenient communication with our team.',
+  'DTCP, CMDA, RERA, Patta & Encumbrance Certificate transparency.',
+  'Escorted on-site property inspections and boundary verification.',
+  'Customer-focused advisory from selection through registration.',
+  'Direct phone, WhatsApp, and office support in Chengalpattu.',
+] as const;
+
+const APPROVAL_PILLARS = [
+  {
+    title: 'DTCP & CMDA Approvals',
+    description: 'Sanctioned layout maps, road width specifications, and OSR compliance verified upfront.',
+  },
+  {
+    title: 'Patta, Chitta & FMB',
+    description: 'Revenue records and survey subdivision sketches verified for clear demarcation.',
+  },
+  {
+    title: 'Encumbrance & Title Deed Chain',
+    description: 'Transparent parent deed continuity and EC history provided before any booking advance.',
+  },
 ] as const;
 
 export function AboutPage() {
+  const [content, setContent] = useState<WebsiteContent>(EMPTY_WEBSITE_CONTENT);
+  const [projects, setProjects] = useState<Project[]>([]);
+  const [projectsLoading, setProjectsLoading] = useState(true);
+
   useEffect(() => {
     document.title = 'About Us — PRIME HOUSING & PROPERTIES';
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    getPublicSiteContent()
+      .then((data) => {
+        if (active) setContent(data);
+      })
+      .catch((err) => {
+        console.error('[AboutPage:siteContent]', err);
+      });
+
+    const loadProjects = () => {
+      getPublishedProjects()
+        .then((list) => {
+          if (active) setProjects(list);
+        })
+        .catch((err) => {
+          console.error('[AboutPage:projects]', err);
+        })
+        .finally(() => {
+          if (active) setProjectsLoading(false);
+        });
+    };
+
+    loadProjects();
+    window.addEventListener(PROJECTS_UPDATED_EVENT, loadProjects);
+
+    return () => {
+      active = false;
+      window.removeEventListener(PROJECTS_UPDATED_EVENT, loadProjects);
+    };
   }, []);
 
   return (
@@ -85,10 +144,11 @@ export function AboutPage() {
               </div>
 
               <p className="text-base sm:text-lg text-[#374151] leading-relaxed">
-                Welcome to <strong className="font-semibold text-[#0C2D6B]">PRIME HOUSING &amp; PROPERTIES</strong>, your destination for land and property opportunities. We aim to make the property search process simple, transparent, and convenient by helping customers explore suitable properties based on their needs and preferences.
+                Welcome to <strong className="font-semibold text-[#0C2D6B]">PRIME HOUSING &amp; PROPERTIES</strong>, your destination for land and property opportunities. We make property search simple, transparent, and convenient by helping customers explore suitable properties backed by verified documentation.
               </p>
               <p className="text-sm sm:text-base text-[#4B5563] leading-relaxed">
-                Whether you are looking for residential land, investment opportunities, or a location to build your dream home, we are here to help you take the next step with confidence.
+                {content.aboutBackground ||
+                  'Whether you are looking for residential plots, plotted developments, investment land, or a location to build your dream home, our advisory team helps you take the next step with confidence.'}
               </p>
 
               <div className="pt-2 flex flex-wrap items-center gap-3.5">
@@ -100,8 +160,14 @@ export function AboutPage() {
                   <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" />
                 </Link>
                 <Link
-                  to="/contact"
+                  to="/projects"
                   className="inline-flex items-center justify-center px-5 py-2.5 text-sm font-semibold text-[#0C2D6B] bg-white border border-[#0C2D6B] hover:bg-[#EEF3FA] rounded-lg transition-colors whitespace-nowrap"
+                >
+                  View Projects
+                </Link>
+                <Link
+                  to="/contact"
+                  className="inline-flex items-center justify-center px-5 py-2.5 text-sm font-semibold text-[#1F2937] bg-[#F47C1C] hover:bg-[#DF6B0E] rounded-lg transition-colors whitespace-nowrap"
                 >
                   Contact Us
                 </Link>
@@ -126,7 +192,7 @@ export function AboutPage() {
         <div className="page-container grid grid-cols-1 md:grid-cols-2 gap-6">
           <article className="p-7 sm:p-8 bg-white border border-[#E7E0D8] rounded-xl transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0C2D6B]/45 hover:shadow-md">
             <div className="size-12 rounded-lg bg-[#EBF7F5] text-[#0F766E] grid place-items-center mb-5">
-              <Compass className="w-6 h-6" />
+              <Compass className="w-6 h-6" aria-hidden="true" />
             </div>
             <h2 className="font-display text-2xl sm:text-3xl font-medium text-[#0C2D6B] tracking-tight mb-3">
               Our Mission
@@ -138,7 +204,7 @@ export function AboutPage() {
 
           <article className="p-7 sm:p-8 bg-white border border-[#E7E0D8] rounded-xl transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0C2D6B]/45 hover:shadow-md">
             <div className="size-12 rounded-lg bg-[#EEF3FA] text-[#0C2D6B] grid place-items-center mb-5">
-              <Eye className="w-6 h-6" />
+              <Eye className="w-6 h-6" aria-hidden="true" />
             </div>
             <h2 className="font-display text-2xl sm:text-3xl font-medium text-[#0C2D6B] tracking-tight mb-3">
               Our Vision
@@ -150,49 +216,134 @@ export function AboutPage() {
         </div>
       </section>
 
-      {/* 3. What We Offer */}
-      <section className="full-width-section bg-white border-y border-[#E7E0D8]">
-        <div className="page-container py-16 lg:py-20">
-          <div className="max-w-3xl mb-10">
-            <Eyebrow className="mb-1.5">Property Offerings</Eyebrow>
-            <h2 className="font-display text-3xl font-medium text-[#0C2D6B] tracking-tight">
-              What We Offer
-            </h2>
-          </div>
+      {/* 2B. Leadership Spotlight — Founder & Managing Director */}
+      <section className="full-width-section bg-white border-t border-[#E7E0D8] py-14 lg:py-16">
+        <div className="page-container">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+            <div className="lg:col-span-4 flex justify-center lg:justify-start">
+              <div className="w-full max-w-[320px] rounded-2xl overflow-hidden border border-[#E7E0D8] bg-[#FFF8F1] shadow-sm">
+                <div className="aspect-[4/5] bg-[#EEF3FA]">
+                  <ResilientImage
+                    src={ASSET_IMAGES.founderSenthilkumar}
+                    alt="Mr. Senthilkumar — Founder & Managing Director, PRIME HOUSING & PROPERTIES"
+                    className="w-full h-full object-cover object-top"
+                  />
+                </div>
+                <div className="px-5 py-4 border-t border-[#E7E0D8] bg-white">
+                  <p className="font-display text-lg font-medium text-[#0C2D6B]">
+                    Mr. Senthilkumar
+                  </p>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-[#0F766E]">
+                    Founder &amp; Managing Director
+                  </p>
+                </div>
+              </div>
+            </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-6">
-            {OFFERINGS.map((item, idx) => {
-              const Icon = item.icon;
-              const spanClass =
-                idx < 2
-                  ? 'lg:col-span-3'
-                  : idx === 4
-                    ? 'sm:col-span-2 lg:col-span-2'
-                    : 'lg:col-span-2';
-              return (
-                <article
-                  key={item.title}
-                  className={`${spanClass} p-6 sm:p-7 rounded-xl bg-[#FFF8F1] border border-[#E7E0D8] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0C2D6B]/45 hover:shadow-md`}
+            <div className="lg:col-span-8 space-y-4">
+              <Eyebrow>Leadership &amp; Advisory</Eyebrow>
+              <h2 className="font-display text-3xl font-medium text-[#0C2D6B] tracking-tight text-balance">
+                Committed to Clear-Title Land Ownership Across Tamil Nadu
+              </h2>
+              <p className="text-sm sm:text-base text-[#374151] leading-relaxed">
+                Under the leadership of <strong className="font-semibold text-[#0C2D6B]">Mr. Senthilkumar</strong>, PRIME HOUSING &amp; PROPERTIES prioritizes documented transparency over sales pressure. Every residential plot, plotted community, and agricultural holding presented to buyers undergoes verification of DTCP or CMDA layout approvals, parent title deeds, Encumbrance Certificates, and Patta records.
+              </p>
+              <p className="text-sm text-[#4B5563] leading-relaxed">
+                From our Chengalpattu advisory office, our team supports families, NRIs, and long-term investors with escorted site visits, boundary checks, bank loan paperwork coordination, and sub-registrar registration guidance.
+              </p>
+              <div className="pt-2 flex flex-wrap items-center gap-3">
+                <Link
+                  to="/contact"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#0C2D6B] hover:bg-[#092252] rounded-lg transition-colors"
                 >
-                  <div className="flex items-center justify-between gap-3 mb-5">
-                    <div className="size-11 rounded-lg bg-[#EBF7F5] text-[#0F766E] grid place-items-center">
-                      <Icon className="w-5 h-5" />
-                    </div>
-                    <span className="font-mono text-xs font-medium text-[#4B5563] tabular-nums">
-                      {item.num}
-                    </span>
-                  </div>
-                  <h3 className="text-lg font-semibold text-[#0C2D6B] mb-2">{item.title}</h3>
-                  <p className="text-sm text-[#4B5563] leading-relaxed">{item.description}</p>
-                </article>
-              );
-            })}
+                  <span>Schedule an Advisory Meeting</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+                <Link
+                  to="/properties"
+                  className="inline-flex items-center justify-center px-5 py-2.5 text-sm font-semibold text-[#0C2D6B] bg-[#FFF8F1] border border-[#E7E0D8] hover:border-[#0C2D6B] rounded-lg transition-colors"
+                >
+                  Browse Verified Plots
+                </Link>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* 4. Why Choose PRIME HOUSING & PROPERTIES? */}
-      <section className="full-width-section py-16 lg:py-20">
+      {/* 3. Projects Gallery */}
+      <FeaturedProjects
+        projects={projects}
+        loading={projectsLoading}
+        eyebrow="Development Track Record"
+        title="Our Plotted Developments"
+        description="Explore approved layout developments currently open for inspection and buyer enquiries."
+      />
+
+      {/* 4. What We Offer & Legal Verification Pillars */}
+      <section className="full-width-section bg-[#FFF8F1] py-16 lg:py-20">
+        <div className="page-container space-y-12">
+          <div>
+            <div className="max-w-3xl mb-10">
+              <Eyebrow className="mb-1.5">Property Offerings</Eyebrow>
+              <h2 className="font-display text-3xl font-medium text-[#0C2D6B] tracking-tight">
+                What We Offer
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-6">
+              {OFFERINGS.map((item, idx) => {
+                const Icon = item.icon;
+                const spanClass =
+                  idx < 2
+                    ? 'lg:col-span-3'
+                    : idx === 4
+                      ? 'sm:col-span-2 lg:col-span-2'
+                      : 'lg:col-span-2';
+                return (
+                  <article
+                    key={item.title}
+                    className={`${spanClass} p-6 sm:p-7 rounded-xl bg-white border border-[#E7E0D8] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0C2D6B]/45 hover:shadow-md`}
+                  >
+                    <div className="flex items-center justify-between gap-3 mb-5">
+                      <div className="size-11 rounded-lg bg-[#EBF7F5] text-[#0F766E] grid place-items-center">
+                        <Icon className="w-5 h-5" aria-hidden="true" />
+                      </div>
+                      <span className="font-mono text-xs font-medium text-[#4B5563] tabular-nums">
+                        {item.num}
+                      </span>
+                    </div>
+                    <h3 className="text-lg font-semibold text-[#0C2D6B] mb-2">{item.title}</h3>
+                    <p className="text-sm text-[#4B5563] leading-relaxed">{item.description}</p>
+                  </article>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="p-6 sm:p-8 rounded-2xl bg-white border border-[#E7E0D8]">
+            <div className="flex items-center gap-2.5 mb-5">
+              <FileCheck2 className="w-5 h-5 text-[#0F766E]" aria-hidden="true" />
+              <h2 className="font-display text-2xl font-medium text-[#0C2D6B]">
+                Approval &amp; Title Due Diligence
+              </h2>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+              {APPROVAL_PILLARS.map((pillar) => (
+                <div key={pillar.title} className="p-5 rounded-xl bg-[#FFF8F1] border border-[#E7E0D8]">
+                  <h3 className="text-sm font-semibold text-[#0C2D6B]">{pillar.title}</h3>
+                  <p className="mt-1.5 text-xs sm:text-sm text-[#4B5563] leading-relaxed">
+                    {pillar.description}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 5. Why Choose PRIME HOUSING & PROPERTIES? */}
+      <section className="full-width-section bg-white border-t border-[#E7E0D8] py-16 lg:py-20">
         <div className="page-container grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
           <div className="lg:col-span-5 space-y-6">
             <div>
@@ -202,9 +353,9 @@ export function AboutPage() {
               </h2>
             </div>
 
-            <div className="inline-flex items-center gap-4 p-4 bg-white border border-[#E7E0D8] rounded-xl">
+            <div className="inline-flex items-center gap-4 p-4 bg-[#FFF8F1] border border-[#E7E0D8] rounded-xl">
               <img
-                src={LOGO_URL}
+                src={OFFICIAL_LOGO_URL}
                 alt="PRIME HOUSING & PROPERTIES logo"
                 referrerPolicy="no-referrer"
                 className="h-12 w-auto object-contain shrink-0"
@@ -212,14 +363,14 @@ export function AboutPage() {
             </div>
           </div>
 
-          <div className="lg:col-span-7 bg-white border border-[#E7E0D8] rounded-xl divide-y divide-[#E7E0D8]">
+          <div className="lg:col-span-7 bg-[#FFF8F1] border border-[#E7E0D8] rounded-xl divide-y divide-[#E7E0D8]">
             {WHY_CHOOSE_POINTS.map((point, idx) => (
               <div
                 key={point}
-                className="flex items-center gap-4 p-5 sm:px-6 transition-colors hover:bg-[#FFF8F1]/60"
+                className="flex items-center gap-4 p-5 sm:px-6 transition-colors hover:bg-white/70"
               >
                 <div className="size-10 rounded-lg bg-[#EEF3FA] text-[#0C2D6B] grid place-items-center shrink-0">
-                  <CheckCircle2 className="w-5 h-5 text-[#0F766E]" />
+                  <CheckCircle2 className="w-5 h-5 text-[#0F766E]" aria-hidden="true" />
                 </div>
                 <p className="text-sm sm:text-base font-medium text-[#1F2937] flex-1">
                   {point}
@@ -233,7 +384,13 @@ export function AboutPage() {
         </div>
       </section>
 
-      {/* 5. Let's Find the Right Property for You CTA Banner */}
+      {/* Buyer Frequently Asked Questions */}
+      <BuyerFaqSection />
+
+      {/* Conditional Real CMS Testimonials */}
+      <TestimonialsSection testimonials={content.testimonials} />
+
+      {/* 6. CTA Banner */}
       <section className="full-width-section on-dark relative overflow-hidden bg-[#0C2D6B] text-white">
         <div
           aria-hidden="true"
@@ -275,7 +432,7 @@ export function AboutPage() {
         </div>
       </section>
 
-      {/* 6. Connect With Us */}
+      {/* 7. Connect With Us */}
       <section className="full-width-section bg-white border-t border-[#E7E0D8]">
         <div className="page-container py-14 lg:py-16 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
           <div className="max-w-xl">
@@ -290,7 +447,7 @@ export function AboutPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 shrink-0">
             <a
-              href={FACEBOOK_URL}
+              href={OFFICIAL_FACEBOOK_URL}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Follow PRIME HOUSING & PROPERTIES on Facebook (opens in a new tab)"
@@ -309,7 +466,7 @@ export function AboutPage() {
             </a>
 
             <a
-              href={INSTAGRAM_URL}
+              href={OFFICIAL_INSTAGRAM_URL}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Follow PRIME HOUSING & PROPERTIES on Instagram (opens in a new tab)"

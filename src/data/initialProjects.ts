@@ -343,8 +343,8 @@ export const INITIAL_THANGARAJ_CITY_PROJECT: Project = {
       id: 'tc-layout-plan',
       name: 'Thangaraj City Master Layout Plan',
       description:
-        'DTCP Approved residential layout plan at Chengalpattu – Kalpakkam Road showing 30 ft, 23 ft, and 22 ft roads and park areas.',
-      url: '/assets/projects/image_d204c926.png',
+        'DTCP Approved (No. 26/2015) residential layout plan at Nenmeli Village, Chengalpattu – Kalpakkam Road (Survey Nos. 353, 380, 382) showing plots 1–65, 30 ft & 23 ft roads, park areas, and bank loan availability.',
+      url: '/assets/aistudio/image_60832067.png',
       fileType: 'image/png',
       visible: true,
     },

@@ -388,6 +388,11 @@ export async function getPublicSiteContent() {
       popularLocationNames: popularLocations,
       featuredPropertyIds: featuredIds,
       propertyCategories,
+      testimonials: Array.isArray(main.testimonials) && main.testimonials.length > 0
+        ? main.testimonials.filter((t) => t && t.approved !== false && t.name && t.quote)
+        : Array.isArray(site.testimonials) && site.testimonials.length > 0
+          ? site.testimonials.filter((t) => t && t.approved !== false && t.name && t.quote)
+          : [],
     };
   } catch (error) {
     throw formatFirebaseError(error, 'getPublicSiteContent', WEBSITE_CONTENT_COLLECTION);

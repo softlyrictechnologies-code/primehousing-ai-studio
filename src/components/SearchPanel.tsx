@@ -132,7 +132,7 @@ export function SearchPanel({
       noValidate
       className={`bg-white text-[#1F2937] rounded-2xl border border-[#E7E0D8] ${
         variant === 'hero'
-          ? 'w-3/4 p-3.5 sm:p-4 shadow-[0_24px_60px_-20px_rgba(7,26,64,0.45)]'
+          ? 'w-3/4 mx-auto p-3.5 sm:p-4 shadow-[0_24px_60px_-20px_rgba(7,26,64,0.45)]'
           : 'p-4 sm:p-5 space-y-4 shadow-sm'
       }`}
     >

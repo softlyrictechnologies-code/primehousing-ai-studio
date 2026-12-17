@@ -22,10 +22,32 @@ export function formatCompactCurrency(amount: number): string {
 }
 
 export function formatArea(area: number, unit: string): string {
-  const formatted = new Intl.NumberFormat('en-US', {
+  if (!Number.isFinite(area) || area <= 0) return 'Area on Request';
+  const formatted = new Intl.NumberFormat('en-IN', {
     maximumFractionDigits: 2,
   }).format(area);
-  return `${formatted} ${unit}`;
+  return `${formatted} ${unit || 'Sq. Ft.'}`;
+}
+
+export function computePricePerSqFt(price: number, area: number, unit: string): number | null {
+  if (!Number.isFinite(price) || price <= 0 || !Number.isFinite(area) || area <= 0) return null;
+  const normalizedUnit = String(unit || '').toLowerCase().trim();
+  let sqFt = 0;
+  if (normalizedUnit.includes('sq')) {
+    sqFt = area;
+  } else if (normalizedUnit.includes('cent')) {
+    sqFt = area * 435.6;
+  } else if (normalizedUnit.includes('acre')) {
+    sqFt = area * 43560;
+  } else if (normalizedUnit.includes('hectare')) {
+    sqFt = area * 107639.104;
+  } else if (normalizedUnit.includes('perch')) {
+    sqFt = area * 272.25;
+  } else {
+    return null;
+  }
+  if (sqFt <= 0) return null;
+  return Math.round(price / sqFt);
 }
 
 export function formatDate(isoString: string | null | undefined): string {

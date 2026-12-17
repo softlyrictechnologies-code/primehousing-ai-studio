@@ -3,67 +3,42 @@ import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
   Compass,
+  FileCheck2,
+  Heart,
   MapPin,
   ShieldCheck,
-  Sprout,
-  Trees,
   Users,
-  Waves,
-  Briefcase,
 } from 'lucide-react';
 import {
   DEFAULT_PROPERTY_CATEGORIES,
   EMPTY_WEBSITE_CONTENT,
-  getPublicCategories,
   getPublicSiteContent,
 } from '../../services/publicSiteContent';
-import { getFeaturedProperties, getLatestProperties, getPublishedProperties } from '../../services/propertyService';
+import { getPublishedProperties } from '../../services/propertyService';
 import { getActiveLocations } from '../../services/locationService';
+import { PROJECTS_UPDATED_EVENT, getPublishedProjects } from '../../services/projectService';
 import { ASSET_IMAGES } from '../../assets/media';
-import type { CategoryOption, LocationOption, Property, WebsiteContent } from '../../types/realEstate';
-import { PropertyGrid } from '../../components/PropertyCard';
+import type {
+  CategoryOption,
+  LocationOption,
+  Project,
+  Property,
+  WebsiteContent,
+} from '../../types/realEstate';
+import { useFavourites } from '../../hooks/useBuyerTools';
+import { BuyerFaqSection } from '../../components/BuyerFaqSection';
+import { CompareProperties } from '../../components/CompareProperties';
+import { EMICalculator } from '../../components/EMICalculator';
 import { EnquiryModal } from '../../components/EnquiryModal';
+import { FeaturedProjects } from '../../components/FeaturedProjects';
+import { HeroSearch } from '../../components/HeroSearch';
+import { PropertyCategoryShowcase } from '../../components/PropertyCategoryShowcase';
+import { PropertyGrid } from '../../components/PropertyCard';
+import { RecentlyViewed } from '../../components/RecentlyViewed';
 import { ResilientImage } from '../../components/ResilientImage';
-import { CtaBanner, Eyebrow, SectionHeading } from '../../components/SectionPrimitives';
-import { SearchPanel, type SearchFiltersState } from '../../components/SearchPanel';
-
-const CATEGORY_CARDS = [
-  {
-    title: 'Residential Plot',
-    filterType: 'Residential Plot',
-    subtitle: 'DTCP & CMDA approved gated community villa plots',
-    image: ASSET_IMAGES.heroEstateImg,
-    icon: Compass,
-  },
-  {
-    title: 'Agricultural Land',
-    filterType: 'Agricultural Land',
-    subtitle: 'Fertile farmland, coconut groves & farmhouse acreage',
-    image: ASSET_IMAGES.propertyAgricultural,
-    icon: Sprout,
-  },
-  {
-    title: 'Estate / Farmhouse',
-    filterType: 'Villa',
-    subtitle: 'Villas, weekend retreats & spacious country estates',
-    image: ASSET_IMAGES.propertyVilla,
-    icon: Trees,
-  },
-  {
-    title: 'Waterfront Land',
-    filterType: 'Waterfront Land',
-    subtitle: 'Scenic lake-view and coastal investment parcels',
-    image: ASSET_IMAGES.propertyWaterfront,
-    icon: Waves,
-  },
-  {
-    title: 'Commercial Plot',
-    filterType: 'Commercial Plot',
-    subtitle: 'Highway-facing commercial & mixed-use corridors',
-    image: ASSET_IMAGES.propertyCommercial,
-    icon: Briefcase,
-  },
-] as const;
+import { type SearchFiltersState } from '../../components/SearchPanel';
+import { CtaBanner, Eyebrow } from '../../components/SectionPrimitives';
+import { TestimonialsSection } from '../../components/TestimonialsSection';
 
 const WHY_CHOOSE_FEATURES = [
   {
@@ -92,17 +67,34 @@ const WHY_CHOOSE_FEATURES = [
   },
 ] as const;
 
+const VERIFICATION_GUIDE = [
+  {
+    title: 'DTCP / CMDA Layout Approval',
+    detail: 'Verify sanctioned layout plan numbers, road widths, and OSR reservations prior to booking.',
+  },
+  {
+    title: 'Parent Deed & EC Chain',
+    detail: 'Review parent title deeds and Encumbrance Certificate history with complete document access.',
+  },
+  {
+    title: 'Patta, Chitta & Survey Sketch',
+    detail: 'Cross-check FMB sketch, survey subdivision numbers, and patta details on-site and digitally.',
+  },
+] as const;
+
 export function HomePage() {
   const navigate = useNavigate();
   const [content, setContent] = useState<WebsiteContent>(EMPTY_WEBSITE_CONTENT);
   const [allPublished, setAllPublished] = useState<Property[]>([]);
-  const [featured, setFeatured] = useState<Property[]>([]);
-  const [latest, setLatest] = useState<Property[]>([]);
+  const [publishedProjects, setPublishedProjects] = useState<Project[]>([]);
   const [locations, setLocations] = useState<LocationOption[]>([]);
-  const [categories, setCategories] = useState<CategoryOption[]>([]);
+  const [categories, setCategories] = useState<CategoryOption[]>(DEFAULT_PROPERTY_CATEGORIES);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
   const [enquireProperty, setEnquireProperty] = useState<Property | null>(null);
+  const [featuredTab, setFeaturedTab] = useState<'all' | 'saved'>('all');
+
+  const { favouriteIds } = useFavourites();
 
   useEffect(() => {
     document.title = 'PRIME HOUSING & PROPERTIES | Your Trusted Real Estate Partner';
@@ -111,45 +103,62 @@ export function HomePage() {
   useEffect(() => {
     let active = true;
     const loadAll = async () => {
-      let wc = EMPTY_WEBSITE_CONTENT;
-      try {
-        wc = await getPublicSiteContent();
-        if (active) setContent(wc);
-      } catch (err) {
-        console.error('[HomePage:websiteContent]', err);
-      }
-
-      const [pubRes, featRes, latRes, locsRes, catsRes] = await Promise.allSettled([
+      const [contentRes, pubRes, locsRes, projRes] = await Promise.allSettled([
+        getPublicSiteContent(),
         getPublishedProperties(),
-        getFeaturedProperties(wc.featuredPropertyIds),
-        getLatestProperties(4),
         getActiveLocations(),
-        getPublicCategories(),
+        getPublishedProjects(),
       ]);
 
       if (!active) return;
 
-      if (pubRes.status === 'fulfilled') setAllPublished(pubRes.value);
-      if (featRes.status === 'fulfilled') setFeatured(featRes.value);
-      if (latRes.status === 'fulfilled') setLatest(latRes.value);
-      if (locsRes.status === 'fulfilled') setLocations(locsRes.value);
-      if (catsRes.status === 'fulfilled') setCategories(catsRes.value);
-      else setCategories(DEFAULT_PROPERTY_CATEGORIES);
+      if (contentRes.status === 'fulfilled') {
+        const wc = contentRes.value;
+        setContent(wc);
+        const cats =
+          Array.isArray(wc.propertyCategories) && wc.propertyCategories.length > 0
+            ? wc.propertyCategories.filter((c) => c && c.active !== false)
+            : DEFAULT_PROPERTY_CATEGORIES;
+        setCategories(cats.length > 0 ? cats : DEFAULT_PROPERTY_CATEGORIES);
+      } else {
+        console.error('[HomePage:websiteContent]', contentRes.reason);
+      }
 
-      if (featRes.status === 'rejected' && latRes.status === 'rejected') {
+      if (pubRes.status === 'fulfilled') {
+        setAllPublished(pubRes.value);
+      } else {
         setLoadError(
-          featRes.reason instanceof Error
-            ? featRes.reason.message
+          pubRes.reason instanceof Error
+            ? pubRes.reason.message
             : 'Unable to load listings from Firebase.'
         );
       }
 
+      if (locsRes.status === 'fulfilled') {
+        setLocations(locsRes.value);
+      }
+
+      if (projRes.status === 'fulfilled') {
+        setPublishedProjects(projRes.value);
+      }
+
       setLoading(false);
     };
+
     loadAll();
+
+    const refreshProjects = () => {
+      getPublishedProjects()
+        .then((list) => {
+          if (active) setPublishedProjects(list);
+        })
+        .catch(() => {});
+    };
+    window.addEventListener(PROJECTS_UPDATED_EVENT, refreshProjects);
 
     return () => {
       active = false;
+      window.removeEventListener(PROJECTS_UPDATED_EVENT, refreshProjects);
     };
   }, []);
 
@@ -214,18 +223,41 @@ export function HomePage() {
   const heroHeadline = content.heroHeadline || 'Find the Right Land for Your Future.';
   const heroSubheadline =
     content.heroSubheadline ||
-    'Discover verified residential plots, agricultural acreage, waterfront parcels, and commercial land across Tamil Nadu.';
+    'Discover verified residential plots, villas, apartments, and plotted projects across Tamil Nadu.';
+
+  const displayedLatest = useMemo(
+    () =>
+      [...allPublished]
+        .filter((p) => p.status !== 'sold')
+        .sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime())
+        .slice(0, 4),
+    [allPublished]
+  );
 
   const displayedFeatured = useMemo(() => {
-    const source = featured.length > 0 ? featured : latest;
+    const available = allPublished.filter((p) => p.status !== 'sold');
+    const featuredIds = content.featuredPropertyIds;
+    if (Array.isArray(featuredIds) && featuredIds.length > 0) {
+      const selected = available.filter((p) => featuredIds.includes(p.id) || p.isFeatured);
+      if (selected.length > 0) return selected.slice(0, 4);
+    }
+    const flagged = available.filter((p) => p.isFeatured);
+    const source = flagged.length > 0 ? flagged : displayedLatest;
     return source.slice(0, 4);
-  }, [featured, latest]);
+  }, [allPublished, content.featuredPropertyIds, displayedLatest]);
 
-  const displayedLatest = useMemo(() => latest.slice(0, 4), [latest]);
+  const savedProperties = useMemo(
+    () => allPublished.filter((p) => favouriteIds.includes(p.id)).slice(0, 4),
+    [allPublished, favouriteIds]
+  );
+
+  const visiblePropertyGrid = featuredTab === 'saved' ? savedProperties : displayedFeatured;
+  const leadProject = publishedProjects[0] || null;
+  const defaultEmiPrice = displayedFeatured[0]?.price || allPublished[0]?.price || 2500000;
 
   return (
     <div className="w-full min-w-0">
-      {/* 1. Full-Bleed Hero + Integrated Search Panel */}
+      {/* 1. Hero Section + Integrated Search Bar */}
       <section className="full-width-section on-dark relative bg-[#071A40] text-white overflow-hidden">
         <div className="absolute inset-0">
           <ResilientImage
@@ -234,11 +266,11 @@ export function HomePage() {
             loading="eager"
             className="w-full h-full object-cover"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#071A40]/92 via-[#0C2D6B]/75 to-[#0C2D6B]/50" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#071A40]/92 via-[#0C2D6B]/78 to-[#0C2D6B]/55" />
         </div>
 
-        <div className="page-container relative pt-14 pb-12 sm:pt-20 sm:pb-16 lg:pt-24 lg:pb-20">
-          <div className="max-w-3xl mb-10 animate-fade-up">
+        <div className="page-container relative pt-14 pb-12 sm:pt-18 sm:pb-16 lg:pt-22 lg:pb-20">
+          <div className="max-w-3xl mb-8 animate-fade-up">
             <Eyebrow dark className="mb-3">
               {content.tagline || 'Trusted Real Estate & Land Advisory'}
             </Eyebrow>
@@ -260,162 +292,113 @@ export function HomePage() {
                 to="/submit-land"
                 className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold text-[#1F2937] bg-[#F47C1C] hover:bg-[#DF6B0E] active:scale-[0.98] rounded-lg transition-all"
               >
-                <span>Sell Your Plots</span>
+                <span>Submit Land</span>
               </Link>
             </div>
           </div>
 
           <div className="animate-fade-up">
-            <SearchPanel
-              variant="hero"
+            <HeroSearch
               locations={locationOptions}
               categories={categories}
+              featuredProject={leadProject}
               onSearch={handleHeroSearch}
             />
+          </div>
+
+          <div className="mt-7 grid grid-cols-2 lg:grid-cols-4 gap-3 animate-fade-up">
+            {[
+              { title: 'DTCP & CMDA Approved', detail: 'Sanctioned layout compliance' },
+              { title: 'Verified Patta & EC Chain', detail: 'Parent deed due diligence' },
+              { title: 'Escorted Site Visits', detail: 'Guided boundary inspections' },
+              { title: 'Chengalpattu & Chennai', detail: 'High-growth residential corridors' },
+            ].map((item) => (
+              <div
+                key={item.title}
+                className="px-4 py-3 rounded-xl bg-white/10 backdrop-blur-sm border border-white/15"
+              >
+                <p className="text-xs sm:text-sm font-semibold text-white">{item.title}</p>
+                <p className="mt-0.5 text-[11px] sm:text-xs text-[#CBD5E1]">{item.detail}</p>
+              </div>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* 2. Featured Properties (#FFF8F1) */}
+      {/* 2. Property Verticals Showcase (#FFF8F1) */}
+      <PropertyCategoryShowcase properties={allPublished} />
+
+      {/* 3. Featured Projects Showcase (#FFFFFF) */}
+      <FeaturedProjects projects={publishedProjects} loading={loading} limit={3} />
+
+      {/* 3. Featured Properties (#FFF8F1) */}
       <section className="full-width-section bg-[#FFF8F1] py-16 lg:py-20">
         <div className="page-container">
-          <SectionHeading
-            eyebrow="Curated Portfolio"
-            title="Featured Properties"
-            description="Selected residential, commercial, and agricultural plots vetted for clear titles and strong growth potential."
-            action={{ label: 'View all properties', to: '/properties' }}
-          />
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+            <div className="max-w-2xl">
+              <Eyebrow>Curated Portfolio</Eyebrow>
+              <h2 className="mt-2 font-display text-3xl font-medium tracking-tight text-[#0C2D6B]">
+                Featured Properties
+              </h2>
+              <p className="mt-2 text-sm sm:text-base text-[#4B5563] leading-relaxed">
+                Selected residential plots, villas, apartments, and commercial parcels vetted for clear titles and growth potential.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+              <div className="inline-flex p-1 rounded-lg bg-white border border-[#E7E0D8]">
+                <button
+                  type="button"
+                  onClick={() => setFeaturedTab('all')}
+                  className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer ${
+                    featuredTab === 'all' ? 'bg-[#0C2D6B] text-white' : 'text-[#4B5563] hover:text-[#0C2D6B]'
+                  }`}
+                >
+                  Featured
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setFeaturedTab('saved')}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer ${
+                    featuredTab === 'saved' ? 'bg-[#0C2D6B] text-white' : 'text-[#4B5563] hover:text-[#0C2D6B]'
+                  }`}
+                >
+                  <Heart className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Saved ({savedProperties.length})</span>
+                </button>
+              </div>
+              <Link
+                to="/properties"
+                className="group inline-flex items-center gap-1.5 text-sm font-medium text-[#0F766E] hover:underline whitespace-nowrap"
+              >
+                <span>View all properties</span>
+                <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+              </Link>
+            </div>
+          </div>
 
           {loadError ? (
             <div className="p-6 bg-red-50 border border-red-200 rounded-xl text-center text-sm text-red-700">
               {loadError}
             </div>
-          ) : !loading && displayedFeatured.length === 0 ? (
+          ) : !loading && visiblePropertyGrid.length === 0 ? (
             <div className="p-10 bg-white border border-[#E7E0D8] rounded-xl text-center text-sm text-[#4B5563]">
-              New verified listings are being added.{' '}
-              <Link to="/properties" className="font-semibold text-[#0C2D6B] underline">
-                Browse full catalogue
-              </Link>
-            </div>
-          ) : (
-            <PropertyGrid
-              properties={displayedFeatured}
-              loading={loading}
-              skeletonCount={4}
-              columns={4}
-              onEnquire={setEnquireProperty}
-            />
-          )}
-        </div>
-      </section>
-
-      {/* 3. Regional Coverage & Classifications (#FFFFFF) */}
-      <section className="full-width-section bg-white border-y border-[#E7E0D8] py-16 lg:py-20">
-        <div className="page-container grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-          {/* Left 5 columns: Popular Locations */}
-          <div className="lg:col-span-5">
-            <Eyebrow className="mb-1.5">Regional Coverage</Eyebrow>
-            <h2 className="font-display text-3xl font-medium text-[#0C2D6B] tracking-tight mb-3">
-              Popular Locations
-            </h2>
-            <p className="text-sm text-[#4B5563] leading-relaxed mb-6">
-              Explore active plotted layouts and land parcels across key growth corridors.
-            </p>
-
-            <div className="bg-[#FFF8F1] border border-[#E7E0D8] rounded-xl divide-y divide-[#E7E0D8]">
-              {popularLocations.length === 0 ? (
-                <div className="p-5 text-sm text-[#4B5563]">
-                  Locations will appear as verified listings are published.
-                </div>
+              {featuredTab === 'saved' ? (
+                <>
+                  You haven&apos;t shortlisted any properties yet. Click the heart icon on any listing to save it here.
+                </>
               ) : (
-                popularLocations.map((loc) => (
-                  <Link
-                    key={loc.name}
-                    to={`/properties?location=${encodeURIComponent(loc.name)}`}
-                    className="group flex items-center justify-between gap-3 px-5 py-3.5 hover:bg-white transition-colors"
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <MapPin className="w-4 h-4 text-[#0F766E] shrink-0" />
-                      <span className="text-sm font-medium text-[#1F2937] group-hover:text-[#0C2D6B] truncate">
-                        {loc.name}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-2 shrink-0">
-                      {loc.count > 0 && (
-                        <span className="text-xs font-medium text-[#0F766E] bg-[#EBF7F5] px-2.5 py-0.5 rounded-full tabular-nums">
-                          {loc.count} {loc.count === 1 ? 'listing' : 'listings'}
-                        </span>
-                      )}
-                      <ArrowRight className="w-3.5 h-3.5 text-[#4B5563] group-hover:text-[#0C2D6B] transition-transform group-hover:translate-x-0.5" />
-                    </div>
+                <>
+                  New verified listings are being added.{' '}
+                  <Link to="/properties" className="font-semibold text-[#0C2D6B] underline">
+                    Browse full catalogue
                   </Link>
-                ))
+                </>
               )}
             </div>
-          </div>
-
-          {/* Right 7 columns: Property Categories */}
-          <div className="lg:col-span-7">
-            <Eyebrow className="mb-1.5">Property Classifications</Eyebrow>
-            <h2 className="font-display text-3xl font-medium text-[#0C2D6B] tracking-tight mb-3">
-              Property Categories
-            </h2>
-            <p className="text-sm text-[#4B5563] leading-relaxed mb-6">
-              Browse holdings filtered by land zoning, residential use, or investment horizon.
-            </p>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {CATEGORY_CARDS.map((cat) => {
-                const Icon = cat.icon;
-                return (
-                  <Link
-                    key={cat.title}
-                    to={`/properties?type=${encodeURIComponent(cat.filterType)}`}
-                    className="group flex items-center gap-4 p-3.5 rounded-xl bg-[#FFF8F1] border border-[#E7E0D8] hover:bg-white hover:border-[#0C2D6B]/45 hover:shadow-md transition-all duration-200"
-                  >
-                    <div className="w-20 h-20 rounded-lg overflow-hidden bg-[#EEF3FA] shrink-0">
-                      <ResilientImage
-                        src={cat.image}
-                        alt={cat.title}
-                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                      />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-1.5 text-[#0F766E] mb-1">
-                        <Icon className="w-3.5 h-3.5 shrink-0" />
-                        <span className="text-xs font-semibold text-[#0C2D6B] group-hover:underline truncate">
-                          {cat.title}
-                        </span>
-                      </div>
-                      <p className="text-xs text-[#4B5563] leading-relaxed line-clamp-2">
-                        {cat.subtitle}
-                      </p>
-                    </div>
-                  </Link>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 4. Latest Verified Listings (#FFF8F1) */}
-      <section className="full-width-section bg-[#FFF8F1] py-16 lg:py-20">
-        <div className="page-container">
-          <SectionHeading
-            eyebrow="Fresh Inventory"
-            title="Latest Verified Listings"
-            description="Newly added plots and land opportunities reviewed by our advisory desk."
-            action={{ label: 'View all', to: '/properties' }}
-          />
-
-          {!loading && displayedLatest.length === 0 ? (
-            <div className="p-10 bg-white border border-[#E7E0D8] rounded-xl text-center text-sm text-[#4B5563]">
-              Listings are updated regularly. Check back soon or contact our desk directly.
-            </div>
           ) : (
             <PropertyGrid
-              properties={displayedLatest}
+              properties={visiblePropertyGrid}
               loading={loading}
               skeletonCount={4}
               columns={4}
@@ -425,22 +408,96 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* 5. About & Why Choose Us (#FFFFFF) */}
+      {/* 4. Regional Coverage (#FFFFFF) */}
       <section className="full-width-section bg-white border-y border-[#E7E0D8] py-16 lg:py-20">
+        <div className="page-container">
+          <div className="mb-6">
+            <Eyebrow className="mb-1.5">Regional Coverage</Eyebrow>
+            <h2 className="font-display text-3xl font-medium text-[#0C2D6B] tracking-tight mb-2">
+              Popular Locations
+            </h2>
+            <p className="text-sm text-[#4B5563] leading-relaxed max-w-2xl">
+              Explore active plotted layouts and land parcels across key growth corridors.
+            </p>
+          </div>
+
+          {popularLocations.length === 0 ? (
+            <div className="p-5 bg-[#FFF8F1] border border-[#E7E0D8] rounded-xl text-sm text-[#4B5563]">
+              Locations will appear as verified listings are published.
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+              {popularLocations.map((loc) => (
+                <Link
+                  key={loc.name}
+                  to={`/properties?location=${encodeURIComponent(loc.name)}`}
+                  className="group flex items-center justify-between gap-3 px-4 py-3.5 rounded-xl bg-[#FFF8F1] border border-[#E7E0D8] hover:bg-white hover:border-[#0C2D6B]/45 transition-colors"
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <MapPin className="w-4 h-4 text-[#0F766E] shrink-0" aria-hidden="true" />
+                    <span className="text-sm font-medium text-[#1F2937] group-hover:text-[#0C2D6B] truncate">
+                      {loc.name}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    {loc.count > 0 && (
+                      <span className="text-xs font-medium text-[#0F766E] bg-[#EBF7F5] px-2 py-0.5 rounded-full tabular-nums">
+                        {loc.count}
+                      </span>
+                    )}
+                    <ArrowRight className="w-3.5 h-3.5 text-[#4B5563] group-hover:text-[#0C2D6B] transition-transform group-hover:translate-x-0.5" />
+                  </div>
+                </Link>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* 5. Buyer Planning Tool — EMI Calculator (#FFF8F1) */}
+      <section className="full-width-section bg-[#FFF8F1] border-t border-[#E7E0D8] py-16 lg:py-20">
+        <div className="page-container space-y-8">
+          <EMICalculator initialPrice={defaultEmiPrice} />
+        </div>
+      </section>
+
+      {/* 6. Recently Viewed (renders only when buyer has viewed listings) */}
+      <RecentlyViewed properties={allPublished} onEnquire={setEnquireProperty} />
+
+      {/* 7. About, Leadership, Why Choose Us & Approval Verification Guide (#FFFFFF) */}
+      <section className="full-width-section bg-white border-t border-[#E7E0D8] py-16 lg:py-20">
         <div className="page-container space-y-12">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-            <div className="lg:col-span-5">
-              <div className="aspect-[4/3] rounded-xl overflow-hidden border border-[#E7E0D8] bg-[#EEF3FA]">
-                <ResilientImage
-                  src={ASSET_IMAGES.aboutOfficeImg}
-                  alt="PRIME HOUSING & PROPERTIES Advisory Office"
-                  className="w-full h-full object-cover"
-                />
+            <div className="lg:col-span-5 flex justify-center lg:justify-start">
+              <div className="w-full max-w-[380px] rounded-2xl overflow-hidden border border-[#E7E0D8] bg-[#FFF8F1] shadow-sm">
+                <div className="aspect-[4/4] bg-[#EEF3FA]">
+                  <ResilientImage
+                    src={ASSET_IMAGES.founderSenthilkumar}
+                    alt="Mr. Senthilkumar — Founder & Managing Director, PRIME HOUSING & PROPERTIES"
+                    className="w-full h-full object-cover object-top"
+                  />
+                </div>
+                <div className="px-5 py-4 border-t border-[#E7E0D8] bg-[#FFF8F1] flex items-center justify-between gap-3">
+                  <div>
+                    <p className="font-display text-lg font-medium text-[#0C2D6B]">
+                      Mr. Senthilkumar
+                    </p>
+                    <p className="text-xs font-semibold uppercase tracking-wider text-[#0F766E]">
+                      Founder &amp; Managing Director
+                    </p>
+                  </div>
+                  <Link
+                    to="/about"
+                    className="text-xs font-semibold text-[#0C2D6B] hover:text-[#F47C1C] transition-colors whitespace-nowrap"
+                  >
+                    Leadership Profile →
+                  </Link>
+                </div>
               </div>
             </div>
 
             <div className="lg:col-span-7 space-y-4">
-              <Eyebrow>About Our Company</Eyebrow>
+              <Eyebrow>Leadership &amp; Company Overview</Eyebrow>
               <h2 className="font-display text-3xl sm:text-4xl font-medium text-[#0C2D6B] tracking-tight text-balance">
                 Transparent Land &amp; Property Advisory Built on Clear Titles
               </h2>
@@ -475,7 +532,7 @@ export function HomePage() {
                   className="p-6 rounded-xl bg-[#FFF8F1] border border-[#E7E0D8] hover:border-[#0C2D6B]/45 transition-colors"
                 >
                   <div className="size-10 rounded-lg bg-[#EBF7F5] text-[#0F766E] grid place-items-center mb-4">
-                    <Icon className="w-5 h-5" />
+                    <Icon className="w-5 h-5" aria-hidden="true" />
                   </div>
                   <h3 className="text-base font-semibold text-[#0C2D6B] mb-1.5">{item.title}</h3>
                   <p className="text-xs sm:text-sm text-[#4B5563] leading-relaxed">
@@ -485,12 +542,41 @@ export function HomePage() {
               );
             })}
           </div>
+
+          <div className="p-6 sm:p-8 rounded-2xl bg-[#FFF8F1] border border-[#E7E0D8]">
+            <div className="flex items-center gap-2.5 mb-5">
+              <FileCheck2 className="w-5 h-5 text-[#0F766E]" aria-hidden="true" />
+              <h3 className="font-display text-xl sm:text-2xl font-medium text-[#0C2D6B]">
+                Our Documentation &amp; Approval Verification Checklist
+              </h3>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+              {VERIFICATION_GUIDE.map((step, idx) => (
+                <div key={step.title} className="p-5 rounded-xl bg-white border border-[#E7E0D8]">
+                  <span className="font-mono text-xs font-semibold text-[#0F766E]">
+                    0{idx + 1}
+                  </span>
+                  <h4 className="mt-1 text-sm font-semibold text-[#0C2D6B]">{step.title}</h4>
+                  <p className="mt-1.5 text-xs sm:text-sm text-[#4B5563] leading-relaxed">
+                    {step.detail}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* 6. Landowner CTA Banner (#0C2D6B) */}
+      {/* 8. Buyer Guide & Investment FAQs (#FFF8F1) */}
+      <BuyerFaqSection />
+
+      {/* 9. Real CMS Testimonials (hidden cleanly unless published testimonials exist) */}
+      <TestimonialsSection testimonials={content.testimonials} />
+
+      {/* 10. Landowner CTA Banner (#0C2D6B) */}
       <CtaBanner />
 
+      <CompareProperties properties={allPublished} />
       <EnquiryModal property={enquireProperty} onClose={() => setEnquireProperty(null)} />
     </div>
   );
