@@ -255,17 +255,7 @@ export function mapProjectDoc(docSnap) {
       locationDescription: routeMapObj.locationDescription || '',
     },
     documents: {
-      layoutPlan: (() => {
-        const lp = normalizeDocAsset(docsObj.layoutPlan, 'layout-plan');
-        if (
-          lp &&
-          (cleanId === 'thangaraj-city' || slug === 'thangaraj-city') &&
-          /image_d204c926\.png$/i.test(lp.url)
-        ) {
-          return { ...lp, url: '/assets/aistudio/image_60832067.png' };
-        }
-        return lp;
-      })(),
+      layoutPlan: normalizeDocAsset(docsObj.layoutPlan, 'layout-plan'),
       keyPlan: normalizeDocAsset(docsObj.keyPlan, 'key-plan'),
       brochure: normalizeDocAsset(docsObj.brochure, 'brochure'),
       approvalDocuments: Array.isArray(docsObj.approvalDocuments)

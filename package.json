@@ -1,8 +1,7 @@
 {
-  "name": "prime-housing-properties",
+  "name": "react-example",
   "private": true,
-  "version": "1.0.0",
-  "author": "Softlyric Technologies",
+  "version": "0.0.0",
   "type": "module",
   "engines": {
     "node": ">=22.12.0"

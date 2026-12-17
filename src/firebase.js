@@ -1,5 +1,5 @@
 import { initializeApp, getApps } from 'firebase/app';
-import { getFirestore, initializeFirestore } from 'firebase/firestore';
+import { getFirestore } from 'firebase/firestore';
 import { getAuth } from 'firebase/auth';
 import { getStorage } from 'firebase/storage';
 import { initializeAppCheck, ReCaptchaV3Provider } from 'firebase/app-check';
@@ -34,21 +34,7 @@ const firebaseConfig = {
 
 const existingApps = getApps();
 export const app = existingApps.length > 0 ? existingApps[0] : initializeApp(firebaseConfig);
-
-function createFirestoreDb(firebaseApp) {
-  if (typeof initializeFirestore === 'function') {
-    try {
-      return initializeFirestore(firebaseApp, {
-        experimentalForceLongPolling: true,
-      });
-    } catch {
-      // Reuse existing Firestore instance if already initialized
-    }
-  }
-  return getFirestore(firebaseApp);
-}
-
-export const db = createFirestoreDb(app);
+export const db = getFirestore(app);
 export const auth = getAuth(app);
 export const storage = getStorage(app);
 

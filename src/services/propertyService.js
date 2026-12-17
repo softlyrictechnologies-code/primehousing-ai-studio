@@ -58,14 +58,10 @@ export function matchesPropertyCategory(propertyType, filterType) {
   const groups = [
     { filter: ['residential'], property: ['residential', 'villa', 'apartment', 'house', 'home'] },
     { filter: ['estate', 'villa'], property: ['estate', 'villa'] },
-    { filter: ['apartment', 'flat'], property: ['apartment', 'flat'] },
     { filter: ['agricultural', 'farm'], property: ['agricultural', 'farm', 'agri', 'farmland'] },
     { filter: ['waterfront'], property: ['waterfront', 'beach', 'lake', 'river', 'coastal'] },
     { filter: ['commercial'], property: ['commercial', 'retail', 'office', 'business'] },
-    {
-      filter: ['investment', 'joint venture', 'jv'],
-      property: ['investment', 'joint venture', 'jv', 'development', 'residential', 'commercial'],
-    },
+    { filter: ['joint venture', 'jv'], property: ['joint venture', 'jv', 'development'] },
   ];
 
   return groups.some(
@@ -115,22 +111,8 @@ export function filterAndSortProperties(properties = [], filters = {}) {
     );
   }
 
-  if (filters.district && filters.district !== 'all') {
-    const distLower = String(filters.district).toLowerCase().trim();
-    results = results.filter(
-      (p) =>
-        (p.district || '').toLowerCase().includes(distLower) ||
-        (p.location || '').toLowerCase().includes(distLower)
-    );
-  }
-
   if (filters.propertyType && filters.propertyType !== 'all') {
     results = results.filter((p) => matchesPropertyCategory(p.propertyType, filters.propertyType));
-  }
-
-  if (filters.approval && filters.approval !== 'all') {
-    const appLower = String(filters.approval).toLowerCase().trim();
-    results = results.filter((p) => (p.approvalDetails || '').toLowerCase().includes(appLower));
   }
 
   const minPrice = parseNumericFilter(filters.minPrice);

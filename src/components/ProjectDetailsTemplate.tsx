@@ -15,6 +15,7 @@ import {
   Layers,
   Mail,
   MapPin,
+  Maximize2,
   Phone,
   QrCode,
   Route,
@@ -58,6 +59,12 @@ interface ProjectDetailsTemplateProps {
   siteContent?: WebsiteContent | null;
   isPreview?: boolean;
   onClosePreview?: () => void;
+}
+
+interface LightboxState {
+  url: string;
+  title: string;
+  caption?: string;
 }
 
 const HEADING_FONT = { fontFamily: "'Manrope', 'DM Sans', sans-serif" };
@@ -149,6 +156,8 @@ export function ProjectDetailsTemplate({
   isPreview = false,
   onClosePreview,
 }: ProjectDetailsTemplateProps) {
+  const [lightbox, setLightbox] = useState<LightboxState | null>(null);
+
   // Project Enquiry Form State
   const nameInputRef = useRef<HTMLInputElement>(null);
   const phoneInputRef = useRef<HTMLInputElement>(null);
@@ -182,7 +191,7 @@ export function ProjectDetailsTemplate({
     project.id?.toLowerCase() === 'thangaraj-city';
 
   const thangarajPromotionalAsset: ProjectImageAsset = {
-    url: '/assets/projects/image_9f639460.png',
+    url: '/assets/aistudio/image_9f639460.png',
     caption: 'THANGARAJ CITY — DTCP Approved Villa Plots at Nenmeli, Chengalpattu',
     altText:
       'THANGARAJ CITY by PRIME HOUSING & PROPERTIES promotional flyer featuring DTCP Approved Layout at Nenmeli, Chengalpattu, starting price ₹28 Lakhs onwards, black top roads, street lights, groundwater, and clear legal documents',
@@ -327,6 +336,16 @@ export function ProjectDetailsTemplate({
         }));
 
   const nameParts = splitHeadlineAccent(project.name);
+
+  const openImageLightbox = (asset: ProjectImageAsset, fallbackTitle: string) => {
+    const safeUrl = sanitizeImageUrl(asset.url);
+    if (!safeUrl) return;
+    setLightbox({
+      url: safeUrl,
+      title: asset.title || asset.altText || fallbackTitle,
+      caption: asset.caption || asset.description || '',
+    });
+  };
 
   const scrollToEnquiry = () => {
     const el = document.getElementById('enquiry');
@@ -637,7 +656,7 @@ export function ProjectDetailsTemplate({
       {navAnchorLinks.length > 0 && (
         <div
           className={`sticky ${
-            isPreview ? 'top-[42px]' : 'top-[74px] sm:top-[84px]'
+            isPreview ? 'top-[42px]' : 'top-[74px] sm:top-[96px]'
           } z-30 bg-white/95 backdrop-blur-sm border-b border-[#E7E0D8]`}
         >
           <div className="page-container flex items-center gap-7 overflow-x-auto no-scrollbar py-3.5">
@@ -702,14 +721,18 @@ export function ProjectDetailsTemplate({
           <div className="page-container grid grid-cols-1 md:grid-cols-2 gap-10 lg:gap-16 items-center">
             {overviewVisual && sanitizeImageUrl(overviewVisual.url) && (
               <div className="relative">
-                <div className="w-full overflow-hidden rounded-[4px]">
+                <button
+                  type="button"
+                  onClick={() => openImageLightbox(overviewVisual, project.name)}
+                  className="block w-full text-left overflow-hidden rounded-[4px] group"
+                >
                   <img
                     src={sanitizeImageUrl(overviewVisual.url)}
                     alt={overviewVisual.altText || overviewVisual.caption || project.name}
                     referrerPolicy="no-referrer"
-                    className="w-full h-[340px] sm:h-[460px] object-cover"
+                    className="w-full h-[340px] sm:h-[460px] object-cover transition-transform duration-300 group-hover:scale-[1.02]"
                   />
-                </div>
+                </button>
                 {(project.totalPlots || project.availablePlots || project.approvalType) && (
                   <div className="absolute right-3 sm:right-4 bottom-6 bg-[#071A40] text-white px-7 py-5 border-b-4 border-[#F47C1C] shadow-xl">
                     <b
@@ -918,32 +941,44 @@ export function ProjectDetailsTemplate({
               if (isPromoPoster) {
                 return (
                   <div className="flex justify-center md:justify-end">
-                    <div className="w-full max-w-[520px] rounded-xl overflow-hidden border border-[#E7E0D8] bg-[#FFF8F1] shadow-sm">
+                    <button
+                      type="button"
+                      onClick={() => openImageLightbox(whySectionVisual, project.name)}
+                      className="group w-full max-w-[520px] rounded-xl overflow-hidden border border-[#E7E0D8] bg-[#FFF8F1] shadow-sm text-left transition-all hover:shadow-md"
+                    >
                       <img
                         src={sanitizeImageUrl(whySectionVisual.url)}
                         alt={whySectionVisual.altText || whySectionVisual.caption || project.name}
                         referrerPolicy="no-referrer"
-                        className="w-full h-auto block object-contain"
+                        className="w-full h-auto block object-contain transition-transform duration-300 group-hover:scale-[1.01]"
                       />
-                      <div className="px-4 py-2.5 bg-white border-t border-[#E7E0D8] text-xs">
-                        <span className="font-semibold text-[#0C2D6B] truncate block">
+                      <div className="px-4 py-2.5 bg-white border-t border-[#E7E0D8] flex items-center justify-between gap-2 text-xs">
+                        <span className="font-semibold text-[#0C2D6B] truncate">
                           {whySectionVisual.title || whySectionVisual.caption || project.name}
                         </span>
+                        <span className="inline-flex items-center gap-1 text-[#0F766E] font-semibold shrink-0">
+                          <Maximize2 className="w-3.5 h-3.5" />
+                          <span>Enlarge</span>
+                        </span>
                       </div>
-                    </div>
+                    </button>
                   </div>
                 );
               }
 
               return (
-                <div className="w-full overflow-hidden rounded-[4px]">
+                <button
+                  type="button"
+                  onClick={() => openImageLightbox(whySectionVisual, project.name)}
+                  className="block w-full overflow-hidden rounded-[4px] group"
+                >
                   <img
                     src={sanitizeImageUrl(whySectionVisual.url)}
                     alt={whySectionVisual.altText || whySectionVisual.caption || project.name}
                     referrerPolicy="no-referrer"
-                    className="w-full h-[340px] sm:h-[500px] object-cover"
+                    className="w-full h-[340px] sm:h-[500px] object-cover transition-transform duration-300 group-hover:scale-[1.02]"
                   />
-                </div>
+                </button>
               );
             })()}
           </div>
@@ -1150,36 +1185,60 @@ export function ProjectDetailsTemplate({
             <div className="lg:col-span-7 space-y-5">
               {project.routeMap.image?.url && sanitizeImageUrl(project.routeMap.image.url) && (
                 <div className="border-[7px] border-white/10 bg-white overflow-hidden">
-                  <img
-                    src={sanitizeImageUrl(project.routeMap.image.url)}
-                    alt={
-                      project.routeMap.image.altText ||
-                      project.routeMap.image.title ||
-                      `${project.name} Route Map`
+                  <button
+                    type="button"
+                    onClick={() =>
+                      openImageLightbox(
+                        project.routeMap.image!,
+                        project.routeMap.image?.title || `${project.name} Route Map`
+                      )
                     }
-                    referrerPolicy="no-referrer"
-                    className="w-full max-h-[420px] object-contain bg-white"
-                  />
-                  <div className="px-4 py-3 bg-[#163D85] text-white text-xs">
-                    <span className="font-semibold">
-                      {project.routeMap.image.title ||
-                        project.routeMap.image.caption ||
-                        `${project.name} Route Map`}
-                    </span>
-                  </div>
+                    className="block w-full text-left group"
+                  >
+                    <img
+                      src={sanitizeImageUrl(project.routeMap.image.url)}
+                      alt={
+                        project.routeMap.image.altText ||
+                        project.routeMap.image.title ||
+                        `${project.name} Route Map`
+                      }
+                      referrerPolicy="no-referrer"
+                      className="w-full max-h-[420px] object-contain bg-white transition-transform duration-300 group-hover:scale-[1.01]"
+                    />
+                    <div className="px-4 py-3 bg-[#163D85] text-white flex items-center justify-between gap-2 text-xs">
+                      <span className="font-semibold">
+                        {project.routeMap.image.title ||
+                          project.routeMap.image.caption ||
+                          `${project.name} Route Map`}
+                      </span>
+                      <span className="inline-flex items-center gap-1.5 text-[#F47C1C] shrink-0">
+                        <Maximize2 className="w-3.5 h-3.5" />
+                        <span>Click to enlarge</span>
+                      </span>
+                    </div>
+                  </button>
                 </div>
               )}
 
               {project.routeMap.qrCode?.url && sanitizeImageUrl(project.routeMap.qrCode.url) && (
                 <div className="bg-[#163D85] border border-white/15 p-5 flex flex-col sm:flex-row items-center gap-5">
-                  <div className="bg-white p-2.5 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      openImageLightbox(
+                        project.routeMap.qrCode!,
+                        `${project.name} Location QR Code`
+                      )
+                    }
+                    className="bg-white p-2.5 shrink-0 hover:ring-2 hover:ring-[#F47C1C] transition-all"
+                  >
                     <img
                       src={sanitizeImageUrl(project.routeMap.qrCode.url)}
                       alt={`${project.name} Location QR Code`}
                       referrerPolicy="no-referrer"
                       className="w-28 h-28 object-contain"
                     />
-                  </div>
+                  </button>
                   <div className="text-center sm:text-left">
                     <div className="inline-flex items-center gap-1.5 text-xs font-bold tracking-[1.5px] text-[#F47C1C]">
                       <QrCode className="w-4 h-4" />
@@ -1250,17 +1309,34 @@ export function ProjectDetailsTemplate({
                     const safePlanImgUrl = primaryPlan ? sanitizeImageUrl(primaryPlan.url) : '';
                     if (!primaryPlan || isPdfAsset(primaryPlan) || !safePlanImgUrl) return null;
                     return (
-                      <div>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          openImageLightbox(
+                            {
+                              url: safePlanImgUrl,
+                              title: primaryPlan.name,
+                              description: primaryPlan.description,
+                            },
+                            primaryPlan.name
+                          )
+                        }
+                        className="block w-full text-left group"
+                      >
                         <img
                           src={safePlanImgUrl}
                           alt={primaryPlan.name}
                           referrerPolicy="no-referrer"
                           className="w-full h-[320px] sm:h-[380px] object-contain bg-white"
                         />
-                        <div className="pt-2.5 text-xs text-[#4B5563]">
+                        <div className="pt-2.5 flex items-center justify-between text-xs text-[#4B5563]">
                           <span className="font-semibold text-[#1F2937]">{primaryPlan.name}</span>
+                          <span className="inline-flex items-center gap-1 text-[#0F766E] font-semibold">
+                            <Maximize2 className="w-3.5 h-3.5" />
+                            <span>Enlarge</span>
+                          </span>
                         </div>
-                      </div>
+                      </button>
                     );
                   })()}
                 </div>
@@ -1645,6 +1721,43 @@ export function ProjectDetailsTemplate({
         </div>
       )}
 
+      {/* IMAGE ZOOM LIGHTBOX MODAL */}
+      {lightbox && (
+        <div
+          className="fixed inset-0 z-50 bg-[#071A40]/85 flex items-center justify-center p-4"
+          onClick={() => setLightbox(null)}
+        >
+          <div
+            className="relative max-w-5xl w-full bg-white overflow-hidden shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="px-4 py-3 border-b border-[#E7E0D8] flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <h3 className="text-sm font-bold text-[#1F2937] truncate">{lightbox.title}</h3>
+                {lightbox.caption && (
+                  <p className="text-xs text-[#4B5563] truncate">{lightbox.caption}</p>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={() => setLightbox(null)}
+                aria-label="Close image preview"
+                className="p-1.5 text-[#4B5563] hover:bg-[#FFF8F1]"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <div className="p-3 bg-[#071A40] flex items-center justify-center">
+              <img
+                src={lightbox.url}
+                alt={lightbox.title}
+                referrerPolicy="no-referrer"
+                className="max-h-[80vh] w-auto object-contain"
+              />
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

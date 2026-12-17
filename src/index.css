@@ -2,7 +2,6 @@
 
 :root {
   --brand-primary: #0C2D6B;
-  --brand-plum: #8A0257;
   --brand-orange: #F47C1C;
   --brand-teal: #0F766E;
   --background: #FFF8F1;
@@ -21,9 +20,6 @@
   --color-brand-navy-deep: #071A40;
   --color-brand-navy-surface: #163D85;
   --color-brand-navy-tint: #EEF3FA;
-  --color-brand-plum: #8A0257;
-  --color-brand-plum-hover: #6F0146;
-  --color-brand-plum-tint: #FDF2F8;
   --color-brand-orange: #F47C1C;
   --color-brand-orange-hover: #DF6B0E;
   --color-brand-orange-tint: #FEF3E9;
