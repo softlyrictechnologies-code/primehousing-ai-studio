@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { useEffect } from 'react';
 import { Link, NavLink } from 'react-router-dom';
-import { ChevronDown, MessageCircle, Phone } from 'lucide-react';
+import { Building2, MessageCircle, Phone, X } from 'lucide-react';
+import { BRAND_NAME, OFFICIAL_LOGO_URL, buildWhatsAppUrl } from '../constants/brand';
 import type { Project } from '../types/realEstate';
-import { OFFICIAL_WHATSAPP_DISPLAY, buildWhatsAppUrl } from '../constants/brand';
 import { sanitizeTelHref } from '../utils/urlSecurity';
 
 interface MobileNavigationProps {
@@ -20,173 +20,124 @@ export function MobileNavigation({
   onEnquireNow,
   onClose,
 }: MobileNavigationProps) {
-  const [mobilePropsOpen, setMobilePropsOpen] = useState(false);
-  const [mobileProjectsOpen, setMobileProjectsOpen] = useState(true);
+  useEffect(() => {
+    if (!open) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [open, onClose]);
 
   if (!open) return null;
 
-  const phoneHref = sanitizeTelHref(contactPhone || OFFICIAL_WHATSAPP_DISPLAY);
-  const whatsappUrl = buildWhatsAppUrl();
-
-  const itemClass = ({ isActive }: { isActive: boolean }) =>
+  const telHref = sanitizeTelHref(contactPhone);
+  const navClass = ({ isActive }: { isActive: boolean }) =>
     `block px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors ${
-      isActive ? 'bg-[#EEF3FA] text-[#0C2D6B] font-semibold' : 'text-[#1F2937] hover:bg-[#FFF8F1]'
+      isActive ? 'bg-[#0C2D6B] text-white' : 'text-[#1F2937] hover:bg-[#FFF8F1]'
     }`;
 
   return (
-    <div className="lg:hidden bg-white border-b border-[#E7E0D8] py-4 max-h-[82vh] overflow-y-auto animate-fade-up">
-      <div className="page-container space-y-1.5">
-        <NavLink to="/" end onClick={onClose} className={itemClass}>
-          Home
-        </NavLink>
-        <NavLink to="/about" onClick={onClose} className={itemClass}>
-          About
-        </NavLink>
-
-        {/* Properties + Expandable Projects */}
-        <div className="rounded-lg border border-[#E7E0D8] bg-[#FFF8F1]/60">
-          <div className="flex items-center justify-between pr-2">
-            <NavLink
-              to="/properties"
-              onClick={onClose}
-              className="flex-1 px-3.5 py-2.5 text-sm font-medium text-[#1F2937] hover:text-[#0C2D6B]"
-            >
-              Properties
-            </NavLink>
-            <button
-              type="button"
-              onClick={() => setMobilePropsOpen((prev) => !prev)}
-              aria-label="Toggle Properties submenu"
-              aria-expanded={mobilePropsOpen}
-              className="p-2 text-[#374151] cursor-pointer"
-            >
-              <ChevronDown
-                className={`w-4 h-4 transition-transform ${mobilePropsOpen ? 'rotate-180' : ''}`}
-              />
-            </button>
-          </div>
-
-          {mobilePropsOpen && (
-            <div className="pl-3 pr-2 pb-2.5 space-y-1.5 border-t border-[#E7E0D8]">
-              <div>
-                <button
-                  type="button"
-                  onClick={() => setMobileProjectsOpen((prev) => !prev)}
-                  aria-expanded={mobileProjectsOpen}
-                  className="w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium text-[#0C2D6B] hover:bg-white cursor-pointer"
-                >
-                  <span>Featured Projects</span>
-                  <ChevronDown
-                    className={`w-4 h-4 transition-transform ${
-                      mobileProjectsOpen ? 'rotate-180' : ''
-                    }`}
-                  />
-                </button>
-
-                {mobileProjectsOpen && (
-                  <div className="pl-3 mt-1 space-y-1 border-l border-[#D1C9BF] ml-3">
-                    <Link
-                      to="/projects"
-                      onClick={onClose}
-                      className="block px-3 py-1.5 rounded-lg text-xs font-semibold text-[#0C2D6B] hover:bg-white"
-                    >
-                      All Projects
-                    </Link>
-                    {publishedProjects.map((project) => (
-                      <Link
-                        key={project.id}
-                        to={`/projects/${project.slug}`}
-                        onClick={onClose}
-                        className="block px-3 py-1.5 rounded-lg text-sm font-medium text-[#1F2937] hover:bg-[#EBF7F5] hover:text-[#0F766E]"
-                      >
-                        {project.name}
-                      </Link>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              <NavLink
-                to="/properties"
-                onClick={onClose}
-                className="block px-3 py-2 rounded-lg text-sm font-medium text-[#0F766E] bg-[#EBF7F5]"
-              >
-                All Plots &amp; Properties
-              </NavLink>
-              <div className="grid grid-cols-2 gap-1 pt-0.5">
-                <Link
-                  to="/properties?type=Residential+Plot"
-                  onClick={onClose}
-                  className="px-3 py-1.5 rounded-lg text-xs font-medium text-[#374151] hover:bg-white hover:text-[#0C2D6B]"
-                >
-                  Residential Plots
-                </Link>
-                <Link
-                  to="/properties?type=Villa"
-                  onClick={onClose}
-                  className="px-3 py-1.5 rounded-lg text-xs font-medium text-[#374151] hover:bg-white hover:text-[#0C2D6B]"
-                >
-                  Villas &amp; Estates
-                </Link>
-                <Link
-                  to="/properties?type=Agricultural+Land"
-                  onClick={onClose}
-                  className="px-3 py-1.5 rounded-lg text-xs font-medium text-[#374151] hover:bg-white hover:text-[#0C2D6B]"
-                >
-                  Farm &amp; Agri Land
-                </Link>
-                <Link
-                  to="/properties?type=Commercial+Land"
-                  onClick={onClose}
-                  className="px-3 py-1.5 rounded-lg text-xs font-medium text-[#374151] hover:bg-white hover:text-[#0C2D6B]"
-                >
-                  Commercial &amp; Apts
-                </Link>
-              </div>
-            </div>
-          )}
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Mobile navigation menu"
+      onClick={onClose}
+      className="fixed inset-0 z-50 lg:hidden bg-[#071A40]/60 backdrop-blur-xs flex justify-end"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-xs h-full bg-white border-l border-[#E7E0D8] flex flex-col overflow-y-auto"
+      >
+        <div className="px-4 py-3.5 border-b border-[#E7E0D8] flex items-center justify-between gap-3">
+          <Link to="/" onClick={onClose} className="flex items-center gap-2.5 min-w-0">
+            <img
+              src={OFFICIAL_LOGO_URL}
+              alt={BRAND_NAME}
+              referrerPolicy="no-referrer"
+              className="h-8 w-auto object-contain shrink-0"
+            />
+            <span className="font-display text-sm font-semibold text-[#0C2D6B] truncate">
+              {BRAND_NAME}
+            </span>
+          </Link>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close menu"
+            className="size-9 rounded-lg grid place-items-center text-[#4B5563] hover:bg-[#FFF8F1] cursor-pointer"
+          >
+            <X className="w-5 h-5" />
+          </button>
         </div>
 
-        <NavLink to="/projects" onClick={onClose} className={itemClass}>
-          Projects
-        </NavLink>
-        <NavLink to="/submit-land" onClick={onClose} className={itemClass}>
-          Submit Land
-        </NavLink>
-        <NavLink to="/contact" onClick={onClose} className={itemClass}>
-          Contact
-        </NavLink>
+        <nav className="flex-1 p-4 space-y-1">
+          <NavLink to="/" end onClick={onClose} className={navClass}>
+            Home
+          </NavLink>
+          <NavLink to="/about" onClick={onClose} className={navClass}>
+            About Us
+          </NavLink>
+          <NavLink to="/properties" onClick={onClose} className={navClass}>
+            Properties Catalogue
+          </NavLink>
+          <NavLink to="/projects" onClick={onClose} className={navClass}>
+            Projects
+          </NavLink>
+          {publishedProjects.length > 0 && (
+            <div className="pl-4 py-1 space-y-1 border-l-2 border-[#E7E0D8] ml-3">
+              {publishedProjects.slice(0, 5).map((proj) => (
+                <Link
+                  key={proj.id}
+                  to={`/projects/${proj.slug}`}
+                  onClick={onClose}
+                  className="flex items-center gap-2 px-3 py-1.5 text-xs font-medium text-[#4B5563] hover:text-[#0C2D6B] rounded-md hover:bg-[#EEF3FA]"
+                >
+                  <Building2 className="w-3.5 h-3.5 text-[#0F766E] shrink-0" aria-hidden="true" />
+                  <span className="truncate">{proj.name}</span>
+                </Link>
+              ))}
+            </div>
+          )}
+          <NavLink to="/submit-land" onClick={onClose} className={navClass}>
+            Submit Land
+          </NavLink>
+          <NavLink to="/contact" onClick={onClose} className={navClass}>
+            Contact
+          </NavLink>
+        </nav>
 
-        {/* Verified Contact & Primary Actions */}
-        <div className="pt-3 mt-2 border-t border-[#E7E0D8] grid grid-cols-2 gap-2.5">
-          {phoneHref && (
+        <div className="p-4 border-t border-[#E7E0D8] bg-[#FFF8F1] space-y-2.5">
+          {telHref && (
             <a
-              href={phoneHref}
-              className="inline-flex items-center justify-center gap-2 h-11 px-3 text-xs font-semibold text-[#0C2D6B] bg-[#EEF3FA] hover:bg-[#E2EAF7] rounded-lg transition-colors whitespace-nowrap"
+              href={telHref}
+              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#EEF3FA] text-[#0C2D6B] text-xs font-semibold tabular-nums"
             >
-              <Phone className="w-4 h-4 shrink-0" />
-              <span className="tabular-nums">{contactPhone || OFFICIAL_WHATSAPP_DISPLAY}</span>
+              <Phone className="w-4 h-4 text-[#0F766E]" aria-hidden="true" />
+              <span>{contactPhone}</span>
             </a>
           )}
           <a
-            href={whatsappUrl}
+            href={buildWhatsAppUrl('Hello PRIME HOUSING, I would like to enquire about available properties.')}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-2 h-11 px-3 text-xs font-semibold text-[#0F766E] bg-[#EBF7F5] hover:bg-[#D8EFEA] rounded-lg transition-colors whitespace-nowrap"
+            className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#EBF7F5] text-[#0F766E] text-xs font-semibold"
           >
-            <MessageCircle className="w-4 h-4 shrink-0" />
-            <span>WhatsApp</span>
+            <MessageCircle className="w-4 h-4" aria-hidden="true" />
+            <span>WhatsApp Advisory</span>
           </a>
-        </div>
-
-        <div className="pt-1">
           <button
             type="button"
             onClick={() => {
               onClose();
               onEnquireNow();
             }}
-            className="flex items-center justify-center w-full h-11 px-5 text-sm font-semibold text-[#1F2937] bg-[#F47C1C] hover:bg-[#DF6B0E] rounded-lg transition-colors cursor-pointer"
+            className="w-full px-4 py-2.5 rounded-lg bg-[#F47C1C] hover:bg-[#DF6B0E] text-[#1F2937] text-sm font-semibold cursor-pointer"
           >
             Enquire Now
           </button>

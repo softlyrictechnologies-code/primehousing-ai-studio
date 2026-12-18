@@ -1,103 +1,80 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
 import { ChevronDown, HelpCircle } from 'lucide-react';
-import { Eyebrow } from './SectionPrimitives';
+import { SectionHeading } from './SectionPrimitives';
 
-interface FaqItem {
-  id: string;
-  question: string;
-  answer: string;
-}
-
-const BUYER_FAQS: FaqItem[] = [
+const FAQ_ITEMS = [
   {
-    id: 'approvals',
-    question: 'What is the difference between DTCP, CMDA, and RERA approvals for residential plots?',
+    question: 'Are all residential plots approved by DTCP, CMDA, or RERA?',
     answer:
-      'CMDA covers planned layouts within the Chennai Metropolitan Area, while DTCP regulates layouts outside CMDA limits across Tamil Nadu districts such as Chengalpattu. Applicable RERA registration provides project disclosure transparency. Always verify the sanctioned layout plan number, OSR allocation, and road width before booking.',
+      'Yes. Every plotted development we market carries verified sanction details such as DTCP, CMDA, or RERA approval numbers along with clear road widths and OSR compliance.',
   },
   {
-    id: 'documents',
-    question: 'Which title documents should I inspect before purchasing land or a plot?',
+    question: 'What title and legal documents can I verify before booking a plot?',
     answer:
-      'We encourage buyers to inspect the Parent Title Deed chain, latest Encumbrance Certificate (EC), Patta / Chitta / Town Survey Land Register extract, FMB survey sketch, and sanctioned layout plan. Copies are arranged for legal review through our Chengalpattu advisory desk.',
+      'Buyers receive access to review parent title deeds, Encumbrance Certificate (EC) history, Patta, Chitta, Adangal, FMB survey sketch, and sanctioned layout plan copies prior to payment.',
   },
   {
-    id: 'loans',
-    question: 'Is bank loan assistance available for approved residential plots?',
+    question: 'Can I arrange a guided site visit to Thangaraj City or other layouts?',
     answer:
-      'Yes, approved DTCP and CMDA residential plots generally qualify for plot and composite construction loans from scheduled banks subject to applicant eligibility and lender legal valuation. Use our EMI Calculator to estimate illustrative monthly repayments.',
+      'Yes. We arrange escorted site visits from our Chengalpattu advisory office or direct site pickups so you can inspect plot boundaries, blacktop roads, and surrounding connectivity firsthand.',
   },
   {
-    id: 'site-visit',
-    question: 'How do I book an escorted site visit for Thangaraj City or other properties?',
+    question: 'Does PRIME HOUSING & PROPERTIES assist with bank plot loans and registration?',
     answer:
-      'Use the Book a Site Visit form on any project or property page, or message our team directly on WhatsApp (+91 90424 61234). Our site coordinator will confirm your preferred date and guide you on road frontage, boundaries, and surroundings.',
+      'Our team assists buyers with approved bank loan documentation coordination, stamp duty guidance, and Sub-Registrar Office registration support from booking through patta transfer.',
   },
   {
-    id: 'sell-land',
-    question: 'Can landowners list plots or agricultural acreage through PRIME HOUSING & PROPERTIES?',
+    question: 'How can landowners sell land or partner for layout development?',
     answer:
-      'Yes. Landowners can submit plot dimensions, location, approval status, and expected pricing using the Submit Land page. Every submission is reviewed by our advisory desk before publication.',
+      'Landowners can submit property details through the Submit Land page. Our team evaluates title continuity, road frontage, and development potential for outright purchase, resale, or joint venture.',
   },
-];
+] as const;
 
 export function BuyerFaqSection() {
-  const [openId, setOpenId] = useState<string>(BUYER_FAQS[0].id);
+  const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   return (
     <section className="full-width-section bg-[#FFF8F1] border-t border-[#E7E0D8] py-16 lg:py-20">
       <div className="page-container">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-          <div className="lg:col-span-4 space-y-4">
-            <Eyebrow>Buyer Guide</Eyebrow>
-            <h2 className="font-display text-3xl font-medium text-[#0C2D6B] tracking-tight text-balance">
-              Frequently Asked Questions
-            </h2>
-            <p className="text-sm sm:text-base text-[#4B5563] leading-relaxed">
-              Clear answers on layout approvals, title due diligence, bank loan documentation, and escorted site visits.
-            </p>
-            <div className="pt-2">
-              <Link
-                to="/contact"
-                className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#0C2D6B] hover:bg-[#092252] rounded-lg transition-colors"
-              >
-                <HelpCircle className="w-4 h-4 text-[#F47C1C]" aria-hidden="true" />
-                <span>Ask Our Advisory Team</span>
-              </Link>
-            </div>
-          </div>
+        <SectionHeading
+          eyebrow="Buyer Guidance"
+          title="Frequently Asked Questions"
+          description="Answers to common buyer questions on approvals, title verification, site visits, and registration."
+          centered
+        />
 
-          <div className="lg:col-span-8 bg-white border border-[#E7E0D8] rounded-2xl divide-y divide-[#E7E0D8]">
-            {BUYER_FAQS.map((faq) => {
-              const isOpen = openId === faq.id;
-              return (
-                <div key={faq.id}>
-                  <button
-                    type="button"
-                    aria-expanded={isOpen}
-                    onClick={() => setOpenId(isOpen ? '' : faq.id)}
-                    className="w-full px-6 py-5 text-left flex items-center justify-between gap-4 hover:bg-[#FFF8F1]/60 transition-colors cursor-pointer"
-                  >
-                    <span className="text-sm sm:text-base font-semibold text-[#0C2D6B]">
-                      {faq.question}
-                    </span>
-                    <ChevronDown
-                      className={`w-4 h-4 text-[#0F766E] shrink-0 transition-transform duration-200 ${
-                        isOpen ? 'rotate-180' : ''
-                      }`}
-                      aria-hidden="true"
-                    />
-                  </button>
-                  {isOpen && (
-                    <div className="px-6 pb-5 text-sm text-[#374151] leading-relaxed animate-fade-up">
-                      {faq.answer}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
+        <div className="max-w-3xl mx-auto space-y-3">
+          {FAQ_ITEMS.map((item, idx) => {
+            const isOpen = openIndex === idx;
+            return (
+              <div
+                key={item.question}
+                className="bg-white border border-[#E7E0D8] rounded-xl overflow-hidden transition-colors"
+              >
+                <button
+                  type="button"
+                  aria-expanded={isOpen}
+                  onClick={() => setOpenIndex(isOpen ? null : idx)}
+                  className="w-full px-5 py-4 text-left flex items-center justify-between gap-4 cursor-pointer hover:bg-[#FAF6F2]/70 transition-colors"
+                >
+                  <span className="flex items-center gap-3 text-sm sm:text-base font-semibold text-[#0C2D6B]">
+                    <HelpCircle className="w-4 h-4 text-[#0F766E] shrink-0" aria-hidden="true" />
+                    <span>{item.question}</span>
+                  </span>
+                  <ChevronDown
+                    className={`w-4 h-4 text-[#4B5563] shrink-0 transition-transform duration-200 ${
+                      isOpen ? 'rotate-180' : ''
+                    }`}
+                  />
+                </button>
+                {isOpen && (
+                  <div className="px-5 pb-4 pt-1 text-xs sm:text-sm text-[#4B5563] leading-relaxed border-t border-[#E7E0D8]/70">
+                    {item.answer}
+                  </div>
+                )}
+              </div>
+            );
+          })}
         </div>
       </div>
     </section>

@@ -1,237 +1,184 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Calculator, Info } from 'lucide-react';
-import { formatCurrency } from '../utils/formatters';
+import { Calculator } from 'lucide-react';
+import { formatCompactCurrency, formatCurrency } from '../utils/formatters';
+import { Eyebrow } from './SectionPrimitives';
 
 interface EMICalculatorProps {
-  initialPrice?: number;
+  initialPrice: number;
   title?: string;
 }
 
 export function EMICalculator({
-  initialPrice = 2500000,
-  title = 'Plot & Home Loan EMI Calculator',
+  initialPrice,
+  title = 'Plot & Home Loan EMI Estimator',
 }: EMICalculatorProps) {
-  const safeInitial = Number.isFinite(initialPrice) && initialPrice > 0 ? initialPrice : 2500000;
-  const [propertyValue, setPropertyValue] = useState<number>(safeInitial);
-  const [downPaymentPct, setDownPaymentPct] = useState<number>(20);
-  const [interestRate, setInterestRate] = useState<number>(8.75);
-  const [tenureYears, setTenureYears] = useState<number>(15);
+  const safeInitialPrice =
+    Number.isFinite(initialPrice) && initialPrice > 0 ? Math.round(initialPrice) : 2500000;
+
+  const [propertyValue, setPropertyValue] = useState(safeInitialPrice);
+  const [downPaymentPercent, setDownPaymentPercent] = useState(25);
+  const [interestRate, setInterestRate] = useState(8.75);
+  const [tenureYears, setTenureYears] = useState(15);
 
   useEffect(() => {
-    if (Number.isFinite(initialPrice) && initialPrice > 0) {
-      setPropertyValue(initialPrice);
-    }
-  }, [initialPrice]);
+    setPropertyValue(safeInitialPrice);
+  }, [safeInitialPrice]);
 
-  const calculation = useMemo(() => {
-    const cleanPrice = Math.max(100000, Math.min(250000000, Number.isFinite(propertyValue) ? propertyValue : 0));
-    const cleanDownPct = Math.max(0, Math.min(80, Number.isFinite(downPaymentPct) ? downPaymentPct : 20));
-    const cleanRate = Math.max(1, Math.min(24, Number.isFinite(interestRate) ? interestRate : 8.75));
-    const cleanYears = Math.max(1, Math.min(30, Number.isFinite(tenureYears) ? tenureYears : 15));
-
-    const downPaymentAmount = Math.round((cleanPrice * cleanDownPct) / 100);
-    const principal = Math.max(0, cleanPrice - downPaymentAmount);
-    const monthlyRate = cleanRate / 12 / 100;
-    const months = cleanYears * 12;
+  const { loanAmount, monthlyEmi, totalInterest, totalPayable } = useMemo(() => {
+    const downPayment = Math.round((propertyValue * downPaymentPercent) / 100);
+    const principal = Math.max(0, propertyValue - downPayment);
+    const monthlyRate = interestRate / 12 / 100;
+    const months = tenureYears * 12;
 
     if (principal <= 0 || months <= 0) {
-      return {
-        downPaymentAmount,
-        principal: 0,
-        monthlyEmi: 0,
-        totalInterest: 0,
-        totalPayable: 0,
-        interestSharePct: 0,
-      };
+      return { loanAmount: 0, monthlyEmi: 0, totalInterest: 0, totalPayable: 0 };
+    }
+
+    if (monthlyRate <= 0) {
+      const emi = Math.round(principal / months);
+      return { loanAmount: principal, monthlyEmi: emi, totalInterest: 0, totalPayable: principal };
     }
 
     const factor = Math.pow(1 + monthlyRate, months);
-    const monthlyEmi = Math.round((principal * monthlyRate * factor) / (factor - 1));
-    const totalPayable = monthlyEmi * months;
-    const totalInterest = Math.max(0, totalPayable - principal);
-    const interestSharePct = totalPayable > 0 ? Math.round((totalInterest / totalPayable) * 100) : 0;
-
+    const emi = Math.round((principal * monthlyRate * factor) / (factor - 1));
+    const total = emi * months;
     return {
-      downPaymentAmount,
-      principal,
-      monthlyEmi,
-      totalInterest,
-      totalPayable,
-      interestSharePct,
+      loanAmount: principal,
+      monthlyEmi: emi,
+      totalInterest: Math.max(0, total - principal),
+      totalPayable: total,
     };
-  }, [propertyValue, downPaymentPct, interestRate, tenureYears]);
+  }, [propertyValue, downPaymentPercent, interestRate, tenureYears]);
 
   return (
-    <section className="bg-white border border-[#E7E0D8] rounded-xl p-6 sm:p-8">
-      <div className="flex items-start gap-3 mb-6">
-        <div className="size-10 rounded-lg bg-[#EBF7F5] text-[#0F766E] grid place-items-center shrink-0">
-          <Calculator className="w-5 h-5" aria-hidden="true" />
-        </div>
+    <section className="bg-white border border-[#E7E0D8] rounded-2xl p-6 sm:p-8">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div>
-          <h2 className="font-display text-2xl font-medium text-[#0C2D6B]">{title}</h2>
-          <p className="text-xs sm:text-sm text-[#4B5563] mt-0.5">
-            Plan monthly repayments based on property cost, down payment, tenure, and interest rate.
-          </p>
+          <Eyebrow className="mb-1">Financial Planning</Eyebrow>
+          <h2 className="font-display text-2xl sm:text-3xl font-medium text-[#0C2D6B] tracking-tight">
+            {title}
+          </h2>
+        </div>
+        <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-[#EBF7F5] text-[#0F766E] text-xs font-semibold self-start">
+          <Calculator className="w-4 h-4" aria-hidden="true" />
+          <span>Indicative Bank Loan Estimate</span>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
         <div className="lg:col-span-7 space-y-5">
           <div>
-            <div className="flex items-center justify-between gap-2 mb-1.5">
-              <label htmlFor="emi-price" className="text-xs font-semibold text-[#1F2937]">
-                Property Budget (₹)
+            <div className="flex items-center justify-between text-xs font-medium mb-1.5">
+              <label htmlFor="emi-price" className="text-[#374151]">
+                Property Value
               </label>
-              <span className="text-sm font-bold text-[#0C2D6B] tabular-nums">
-                {formatCurrency(propertyValue)}
+              <span className="font-semibold text-[#0C2D6B] tabular-nums">
+                {formatCompactCurrency(propertyValue)} ({formatCurrency(propertyValue)})
               </span>
             </div>
             <input
               id="emi-price"
               type="range"
-              min={300000}
+              min={500000}
               max={50000000}
-              step={50000}
-              value={Math.min(50000000, Math.max(300000, propertyValue))}
+              step={100000}
+              value={propertyValue}
               onChange={(e) => setPropertyValue(Number(e.target.value))}
               className="w-full accent-[#0C2D6B] cursor-pointer"
             />
+          </div>
+
+          <div>
+            <div className="flex items-center justify-between text-xs font-medium mb-1.5">
+              <label htmlFor="emi-down" className="text-[#374151]">
+                Down Payment ({downPaymentPercent}%)
+              </label>
+              <span className="font-semibold text-[#0C2D6B] tabular-nums">
+                {formatCurrency(Math.round((propertyValue * downPaymentPercent) / 100))}
+              </span>
+            </div>
             <input
-              aria-label="Enter property budget in rupees"
-              type="number"
-              min={100000}
-              step={50000}
-              value={propertyValue}
-              onChange={(e) => setPropertyValue(Math.max(0, Number(e.target.value) || 0))}
-              className="mt-2 w-full h-10 px-3 text-sm bg-[#FAF6F2] border border-[#E7E0D8] rounded-lg tabular-nums focus:outline-none focus:border-[#0C2D6B]"
+              id="emi-down"
+              type="range"
+              min={10}
+              max={70}
+              step={5}
+              value={downPaymentPercent}
+              onChange={(e) => setDownPaymentPercent(Number(e.target.value))}
+              className="w-full accent-[#0C2D6B] cursor-pointer"
             />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
             <div>
-              <div className="flex items-center justify-between mb-1.5">
-                <label htmlFor="emi-down" className="text-xs font-semibold text-[#1F2937]">
-                  Down Payment
+              <div className="flex items-center justify-between text-xs font-medium mb-1.5">
+                <label htmlFor="emi-rate" className="text-[#374151]">
+                  Interest Rate (% p.a.)
                 </label>
-                <span className="text-xs font-bold text-[#0F766E] tabular-nums">{downPaymentPct}%</span>
-              </div>
-              <input
-                id="emi-down"
-                type="range"
-                min={10}
-                max={75}
-                step={5}
-                value={downPaymentPct}
-                onChange={(e) => setDownPaymentPct(Number(e.target.value))}
-                className="w-full accent-[#0F766E] cursor-pointer"
-              />
-            </div>
-
-            <div>
-              <div className="flex items-center justify-between mb-1.5">
-                <label htmlFor="emi-rate" className="text-xs font-semibold text-[#1F2937]">
-                  Interest Rate
-                </label>
-                <span className="text-xs font-bold text-[#0F766E] tabular-nums">
-                  {interestRate.toFixed(2)}% p.a.
-                </span>
+                <span className="font-semibold text-[#0C2D6B] tabular-nums">{interestRate}%</span>
               </div>
               <input
                 id="emi-rate"
                 type="range"
-                min={6.5}
+                min={7}
                 max={14}
                 step={0.25}
                 value={interestRate}
                 onChange={(e) => setInterestRate(Number(e.target.value))}
-                className="w-full accent-[#0F766E] cursor-pointer"
+                className="w-full accent-[#0C2D6B] cursor-pointer"
               />
             </div>
 
             <div>
-              <div className="flex items-center justify-between mb-1.5">
-                <label htmlFor="emi-tenure" className="text-xs font-semibold text-[#1F2937]">
-                  Tenure
+              <div className="flex items-center justify-between text-xs font-medium mb-1.5">
+                <label htmlFor="emi-tenure" className="text-[#374151]">
+                  Loan Tenure
                 </label>
-                <span className="text-xs font-bold text-[#0F766E] tabular-nums">
-                  {tenureYears} {tenureYears === 1 ? 'Year' : 'Years'}
-                </span>
+                <span className="font-semibold text-[#0C2D6B] tabular-nums">{tenureYears} Years</span>
               </div>
               <input
                 id="emi-tenure"
                 type="range"
-                min={1}
+                min={3}
                 max={30}
                 step={1}
                 value={tenureYears}
                 onChange={(e) => setTenureYears(Number(e.target.value))}
-                className="w-full accent-[#0F766E] cursor-pointer"
+                className="w-full accent-[#0C2D6B] cursor-pointer"
               />
             </div>
           </div>
         </div>
 
-        <div className="lg:col-span-5 bg-[#FFF8F1] border border-[#E7E0D8] rounded-xl p-5 space-y-4">
-          <div className="pb-4 border-b border-[#E7E0D8]">
+        <div className="lg:col-span-5 p-6 rounded-xl bg-[#FFF8F1] border border-[#E7E0D8] space-y-4">
+          <div>
             <p className="text-xs font-medium text-[#4B5563]">Estimated Monthly EMI</p>
-            <p className="mt-1 font-display text-3xl font-semibold text-[#0C2D6B] tabular-nums">
-              {formatCurrency(calculation.monthlyEmi)}
-              <span className="text-xs font-sans font-normal text-[#4B5563]"> / month</span>
+            <p className="font-display text-3xl sm:text-4xl font-semibold text-[#0C2D6B] tabular-nums mt-1">
+              {formatCurrency(monthlyEmi)}
+              <span className="text-sm font-normal text-[#4B5563]"> / month</span>
             </p>
           </div>
 
-          <div className="space-y-2 text-xs sm:text-sm">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-[#4B5563]">Down Payment ({downPaymentPct}%)</span>
+          <div className="pt-4 border-t border-[#E7E0D8] space-y-2.5 text-xs sm:text-sm">
+            <div className="flex items-center justify-between">
+              <span className="text-[#4B5563]">Principal Loan Amount</span>
               <span className="font-semibold text-[#1F2937] tabular-nums">
-                {formatCurrency(calculation.downPaymentAmount)}
+                {formatCurrency(loanAmount)}
               </span>
             </div>
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-[#4B5563]">Loan Principal</span>
-              <span className="font-semibold text-[#0C2D6B] tabular-nums">
-                {formatCurrency(calculation.principal)}
-              </span>
-            </div>
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-[#4B5563]">Total Illustrative Interest</span>
+            <div className="flex items-center justify-between">
+              <span className="text-[#4B5563]">Total Interest Payable</span>
               <span className="font-semibold text-[#9A3412] tabular-nums">
-                {formatCurrency(calculation.totalInterest)}
+                {formatCurrency(totalInterest)}
               </span>
             </div>
-            <div className="pt-2 border-t border-[#E7E0D8] flex items-center justify-between gap-2">
-              <span className="font-semibold text-[#1F2937]">Total Payable</span>
+            <div className="flex items-center justify-between pt-2 border-t border-[#E7E0D8]">
+              <span className="font-medium text-[#374151]">Total Loan Repayment</span>
               <span className="font-bold text-[#0C2D6B] tabular-nums">
-                {formatCurrency(calculation.totalPayable)}
+                {formatCurrency(totalPayable)}
               </span>
             </div>
           </div>
-
-          <div className="space-y-1.5">
-            <div className="h-2.5 w-full rounded-full overflow-hidden bg-[#0C2D6B] flex">
-              <div
-                className="bg-[#F47C1C] h-full transition-all duration-200"
-                style={{ width: `${calculation.interestSharePct}%` }}
-              />
-            </div>
-            <div className="flex items-center justify-between text-[11px] text-[#4B5563]">
-              <span className="inline-flex items-center gap-1.5">
-                <span className="size-2 rounded-full bg-[#0C2D6B]" />
-                Principal ({100 - calculation.interestSharePct}%)
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <span className="size-2 rounded-full bg-[#F47C1C]" />
-                Interest ({calculation.interestSharePct}%)
-              </span>
-            </div>
-          </div>
-
-          <p className="flex items-start gap-2 text-[11px] text-[#4B5563] leading-relaxed pt-1">
-            <Info className="w-3.5 h-3.5 text-[#0F766E] shrink-0 mt-0.5" aria-hidden="true" />
-            <span>
-              Illustrative estimate only. Actual interest rates, processing charges, and loan eligibility depend on lender terms and applicant profile.
-            </span>
-          </p>
         </div>
       </div>
     </section>

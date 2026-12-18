@@ -1,18 +1,10 @@
 import { ExternalLink, MapPin, Navigation } from 'lucide-react';
-import { sanitizeSafeUrl } from '../utils/urlSecurity';
-
-interface NearbyHighlight {
-  name: string;
-  travelTime?: string;
-}
 
 interface LocationMapProps {
   title?: string;
   address: string;
   latitude?: number;
   longitude?: number;
-  googleMapsUrl?: string;
-  nearbyHighlights?: NearbyHighlight[];
 }
 
 export function LocationMap({
@@ -20,45 +12,40 @@ export function LocationMap({
   address,
   latitude,
   longitude,
-  googleMapsUrl,
-  nearbyHighlights = [],
 }: LocationMapProps) {
-  const hasCoordinates =
+  const hasCoords =
     typeof latitude === 'number' &&
     Number.isFinite(latitude) &&
     typeof longitude === 'number' &&
     Number.isFinite(longitude);
 
-  const queryString = hasCoordinates
-    ? `${latitude},${longitude}`
-    : address || 'Chengalpattu, Tamil Nadu 603001';
-
-  const embedUrl = `https://maps.google.com/maps?q=${encodeURIComponent(queryString)}&output=embed`;
-  const safeExternalUrl =
-    sanitizeSafeUrl(googleMapsUrl, { allowRelative: false }) ||
-    `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(queryString)}`;
+  const queryText = hasCoords ? `${latitude},${longitude}` : address;
+  const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(queryText)}`;
+  const embedUrl = `https://maps.google.com/maps?q=${encodeURIComponent(queryText)}&t=&z=14&ie=UTF8&iwloc=&output=embed`;
 
   return (
     <section className="bg-white border border-[#E7E0D8] rounded-xl overflow-hidden">
-      <div className="p-6 sm:p-8 border-b border-[#E7E0D8] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="min-w-0">
-          <h2 className="font-display text-2xl font-medium text-[#0C2D6B]">{title}</h2>
-          <p className="mt-1.5 flex items-start gap-2 text-sm text-[#4B5563]">
-            <MapPin className="w-4 h-4 text-[#0F766E] shrink-0 mt-0.5" aria-hidden="true" />
-            <span>{address}</span>
-          </p>
-          {hasCoordinates && (
-            <p className="mt-1 text-xs font-mono text-[#4B5563] tabular-nums">
-              GPS: {latitude.toFixed(5)}, {longitude.toFixed(5)}
-            </p>
-          )}
+      <div className="px-6 py-5 border-b border-[#E7E0D8] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex items-start gap-3">
+          <div className="size-10 rounded-lg bg-[#EBF7F5] text-[#0F766E] grid place-items-center shrink-0">
+            <MapPin className="w-5 h-5" aria-hidden="true" />
+          </div>
+          <div>
+            <h2 className="font-display text-xl font-medium text-[#0C2D6B]">{title}</h2>
+            <p className="text-xs sm:text-sm text-[#4B5563] mt-0.5 leading-relaxed">{address}</p>
+            {hasCoords && (
+              <p className="text-[11px] font-mono text-[#0F766E] mt-1">
+                GPS: {latitude.toFixed(5)}, {longitude.toFixed(5)}
+              </p>
+            )}
+          </div>
         </div>
 
         <a
-          href={safeExternalUrl}
+          href={mapsUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold text-[#0C2D6B] bg-[#EEF3FA] hover:bg-[#E2EAF7] rounded-lg transition-colors whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-[#0C2D6B] bg-[#EEF3FA] hover:bg-[#E2EAF7] rounded-lg transition-colors whitespace-nowrap self-start sm:self-center"
         >
           <Navigation className="w-3.5 h-3.5 text-[#0F766E]" aria-hidden="true" />
           <span>Open in Google Maps</span>
@@ -68,36 +55,13 @@ export function LocationMap({
 
       <div className="aspect-[16/9] sm:aspect-[21/9] w-full bg-[#EEF3FA]">
         <iframe
-          title={`${title} map`}
+          title={title}
           src={embedUrl}
           loading="lazy"
           referrerPolicy="no-referrer-when-downgrade"
           className="w-full h-full border-0"
         />
       </div>
-
-      {nearbyHighlights.length > 0 && (
-        <div className="p-6 sm:p-7 bg-[#FFF8F1] border-t border-[#E7E0D8]">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-[#0F766E] mb-3">
-            Verified Nearby Connectivity
-          </h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-            {nearbyHighlights.slice(0, 6).map((item) => (
-              <div
-                key={item.name}
-                className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-lg bg-white border border-[#E7E0D8] text-xs"
-              >
-                <span className="font-medium text-[#1F2937] truncate">{item.name}</span>
-                {item.travelTime && (
-                  <span className="font-mono text-[11px] font-semibold text-[#0F766E] shrink-0">
-                    {item.travelTime}
-                  </span>
-                )}
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
     </section>
   );
 }

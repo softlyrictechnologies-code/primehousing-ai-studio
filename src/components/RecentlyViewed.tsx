@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
-import { History, Trash2 } from 'lucide-react';
-import type { Property } from '../types/realEstate';
+import { History } from 'lucide-react';
 import { useRecentlyViewed } from '../hooks/useBuyerTools';
+import type { Property } from '../types/realEstate';
 import { PropertyGrid } from './PropertyCard';
 import { Eyebrow } from './SectionPrimitives';
 
@@ -11,33 +11,29 @@ interface RecentlyViewedProps {
   onEnquire?: (property: Property) => void;
 }
 
-export function RecentlyViewed({
-  properties,
-  excludeId,
-  onEnquire,
-}: RecentlyViewedProps) {
-  const { recentIds, clearRecentlyViewed } = useRecentlyViewed();
+export function RecentlyViewed({ properties, excludeId, onEnquire }: RecentlyViewedProps) {
+  const { viewedIds, clearViewed } = useRecentlyViewed();
 
   const recentProperties = useMemo(() => {
     const byId = new Map(properties.map((p) => [p.id, p]));
-    return recentIds
+    return viewedIds
       .filter((id) => id !== excludeId)
       .map((id) => byId.get(id))
       .filter((p): p is Property => Boolean(p))
       .slice(0, 4);
-  }, [properties, recentIds, excludeId]);
+  }, [viewedIds, properties, excludeId]);
 
   if (recentProperties.length === 0) {
     return null;
   }
 
   return (
-    <section className="full-width-section bg-[#FFF8F1] border-t border-[#E7E0D8] py-12 lg:py-16">
+    <section className="full-width-section bg-[#FFF8F1] border-t border-[#E7E0D8] py-14 lg:py-16">
       <div className="page-container">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+        <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
           <div>
-            <Eyebrow>Your Activity</Eyebrow>
-            <h2 className="mt-1.5 font-display text-2xl sm:text-3xl font-medium text-[#0C2D6B] flex items-center gap-2.5">
+            <Eyebrow>Continue Browsing</Eyebrow>
+            <h2 className="mt-1.5 font-display text-2xl sm:text-3xl font-medium text-[#0C2D6B] tracking-tight flex items-center gap-2.5">
               <History className="w-6 h-6 text-[#0F766E]" aria-hidden="true" />
               <span>Recently Viewed Properties</span>
             </h2>
@@ -45,19 +41,14 @@ export function RecentlyViewed({
 
           <button
             type="button"
-            onClick={clearRecentlyViewed}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#4B5563] hover:text-[#0C2D6B] cursor-pointer"
+            onClick={clearViewed}
+            className="text-xs font-semibold text-[#4B5563] hover:text-[#0C2D6B] hover:underline cursor-pointer"
           >
-            <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Clear history</span>
+            Clear history
           </button>
         </div>
 
-        <PropertyGrid
-          properties={recentProperties}
-          columns={4}
-          onEnquire={onEnquire}
-        />
+        <PropertyGrid properties={recentProperties} columns={4} onEnquire={onEnquire} />
       </div>
     </section>
   );

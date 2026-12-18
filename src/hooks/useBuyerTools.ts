@@ -1,44 +1,50 @@
 import { useCallback, useEffect, useState } from 'react';
 
-const FAVOURITES_KEY = 'prime_favourite_property_ids';
-const COMPARE_KEY = 'prime_compare_property_ids';
-const RECENT_KEY = 'prime_recently_viewed_ids';
-const BUYER_TOOLS_EVENT = 'prime-housing:buyer-tools-updated';
-const MAX_COMPARE = 3;
-const MAX_RECENT = 6;
+const FAVOURITES_STORAGE_KEY = 'prime_housing_favourites_v1';
+const COMPARE_STORAGE_KEY = 'prime_housing_compare_v1';
+const RECENT_STORAGE_KEY = 'prime_housing_recent_v1';
 
-function readIdList(storageKey: string): string[] {
+const FAVOURITES_EVENT = 'prime:favourites-changed';
+const COMPARE_EVENT = 'prime:compare-changed';
+const RECENT_EVENT = 'prime:recent-changed';
+
+const MAX_COMPARE_ITEMS = 3;
+const MAX_RECENT_ITEMS = 8;
+
+function readStringArray(key: string): string[] {
   if (typeof window === 'undefined') return [];
   try {
-    const raw = window.localStorage.getItem(storageKey);
+    const raw = window.localStorage.getItem(key);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
-    return parsed.filter((id): id is string => typeof id === 'string' && id.trim().length > 0);
+    return parsed.filter((item): item is string => typeof item === 'string' && item.trim().length > 0);
   } catch {
     return [];
   }
 }
 
-function writeIdList(storageKey: string, ids: string[]): void {
+function writeStringArray(key: string, eventName: string, values: string[]): void {
   if (typeof window === 'undefined') return;
   try {
-    window.localStorage.setItem(storageKey, JSON.stringify(ids));
-    window.dispatchEvent(new CustomEvent(BUYER_TOOLS_EVENT, { detail: { storageKey } }));
+    window.localStorage.setItem(key, JSON.stringify(values));
   } catch {
-    // Ignore storage quota / privacy mode restrictions
+    // Ignore storage quota or private browsing errors
   }
+  window.dispatchEvent(new CustomEvent(eventName));
 }
 
 export function useFavourites() {
-  const [favouriteIds, setFavouriteIds] = useState<string[]>(() => readIdList(FAVOURITES_KEY));
+  const [favouriteIds, setFavouriteIds] = useState<string[]>(() =>
+    readStringArray(FAVOURITES_STORAGE_KEY)
+  );
 
   useEffect(() => {
-    const sync = () => setFavouriteIds(readIdList(FAVOURITES_KEY));
-    window.addEventListener(BUYER_TOOLS_EVENT, sync);
+    const sync = () => setFavouriteIds(readStringArray(FAVOURITES_STORAGE_KEY));
+    window.addEventListener(FAVOURITES_EVENT, sync);
     window.addEventListener('storage', sync);
     return () => {
-      window.removeEventListener(BUYER_TOOLS_EVENT, sync);
+      window.removeEventListener(FAVOURITES_EVENT, sync);
       window.removeEventListener('storage', sync);
     };
   }, []);
@@ -50,17 +56,17 @@ export function useFavourites() {
 
   const toggleFavourite = useCallback((id: string) => {
     if (!id) return;
-    const current = readIdList(FAVOURITES_KEY);
+    const current = readStringArray(FAVOURITES_STORAGE_KEY);
     const next = current.includes(id)
       ? current.filter((item) => item !== id)
-      : [id, ...current].slice(0, 30);
-    writeIdList(FAVOURITES_KEY, next);
+      : [id, ...current];
     setFavouriteIds(next);
+    writeStringArray(FAVOURITES_STORAGE_KEY, FAVOURITES_EVENT, next);
   }, []);
 
   const clearFavourites = useCallback(() => {
-    writeIdList(FAVOURITES_KEY, []);
     setFavouriteIds([]);
+    writeStringArray(FAVOURITES_STORAGE_KEY, FAVOURITES_EVENT, []);
   }, []);
 
   return {
@@ -72,53 +78,55 @@ export function useFavourites() {
 }
 
 export function useCompareProperties() {
-  const [compareIds, setCompareIds] = useState<string[]>(() => readIdList(COMPARE_KEY));
+  const [compareIds, setCompareIds] = useState<string[]>(() =>
+    readStringArray(COMPARE_STORAGE_KEY).slice(0, MAX_COMPARE_ITEMS)
+  );
 
   useEffect(() => {
-    const sync = () => setCompareIds(readIdList(COMPARE_KEY));
-    window.addEventListener(BUYER_TOOLS_EVENT, sync);
+    const sync = () =>
+      setCompareIds(readStringArray(COMPARE_STORAGE_KEY).slice(0, MAX_COMPARE_ITEMS));
+    window.addEventListener(COMPARE_EVENT, sync);
     window.addEventListener('storage', sync);
     return () => {
-      window.removeEventListener(BUYER_TOOLS_EVENT, sync);
+      window.removeEventListener(COMPARE_EVENT, sync);
       window.removeEventListener('storage', sync);
     };
   }, []);
 
-  const isCompared = useCallback((id: string) => compareIds.includes(id), [compareIds]);
+  const isCompared = useCallback(
+    (id: string) => compareIds.includes(id),
+    [compareIds]
+  );
 
-  const toggleCompare = useCallback((id: string): { added: boolean; limitReached: boolean } => {
-    if (!id) return { added: false, limitReached: false };
-    const current = readIdList(COMPARE_KEY);
+  const toggleCompare = useCallback((id: string) => {
+    if (!id) return;
+    const current = readStringArray(COMPARE_STORAGE_KEY).slice(0, MAX_COMPARE_ITEMS);
+    let next: string[];
     if (current.includes(id)) {
-      const next = current.filter((item) => item !== id);
-      writeIdList(COMPARE_KEY, next);
-      setCompareIds(next);
-      return { added: false, limitReached: false };
+      next = current.filter((item) => item !== id);
+    } else if (current.length >= MAX_COMPARE_ITEMS) {
+      next = [...current.slice(1), id];
+    } else {
+      next = [...current, id];
     }
-    if (current.length >= MAX_COMPARE) {
-      return { added: false, limitReached: true };
-    }
-    const next = [...current, id];
-    writeIdList(COMPARE_KEY, next);
     setCompareIds(next);
-    return { added: true, limitReached: false };
+    writeStringArray(COMPARE_STORAGE_KEY, COMPARE_EVENT, next);
   }, []);
 
   const removeCompare = useCallback((id: string) => {
-    const current = readIdList(COMPARE_KEY);
+    const current = readStringArray(COMPARE_STORAGE_KEY);
     const next = current.filter((item) => item !== id);
-    writeIdList(COMPARE_KEY, next);
     setCompareIds(next);
+    writeStringArray(COMPARE_STORAGE_KEY, COMPARE_EVENT, next);
   }, []);
 
   const clearCompare = useCallback(() => {
-    writeIdList(COMPARE_KEY, []);
     setCompareIds([]);
+    writeStringArray(COMPARE_STORAGE_KEY, COMPARE_EVENT, []);
   }, []);
 
   return {
     compareIds,
-    maxCompare: MAX_COMPARE,
     isCompared,
     toggleCompare,
     removeCompare,
@@ -127,34 +135,37 @@ export function useCompareProperties() {
 }
 
 export function useRecentlyViewed() {
-  const [recentIds, setRecentIds] = useState<string[]>(() => readIdList(RECENT_KEY));
+  const [viewedIds, setViewedIds] = useState<string[]>(() =>
+    readStringArray(RECENT_STORAGE_KEY).slice(0, MAX_RECENT_ITEMS)
+  );
 
   useEffect(() => {
-    const sync = () => setRecentIds(readIdList(RECENT_KEY));
-    window.addEventListener(BUYER_TOOLS_EVENT, sync);
+    const sync = () =>
+      setViewedIds(readStringArray(RECENT_STORAGE_KEY).slice(0, MAX_RECENT_ITEMS));
+    window.addEventListener(RECENT_EVENT, sync);
     window.addEventListener('storage', sync);
     return () => {
-      window.removeEventListener(BUYER_TOOLS_EVENT, sync);
+      window.removeEventListener(RECENT_EVENT, sync);
       window.removeEventListener('storage', sync);
     };
   }, []);
 
   const recordViewed = useCallback((id: string) => {
     if (!id) return;
-    const current = readIdList(RECENT_KEY);
-    const next = [id, ...current.filter((item) => item !== id)].slice(0, MAX_RECENT);
-    writeIdList(RECENT_KEY, next);
-    setRecentIds(next);
+    const current = readStringArray(RECENT_STORAGE_KEY);
+    const next = [id, ...current.filter((item) => item !== id)].slice(0, MAX_RECENT_ITEMS);
+    setViewedIds(next);
+    writeStringArray(RECENT_STORAGE_KEY, RECENT_EVENT, next);
   }, []);
 
-  const clearRecentlyViewed = useCallback(() => {
-    writeIdList(RECENT_KEY, []);
-    setRecentIds([]);
+  const clearViewed = useCallback(() => {
+    setViewedIds([]);
+    writeStringArray(RECENT_STORAGE_KEY, RECENT_EVENT, []);
   }, []);
 
   return {
-    recentIds,
+    viewedIds,
     recordViewed,
-    clearRecentlyViewed,
+    clearViewed,
   };
 }

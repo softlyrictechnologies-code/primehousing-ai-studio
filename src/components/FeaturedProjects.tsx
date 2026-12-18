@@ -1,5 +1,4 @@
-import { useEffect, useState } from 'react';
-import { PROJECTS_UPDATED_EVENT, getPublishedProjects } from '../services/projectService';
+import { useState } from 'react';
 import type { Project } from '../types/realEstate';
 import { Modal } from './Modal';
 import { ProjectCard } from './ProjectCard';
@@ -17,60 +16,20 @@ interface FeaturedProjectsProps {
 }
 
 export function FeaturedProjects({
-  projects: externalProjects,
-  loading: externalLoading,
-  eyebrow = 'Approved Layouts & Developments',
-  title = 'Featured Projects',
-  description = 'Explore plotted residential layouts and developments verified for clear title deeds, black-top roads, and essential infrastructure.',
+  projects = [],
+  loading = false,
+  eyebrow = 'Plotted Developments',
+  title = 'Featured Approved Projects',
+  description = 'Explore DTCP and RERA approved gated layouts featuring blacktop roads, drinking water, street lights, and clear titles.',
   showViewAll = true,
   limit,
 }: FeaturedProjectsProps) {
-  const [internalProjects, setInternalProjects] = useState<Project[]>([]);
-  const [internalLoading, setInternalLoading] = useState(externalProjects === undefined);
   const [visitProject, setVisitProject] = useState<Project | null>(null);
+  const visibleProjects = limit ? projects.slice(0, limit) : projects;
 
-  useEffect(() => {
-    if (externalProjects !== undefined) {
-      setInternalLoading(false);
-      return;
-    }
-
-    let active = true;
-    const load = () => {
-      getPublishedProjects()
-        .then((list) => {
-          if (active) setInternalProjects(list);
-        })
-        .catch((err) => {
-          console.error('[FeaturedProjects:load]', err);
-        })
-        .finally(() => {
-          if (active) setInternalLoading(false);
-        });
-    };
-
-    load();
-    window.addEventListener(PROJECTS_UPDATED_EVENT, load);
-    return () => {
-      active = false;
-      window.removeEventListener(PROJECTS_UPDATED_EVENT, load);
-    };
-  }, [externalProjects]);
-
-  const list = externalProjects ?? internalProjects;
-  const isLoading = externalLoading ?? internalLoading;
-  const displayed = typeof limit === 'number' ? list.slice(0, limit) : list;
-
-  if (!isLoading && displayed.length === 0) {
+  if (!loading && visibleProjects.length === 0) {
     return null;
   }
-
-  const gridCols =
-    displayed.length === 1
-      ? 'grid-cols-1 max-w-2xl'
-      : displayed.length === 2
-        ? 'grid-cols-1 md:grid-cols-2'
-        : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3';
 
   return (
     <section className="full-width-section bg-white border-y border-[#E7E0D8] py-16 lg:py-20">
@@ -82,18 +41,22 @@ export function FeaturedProjects({
           action={showViewAll ? { label: 'View all projects', to: '/projects' } : undefined}
         />
 
-        {isLoading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {Array.from({ length: 2 }).map((_, idx) => (
+        {loading ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {[1, 2, 3].map((item) => (
               <div
-                key={idx}
-                className="h-[420px] rounded-2xl bg-[#FFF8F1] border border-[#E7E0D8] animate-pulse"
+                key={item}
+                className="h-[420px] rounded-xl bg-[#FFF8F1] border border-[#E7E0D8] animate-pulse"
               />
             ))}
           </div>
         ) : (
-          <div className={`grid ${gridCols} gap-6`}>
-            {displayed.map((project) => (
+          <div
+            className={`grid grid-cols-1 md:grid-cols-2 ${
+              visibleProjects.length === 1 ? 'lg:grid-cols-2 max-w-4xl' : 'lg:grid-cols-3'
+            } gap-6`}
+          >
+            {visibleProjects.map((project) => (
               <ProjectCard
                 key={project.id}
                 project={project}
@@ -113,12 +76,15 @@ export function FeaturedProjects({
           <>
             <div className="px-6 py-4 pr-14 border-b border-[#E7E0D8]">
               <p className="text-xs font-medium text-[#0F766E]">{visitProject.location}</p>
-              <h2 id="project-visit-modal-title" className="font-display text-xl font-medium text-[#0C2D6B]">
+              <h2
+                id="project-visit-modal-title"
+                className="font-display text-xl font-medium text-[#0C2D6B]"
+              >
                 Book Site Visit — {visitProject.name}
               </h2>
             </div>
             <div className="p-6">
-              <SiteVisitForm project={visitProject} compact />
+              <SiteVisitForm project={visitProject} />
             </div>
           </>
         )}
