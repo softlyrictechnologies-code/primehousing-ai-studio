@@ -28,7 +28,6 @@ import type {
 import { useFavourites } from '../../hooks/useBuyerTools';
 import { BuyerFaqSection } from '../../components/BuyerFaqSection';
 import { CompareProperties } from '../../components/CompareProperties';
-import { EMICalculator } from '../../components/EMICalculator';
 import { EnquiryModal } from '../../components/EnquiryModal';
 import { FeaturedProjects } from '../../components/FeaturedProjects';
 import { HeroSearch } from '../../components/HeroSearch';
@@ -253,7 +252,6 @@ export function HomePage() {
 
   const visiblePropertyGrid = featuredTab === 'saved' ? savedProperties : displayedFeatured;
   const leadProject = publishedProjects[0] || null;
-  const defaultEmiPrice = displayedFeatured[0]?.price || allPublished[0]?.price || 2500000;
 
   return (
     <div className="w-full min-w-0">
@@ -277,24 +275,9 @@ export function HomePage() {
             <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.5rem] font-medium text-white tracking-tight leading-[1.08] text-balance mb-4">
               {heroHeadline}
             </h1>
-            <p className="text-base sm:text-lg text-[#E2E8F0] leading-relaxed max-w-2xl mb-7">
+            <p className="text-base sm:text-lg text-[#E2E8F0] leading-relaxed max-w-2xl">
               {heroSubheadline}
             </p>
-            <div className="flex flex-wrap items-center gap-3.5">
-              <Link
-                to="/properties"
-                className="group inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold text-[#0C2D6B] bg-white hover:bg-[#EEF3FA] active:scale-[0.98] rounded-lg shadow-sm transition-all"
-              >
-                <span>Explore Properties</span>
-                <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" />
-              </Link>
-              <Link
-                to="/submit-land"
-                className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold text-[#1F2937] bg-[#F47C1C] hover:bg-[#DF6B0E] active:scale-[0.98] rounded-lg transition-all"
-              >
-                <span>Submit Land</span>
-              </Link>
-            </div>
           </div>
 
           <div className="animate-fade-up">
@@ -304,23 +287,6 @@ export function HomePage() {
               featuredProject={leadProject}
               onSearch={handleHeroSearch}
             />
-          </div>
-
-          <div className="mt-7 grid grid-cols-2 lg:grid-cols-4 gap-3 animate-fade-up">
-            {[
-              { title: 'DTCP & CMDA Approved', detail: 'Sanctioned layout compliance' },
-              { title: 'Verified Patta & EC Chain', detail: 'Parent deed due diligence' },
-              { title: 'Escorted Site Visits', detail: 'Guided boundary inspections' },
-              { title: 'Chengalpattu & Chennai', detail: 'High-growth residential corridors' },
-            ].map((item) => (
-              <div
-                key={item.title}
-                className="px-4 py-3 rounded-xl bg-white/10 backdrop-blur-sm border border-white/15"
-              >
-                <p className="text-xs sm:text-sm font-semibold text-white">{item.title}</p>
-                <p className="mt-0.5 text-[11px] sm:text-xs text-[#CBD5E1]">{item.detail}</p>
-              </div>
-            ))}
           </div>
         </div>
       </section>
@@ -454,17 +420,10 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* 5. Buyer Planning Tool — EMI Calculator (#FFF8F1) */}
-      <section className="full-width-section bg-[#FFF8F1] border-t border-[#E7E0D8] py-16 lg:py-20">
-        <div className="page-container space-y-8">
-          <EMICalculator initialPrice={defaultEmiPrice} />
-        </div>
-      </section>
-
-      {/* 6. Recently Viewed (renders only when buyer has viewed listings) */}
+      {/* 5. Recently Viewed (renders only when buyer has viewed listings) */}
       <RecentlyViewed properties={allPublished} onEnquire={setEnquireProperty} />
 
-      {/* 7. About, Leadership, Why Choose Us & Approval Verification Guide (#FFFFFF) */}
+      {/* 6. About, Leadership, Why Choose Us & Approval Verification Guide (#FFFFFF) */}
       <section className="full-width-section bg-white border-t border-[#E7E0D8] py-16 lg:py-20">
         <div className="page-container space-y-12">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">

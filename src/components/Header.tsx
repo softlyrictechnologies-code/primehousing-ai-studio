@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
-import { ChevronDown, Menu, MessageCircle, Phone } from 'lucide-react';
-import { BRAND_NAME, OFFICIAL_LOGO_URL, buildWhatsAppUrl } from '../constants/brand';
+import { ChevronDown, Menu, Phone } from 'lucide-react';
+import { BRAND_NAME, OFFICIAL_LOGO_URL } from '../constants/brand';
 import type { Project } from '../types/realEstate';
 import { sanitizeTelHref } from '../utils/urlSecurity';
 import { MobileNavigation } from './MobileNavigation';
@@ -94,9 +94,6 @@ export function Header({ publishedProjects, contactPhone, onEnquireNow }: Header
             <NavLink to="/projects" className={navLinkClass}>
               Projects
             </NavLink>
-            <NavLink to="/submit-land" className={navLinkClass}>
-              Submit Land
-            </NavLink>
             <NavLink to="/contact" className={navLinkClass}>
               Contact
             </NavLink>
@@ -113,16 +110,6 @@ export function Header({ publishedProjects, contactPhone, onEnquireNow }: Header
               </a>
             )}
 
-            <a
-              href={buildWhatsAppUrl('Hello PRIME HOUSING, I would like information on available plots.')}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="WhatsApp Advisory"
-              className="hidden md:inline-flex items-center justify-center size-9 rounded-lg bg-[#EBF7F5] hover:bg-[#D8EFEA] text-[#0F766E] transition-colors"
-            >
-              <MessageCircle className="w-4 h-4" aria-hidden="true" />
-            </a>
-
             <button
               type="button"
               onClick={onEnquireNow}
@@ -130,6 +117,13 @@ export function Header({ publishedProjects, contactPhone, onEnquireNow }: Header
             >
               Enquire Now
             </button>
+
+            <Link
+              to="/submit-land"
+              className="hidden sm:inline-flex items-center justify-center px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-[#0C2D6B] hover:bg-[#092252] active:scale-[0.98] rounded-lg transition-all whitespace-nowrap"
+            >
+              Submit Land
+            </Link>
 
             <button
               type="button"

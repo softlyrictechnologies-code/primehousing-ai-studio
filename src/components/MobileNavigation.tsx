@@ -104,9 +104,6 @@ export function MobileNavigation({
               ))}
             </div>
           )}
-          <NavLink to="/submit-land" onClick={onClose} className={navClass}>
-            Submit Land
-          </NavLink>
           <NavLink to="/contact" onClick={onClose} className={navClass}>
             Contact
           </NavLink>
@@ -141,6 +138,13 @@ export function MobileNavigation({
           >
             Enquire Now
           </button>
+          <Link
+            to="/submit-land"
+            onClick={onClose}
+            className="w-full inline-flex items-center justify-center px-4 py-2.5 rounded-lg bg-[#0C2D6B] hover:bg-[#092252] text-white text-sm font-semibold transition-colors"
+          >
+            Submit Land
+          </Link>
         </div>
       </div>
     </div>

@@ -8,7 +8,6 @@ import { Footer } from './Footer';
 import { Header } from './Header';
 import { Modal } from './Modal';
 import { SocialSidebar } from './SocialSidebar';
-import { WhatsAppButton } from './WhatsAppButton';
 
 export function PublicLayout() {
   const [content, setContent] = useState<WebsiteContent>(EMPTY_WEBSITE_CONTENT);
@@ -57,7 +56,6 @@ export function PublicLayout() {
       </main>
 
       <SocialSidebar contactPhone={content.contactPhone} />
-      <WhatsAppButton variant="floating" contactPhone={content.contactPhone} />
 
       <Footer content={content} />
 
