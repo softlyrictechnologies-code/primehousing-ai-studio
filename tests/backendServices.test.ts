@@ -396,13 +396,16 @@ import { getAdminDashboardStats } from '../src/admin/services/adminDashboardServ
 import {
   getMaintenanceCategories,
   getPublishedMaintenanceRecords,
+  getSiteMaintenanceConfig,
   slugifyMaintenanceTitle,
 } from '../src/services/maintenanceService.js';
 import {
   deleteMaintenanceAdmin,
   getAllMaintenanceAdmin,
+  publishSiteDisplayModeAdmin,
   saveMaintenanceAdmin,
   saveMaintenanceCategoriesAdmin,
+  saveSiteMaintenanceDraftAdmin,
   updateMaintenanceOrderAdmin,
   updateMaintenanceStatusAdmin,
 } from '../src/admin/services/adminMaintenanceService.js';
@@ -1229,6 +1232,51 @@ describe('Backend & Firebase Service Audit Suite', () => {
       await deleteMaintenanceAdmin(editedDraft);
       expect(state.docs.has('maintenance/maint_road_upkeep')).toBe(false);
       expect(state.hooks.deletedStoragePaths).toContain(uploadedV2.storagePath);
+
+      // 10. Site-wide Main Website vs Maintenance Page toggle preserves draft privacy until published
+      const initialSiteMode = await getSiteMaintenanceConfig();
+      expect(initialSiteMode.activeMode).toBe('main');
+
+      const draftedScreen = await saveSiteMaintenanceDraftAdmin(
+        {
+          draftHeadline: 'Portal Upgrade In Progress',
+          draftMessage: 'Updating Chengalpattu layout maps until 5 PM.',
+          draftExpectedResume: '5:00 PM IST',
+          draftImageUrl: uploaded.downloadUrl,
+          draftImageStoragePath: uploaded.storagePath,
+          draftShowEnquiry: true,
+        },
+        initialSiteMode
+      );
+      expect(draftedScreen.activeMode).toBe('main');
+      expect(draftedScreen.hasUnpublishedChanges).toBe(true);
+      expect((await getPublicSiteContent()).siteMaintenance?.activeMode).toBe('main');
+      expect((await getPublicSiteContent()).siteMaintenance?.publishedHeadline).not.toBe(
+        'Portal Upgrade In Progress'
+      );
+
+      // Publishing Maintenance Page switches public website to 'maintenance' with approved copy
+      const publishedMaintenanceMode = await publishSiteDisplayModeAdmin(
+        'maintenance',
+        draftedScreen,
+        draftedScreen
+      );
+      expect(publishedMaintenanceMode.activeMode).toBe('maintenance');
+      expect(publishedMaintenanceMode.hasUnpublishedChanges).toBe(false);
+      const publicAfterMaintenance = await getPublicSiteContent();
+      expect(publicAfterMaintenance.siteMaintenance?.activeMode).toBe('maintenance');
+      expect(publicAfterMaintenance.siteMaintenance?.publishedHeadline).toBe(
+        'Portal Upgrade In Progress'
+      );
+
+      // Publishing Main Website switches public website back to normal live site
+      const publishedMainMode = await publishSiteDisplayModeAdmin(
+        'main',
+        publishedMaintenanceMode,
+        publishedMaintenanceMode
+      );
+      expect(publishedMainMode.activeMode).toBe('main');
+      expect((await getPublicSiteContent()).siteMaintenance?.activeMode).toBe('main');
     });
   });
 });

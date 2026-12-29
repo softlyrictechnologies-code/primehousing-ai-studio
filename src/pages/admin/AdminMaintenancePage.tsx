@@ -27,16 +27,20 @@ import {
   updateMaintenanceStatusAdmin,
 } from '../../admin/services/adminMaintenanceService';
 import { getMaintenanceCategories } from '../../services/maintenanceService';
+import { EMPTY_WEBSITE_CONTENT, getPublicSiteContent } from '../../services/publicSiteContent';
 import type {
   MaintenanceRecord,
   MaintenanceRecordType,
   MaintenanceStatus,
+  SiteMaintenanceConfig,
+  WebsiteContent,
 } from '../../types/realEstate';
 import { formatDateTime } from '../../utils/formatters';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { MaintenanceFormModal } from '../../components/MaintenanceFormModal';
 import { MaintenancePreviewModal } from '../../components/MaintenancePreviewModal';
 import { ResilientImage } from '../../components/ResilientImage';
+import { SiteDisplayModeControl } from '../../components/SiteDisplayModeControl';
 
 export function AdminMaintenancePage() {
   const { role } = useAdminAuth();
@@ -46,6 +50,7 @@ export function AdminMaintenancePage() {
 
   const [records, setRecords] = useState<MaintenanceRecord[]>([]);
   const [categories, setCategories] = useState<string[]>([]);
+  const [siteContent, setSiteContent] = useState<WebsiteContent>(EMPTY_WEBSITE_CONTENT);
   const [loading, setLoading] = useState(true);
   const [actionError, setActionError] = useState('');
   const [notice, setNotice] = useState('');
@@ -72,12 +77,14 @@ export function AdminMaintenancePage() {
     setLoading(true);
     setActionError('');
     try {
-      const [list, cats] = await Promise.all([
+      const [list, cats, publicContent] = await Promise.all([
         getAllMaintenanceAdmin(),
         getMaintenanceCategories(),
+        getPublicSiteContent().catch(() => EMPTY_WEBSITE_CONTENT),
       ]);
       setRecords(list);
       setCategories(cats);
+      setSiteContent(publicContent);
     } catch (err) {
       setActionError(
         err instanceof Error ? err.message : 'Unable to load maintenance records.'
@@ -357,6 +364,17 @@ export function AdminMaintenancePage() {
           </div>
         ))}
       </div>
+
+      {/* Public Website Control (Main Website vs Maintenance Page) */}
+      <SiteDisplayModeControl
+        siteContent={siteContent}
+        canEdit={canEdit}
+        onUpdated={(nextConfig: SiteMaintenanceConfig) =>
+          setSiteContent((prev) => ({ ...prev, siteMaintenance: nextConfig }))
+        }
+        onNotice={(msg) => setNotice(msg)}
+        onError={(err) => setActionError(err)}
+      />
 
       {/* Collapsible Categories Manager */}
       {categoriesPanelOpen && canEdit && (

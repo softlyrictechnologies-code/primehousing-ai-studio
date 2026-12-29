@@ -13,9 +13,11 @@ import { db } from '../../firebase';
 import { formatFirebaseError } from '../../services/firebaseUtils';
 import {
   DEFAULT_MAINTENANCE_CATEGORIES,
+  DEFAULT_SITE_MAINTENANCE_CONFIG,
   MAINTENANCE_COLLECTION,
   MAINTENANCE_UPDATED_EVENT,
   mapMaintenanceDoc,
+  normalizeSiteMaintenanceConfig,
   slugifyMaintenanceTitle,
   sortMaintenanceRecords,
 } from '../../services/maintenanceService';
@@ -381,5 +383,192 @@ export async function saveMaintenanceCategoriesAdmin(categories = []) {
     return finalList;
   } catch (error) {
     throw formatFirebaseError(error, 'saveMaintenanceCategoriesAdmin', 'websiteContent');
+  }
+}
+
+function validateSiteMaintenanceDraft(input) {
+  const headlineCheck = validateTextLength(input?.draftHeadline, 'Maintenance page headline', {
+    required: true,
+    min: 3,
+    max: 160,
+  });
+  if (!headlineCheck.valid) throw new Error(headlineCheck.error);
+
+  const messageCheck = validateTextLength(input?.draftMessage, 'Maintenance page message', {
+    required: true,
+    min: 5,
+    max: 2500,
+  });
+  if (!messageCheck.valid) throw new Error(messageCheck.error);
+
+  const resumeCheck = validateTextLength(input?.draftExpectedResume || '', 'Expected resume time', {
+    required: false,
+    min: 0,
+    max: 120,
+  });
+  if (!resumeCheck.valid) throw new Error(resumeCheck.error);
+
+  const cleanImageUrl = input?.draftImageUrl ? sanitizeImageUrl(input.draftImageUrl) : '';
+  if (input?.draftImageUrl && !cleanImageUrl) {
+    throw new Error('Maintenance screen image URL is invalid.');
+  }
+
+  return {
+    draftHeadline: headlineCheck.normalized,
+    draftMessage: messageCheck.normalized,
+    draftExpectedResume: resumeCheck.normalized || '',
+    draftImageUrl: cleanImageUrl,
+    draftImageStoragePath: String(input?.draftImageStoragePath || '').trim().slice(0, 500),
+    draftShowEnquiry: input?.draftShowEnquiry !== false,
+  };
+}
+
+/**
+ * Saves draft changes to the site-wide Maintenance Screen without altering live activeMode or published copy.
+ * @param {Partial<import('../../types/realEstate').SiteMaintenanceConfig>} draftInput
+ * @param {import('../../types/realEstate').SiteMaintenanceConfig} [previousConfig]
+ * @returns {Promise<import('../../types/realEstate').SiteMaintenanceConfig>}
+ */
+export async function saveSiteMaintenanceDraftAdmin(
+  draftInput,
+  previousConfig = DEFAULT_SITE_MAINTENANCE_CONFIG
+) {
+  const prev = normalizeSiteMaintenanceConfig(previousConfig);
+  const validated = validateSiteMaintenanceDraft({ ...prev, ...draftInput });
+
+  const nextPayload = {
+    activeMode: prev.activeMode,
+    draftHeadline: validated.draftHeadline,
+    draftMessage: validated.draftMessage,
+    draftExpectedResume: validated.draftExpectedResume,
+    draftImageUrl: validated.draftImageUrl,
+    draftImageStoragePath: validated.draftImageStoragePath,
+    draftShowEnquiry: validated.draftShowEnquiry,
+    publishedHeadline: prev.publishedHeadline,
+    publishedMessage: prev.publishedMessage,
+    publishedExpectedResume: prev.publishedExpectedResume,
+    publishedImageUrl: prev.publishedImageUrl,
+    publishedImageStoragePath: prev.publishedImageStoragePath,
+    publishedShowEnquiry: prev.publishedShowEnquiry,
+    hasUnpublishedChanges: true,
+    updatedAt: new Date().toISOString(),
+    publishedAt: prev.publishedAt || null,
+  };
+
+  try {
+    await setDoc(
+      doc(db, 'websiteContent', 'main'),
+      {
+        siteMaintenance: nextPayload,
+        updatedAt: serverTimestamp(),
+      },
+      { merge: true }
+    );
+
+    await logAdminAction({
+      action: 'SAVE_SITE_MAINTENANCE_DRAFT',
+      target: 'websiteContent',
+      targetId: 'main',
+      details: {
+        summary: `Saved draft Maintenance Page screen (live mode remains "${prev.activeMode}")`,
+      },
+    });
+
+    notifyMaintenanceUpdated();
+    return nextPayload;
+  } catch (error) {
+    throw formatFirebaseError(error, 'saveSiteMaintenanceDraftAdmin', 'websiteContent');
+  }
+}
+
+/**
+ * Publishes either the Main Website live ('main') or the Site Maintenance Page ('maintenance') to the public.
+ * @param {import('../../types/realEstate').PublicSiteMode} nextMode
+ * @param {Partial<import('../../types/realEstate').SiteMaintenanceConfig>} [draftInput]
+ * @param {import('../../types/realEstate').SiteMaintenanceConfig} [previousConfig]
+ * @returns {Promise<import('../../types/realEstate').SiteMaintenanceConfig>}
+ */
+export async function publishSiteDisplayModeAdmin(
+  nextMode,
+  draftInput = {},
+  previousConfig = DEFAULT_SITE_MAINTENANCE_CONFIG
+) {
+  const modeCheck = validateEnum(nextMode, ['main', 'maintenance'], 'public display mode');
+  if (!modeCheck.valid) throw new Error(modeCheck.error);
+
+  const prev = normalizeSiteMaintenanceConfig(previousConfig);
+  const merged = { ...prev, ...draftInput };
+  const validated = validateSiteMaintenanceDraft(merged);
+  const nowIso = new Date().toISOString();
+
+  const shouldPublishMaintenanceCopy = nextMode === 'maintenance';
+  const nextPayload = {
+    activeMode: /** @type {import('../../types/realEstate').PublicSiteMode} */ (nextMode),
+    draftHeadline: validated.draftHeadline,
+    draftMessage: validated.draftMessage,
+    draftExpectedResume: validated.draftExpectedResume,
+    draftImageUrl: validated.draftImageUrl,
+    draftImageStoragePath: validated.draftImageStoragePath,
+    draftShowEnquiry: validated.draftShowEnquiry,
+    publishedHeadline: shouldPublishMaintenanceCopy
+      ? validated.draftHeadline
+      : prev.publishedHeadline,
+    publishedMessage: shouldPublishMaintenanceCopy
+      ? validated.draftMessage
+      : prev.publishedMessage,
+    publishedExpectedResume: shouldPublishMaintenanceCopy
+      ? validated.draftExpectedResume
+      : prev.publishedExpectedResume,
+    publishedImageUrl: shouldPublishMaintenanceCopy
+      ? validated.draftImageUrl
+      : prev.publishedImageUrl,
+    publishedImageStoragePath: shouldPublishMaintenanceCopy
+      ? validated.draftImageStoragePath
+      : prev.publishedImageStoragePath,
+    publishedShowEnquiry: shouldPublishMaintenanceCopy
+      ? validated.draftShowEnquiry
+      : prev.publishedShowEnquiry,
+    hasUnpublishedChanges: shouldPublishMaintenanceCopy ? false : prev.hasUnpublishedChanges,
+    updatedAt: nowIso,
+    publishedAt: shouldPublishMaintenanceCopy ? nowIso : prev.publishedAt || null,
+  };
+
+  try {
+    await setDoc(
+      doc(db, 'websiteContent', 'main'),
+      {
+        siteMaintenance: nextPayload,
+        updatedAt: serverTimestamp(),
+      },
+      { merge: true }
+    );
+
+    if (
+      shouldPublishMaintenanceCopy &&
+      prev.publishedImageStoragePath &&
+      prev.publishedImageStoragePath !== nextPayload.publishedImageStoragePath
+    ) {
+      await deleteStorageFile(prev.publishedImageStoragePath).catch((err) =>
+        console.warn('[adminMaintenanceService:cleanupSiteBanner]', err?.message)
+      );
+    }
+
+    await logAdminAction({
+      action: nextMode === 'maintenance' ? 'PUBLISH_SITE_MAINTENANCE' : 'PUBLISH_MAIN_WEBSITE',
+      target: 'websiteContent',
+      targetId: 'main',
+      details: {
+        summary:
+          nextMode === 'maintenance'
+            ? `Published Maintenance Page live to public visitors`
+            : `Published Main Website live to public visitors`,
+        activeMode: nextMode,
+      },
+    });
+
+    notifyMaintenanceUpdated();
+    return nextPayload;
+  } catch (error) {
+    throw formatFirebaseError(error, 'publishSiteDisplayModeAdmin', 'websiteContent');
   }
 }

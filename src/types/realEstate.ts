@@ -130,7 +130,29 @@ export interface WebsiteContent {
   featuredPropertyIds: string[];
   propertyCategories?: CategoryOption[] | null;
   maintenanceCategories?: string[];
+  siteMaintenance?: SiteMaintenanceConfig;
   testimonials?: TestimonialItem[];
+}
+
+export type PublicSiteMode = 'main' | 'maintenance';
+
+export interface SiteMaintenanceConfig {
+  activeMode: PublicSiteMode;
+  draftHeadline: string;
+  draftMessage: string;
+  draftExpectedResume: string;
+  draftImageUrl: string;
+  draftImageStoragePath: string;
+  draftShowEnquiry: boolean;
+  publishedHeadline: string;
+  publishedMessage: string;
+  publishedExpectedResume: string;
+  publishedImageUrl: string;
+  publishedImageStoragePath: string;
+  publishedShowEnquiry: boolean;
+  hasUnpublishedChanges: boolean;
+  updatedAt: string;
+  publishedAt: string | null;
 }
 
 export interface ActivityLogItem {

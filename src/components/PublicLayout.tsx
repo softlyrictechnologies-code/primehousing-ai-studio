@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react';
 import { Outlet } from 'react-router-dom';
 import { EMPTY_WEBSITE_CONTENT, getPublicSiteContent } from '../services/publicSiteContent';
+import { MAINTENANCE_UPDATED_EVENT } from '../services/maintenanceService';
 import { PROJECTS_UPDATED_EVENT, getPublishedProjects } from '../services/projectService';
 import type { Project, WebsiteContent } from '../types/realEstate';
 import { EnquiryForm } from './EnquiryForm';
 import { Footer } from './Footer';
 import { Header } from './Header';
 import { Modal } from './Modal';
+import { SiteMaintenanceScreen } from './SiteMaintenanceScreen';
 import { SocialSidebar } from './SocialSidebar';
 
 export function PublicLayout() {
@@ -16,13 +18,15 @@ export function PublicLayout() {
 
   useEffect(() => {
     let active = true;
-    getPublicSiteContent()
-      .then((data) => {
-        if (active) setContent(data);
-      })
-      .catch((err) => {
-        console.error('[PublicLayout:siteContent]', err);
-      });
+    const loadSiteContent = () => {
+      getPublicSiteContent()
+        .then((data) => {
+          if (active) setContent(data);
+        })
+        .catch((err) => {
+          console.error('[PublicLayout:siteContent]', err);
+        });
+    };
 
     const loadProjects = () => {
       getPublishedProjects()
@@ -34,14 +38,21 @@ export function PublicLayout() {
         });
     };
 
+    loadSiteContent();
     loadProjects();
     window.addEventListener(PROJECTS_UPDATED_EVENT, loadProjects);
+    window.addEventListener(MAINTENANCE_UPDATED_EVENT, loadSiteContent);
 
     return () => {
       active = false;
       window.removeEventListener(PROJECTS_UPDATED_EVENT, loadProjects);
+      window.removeEventListener(MAINTENANCE_UPDATED_EVENT, loadSiteContent);
     };
   }, []);
+
+  if (content.siteMaintenance?.activeMode === 'maintenance') {
+    return <SiteMaintenanceScreen content={content} />;
+  }
 
   return (
     <div className="min-h-screen w-full flex flex-col bg-[#FFF8F1] text-[#1F2937]">

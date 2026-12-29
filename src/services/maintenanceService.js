@@ -144,3 +144,100 @@ export async function getMaintenanceCategories() {
   DEFAULT_MAINTENANCE_CATEGORIES.forEach(pushCat);
   return list;
 }
+
+export const DEFAULT_SITE_MAINTENANCE_CONFIG = {
+  activeMode: /** @type {import('../types/realEstate').PublicSiteMode} */ ('main'),
+  draftHeadline: 'Website Under Scheduled Maintenance',
+  draftMessage:
+    'We are currently updating our property listings, layout plans, and advisory tools. Please reach out to our Chengalpattu advisory desk directly by phone, email, or enquiry form.',
+  draftExpectedResume: 'Shortly — Same Business Day',
+  draftImageUrl: '',
+  draftImageStoragePath: '',
+  draftShowEnquiry: true,
+  publishedHeadline: 'Website Under Scheduled Maintenance',
+  publishedMessage:
+    'We are currently updating our property listings, layout plans, and advisory tools. Please reach out to our Chengalpattu advisory desk directly by phone, email, or enquiry form.',
+  publishedExpectedResume: 'Shortly — Same Business Day',
+  publishedImageUrl: '',
+  publishedImageStoragePath: '',
+  publishedShowEnquiry: true,
+  hasUnpublishedChanges: false,
+  updatedAt: '',
+  publishedAt: null,
+};
+
+/**
+ * Normalizes site-wide Main vs Maintenance mode configuration from websiteContent/main.
+ * @param {any} raw
+ * @returns {import('../types/realEstate').SiteMaintenanceConfig}
+ */
+export function normalizeSiteMaintenanceConfig(raw = {}) {
+  const src = raw && typeof raw === 'object' ? raw : {};
+  const mode = String(src.activeMode || 'main').toLowerCase() === 'maintenance' ? 'maintenance' : 'main';
+  const pubHeadline =
+    typeof src.publishedHeadline === 'string' && src.publishedHeadline.trim()
+      ? src.publishedHeadline.trim()
+      : DEFAULT_SITE_MAINTENANCE_CONFIG.publishedHeadline;
+  const pubMessage =
+    typeof src.publishedMessage === 'string' && src.publishedMessage.trim()
+      ? src.publishedMessage.trim()
+      : DEFAULT_SITE_MAINTENANCE_CONFIG.publishedMessage;
+  const pubResume =
+    typeof src.publishedExpectedResume === 'string'
+      ? src.publishedExpectedResume.trim()
+      : DEFAULT_SITE_MAINTENANCE_CONFIG.publishedExpectedResume;
+  const pubImg = typeof src.publishedImageUrl === 'string' ? sanitizeImageUrl(src.publishedImageUrl) : '';
+
+  const draftHeadline =
+    typeof src.draftHeadline === 'string' && src.draftHeadline.trim()
+      ? src.draftHeadline.trim()
+      : pubHeadline;
+  const draftMessage =
+    typeof src.draftMessage === 'string' && src.draftMessage.trim()
+      ? src.draftMessage.trim()
+      : pubMessage;
+  const draftResume =
+    typeof src.draftExpectedResume === 'string'
+      ? src.draftExpectedResume.trim()
+      : pubResume;
+  const draftImg =
+    typeof src.draftImageUrl === 'string'
+      ? sanitizeImageUrl(src.draftImageUrl)
+      : pubImg;
+
+  return {
+    activeMode: mode,
+    draftHeadline,
+    draftMessage,
+    draftExpectedResume: draftResume,
+    draftImageUrl: draftImg,
+    draftImageStoragePath: String(src.draftImageStoragePath || src.publishedImageStoragePath || ''),
+    draftShowEnquiry: src.draftShowEnquiry !== false,
+    publishedHeadline: pubHeadline,
+    publishedMessage: pubMessage,
+    publishedExpectedResume: pubResume,
+    publishedImageUrl: pubImg,
+    publishedImageStoragePath: String(src.publishedImageStoragePath || ''),
+    publishedShowEnquiry: src.publishedShowEnquiry !== false,
+    hasUnpublishedChanges: Boolean(src.hasUnpublishedChanges),
+    updatedAt: toIsoString(src.updatedAt),
+    publishedAt: toIsoString(src.publishedAt) || null,
+  };
+}
+
+/**
+ * Loads site-wide display mode (Main Website vs Site Maintenance Page) from websiteContent/main.
+ * @returns {Promise<import('../types/realEstate').SiteMaintenanceConfig>}
+ */
+export async function getSiteMaintenanceConfig() {
+  try {
+    const snap = await getDoc(doc(db, 'websiteContent', 'main'));
+    if (snap.exists()) {
+      return normalizeSiteMaintenanceConfig(snap.data()?.siteMaintenance || {});
+    }
+  } catch {
+    // Fail open to normal Main Website when offline or missing
+  }
+  return { ...DEFAULT_SITE_MAINTENANCE_CONFIG };
+}
+
