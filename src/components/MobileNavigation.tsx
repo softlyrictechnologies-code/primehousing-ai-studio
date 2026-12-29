@@ -1,6 +1,6 @@
-import { useEffect } from 'react';
-import { Link, NavLink } from 'react-router-dom';
-import { Building2, MessageCircle, Phone, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Link, NavLink, useLocation } from 'react-router-dom';
+import { Building2, ChevronDown, MessageCircle, Phone, X } from 'lucide-react';
 import { BRAND_NAME, OFFICIAL_LOGO_URL, buildWhatsAppUrl } from '../constants/brand';
 import type { Project } from '../types/realEstate';
 import { sanitizeTelHref } from '../utils/urlSecurity';
@@ -20,6 +20,10 @@ export function MobileNavigation({
   onEnquireNow,
   onClose,
 }: MobileNavigationProps) {
+  const [propertiesOpen, setPropertiesOpen] = useState(true);
+  const [projectsOpen, setProjectsOpen] = useState(true);
+  const { pathname } = useLocation();
+
   useEffect(() => {
     if (!open) return;
     const prev = document.body.style.overflow;
@@ -37,6 +41,9 @@ export function MobileNavigation({
   if (!open) return null;
 
   const telHref = sanitizeTelHref(contactPhone);
+  const isPropertiesActive =
+    pathname.startsWith('/properties') || pathname.startsWith('/projects');
+
   const navClass = ({ isActive }: { isActive: boolean }) =>
     `block px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors ${
       isActive ? 'bg-[#0C2D6B] text-white' : 'text-[#1F2937] hover:bg-[#FFF8F1]'
@@ -83,27 +90,107 @@ export function MobileNavigation({
           <NavLink to="/about" onClick={onClose} className={navClass}>
             About Us
           </NavLink>
-          <NavLink to="/properties" onClick={onClose} className={navClass}>
-            Properties Catalogue
-          </NavLink>
-          <NavLink to="/projects" onClick={onClose} className={navClass}>
-            Projects
-          </NavLink>
-          {publishedProjects.length > 0 && (
-            <div className="pl-4 py-1 space-y-1 border-l-2 border-[#E7E0D8] ml-3">
-              {publishedProjects.slice(0, 5).map((proj) => (
-                <Link
-                  key={proj.id}
-                  to={`/projects/${proj.slug}`}
+
+          <div className="space-y-1">
+            <button
+              type="button"
+              aria-expanded={propertiesOpen}
+              onClick={() => setPropertiesOpen((prev) => !prev)}
+              className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors cursor-pointer ${
+                isPropertiesActive
+                  ? 'bg-[#0C2D6B] text-white'
+                  : 'text-[#1F2937] hover:bg-[#FFF8F1]'
+              }`}
+            >
+              <span>Properties</span>
+              <ChevronDown
+                className={`w-4 h-4 transition-transform duration-150 ${
+                  propertiesOpen ? 'rotate-180' : ''
+                }`}
+                aria-hidden="true"
+              />
+            </button>
+
+            {propertiesOpen && (
+              <div className="pl-3 ml-3 border-l-2 border-[#E7E0D8] space-y-1 py-1">
+                <NavLink
+                  to="/properties"
                   onClick={onClose}
-                  className="flex items-center gap-2 px-3 py-1.5 text-xs font-medium text-[#4B5563] hover:text-[#0C2D6B] rounded-md hover:bg-[#EEF3FA]"
+                  className={({ isActive }) =>
+                    `block px-3 py-2 rounded-md text-xs font-medium transition-colors ${
+                      isActive
+                        ? 'bg-[#EEF3FA] text-[#0C2D6B] font-semibold'
+                        : 'text-[#374151] hover:text-[#0C2D6B] hover:bg-[#FFF8F1]'
+                    }`
+                  }
                 >
-                  <Building2 className="w-3.5 h-3.5 text-[#0F766E] shrink-0" aria-hidden="true" />
-                  <span className="truncate">{proj.name}</span>
-                </Link>
-              ))}
-            </div>
-          )}
+                  Resale Plots
+                </NavLink>
+
+                <div className="space-y-1">
+                  <button
+                    type="button"
+                    aria-expanded={projectsOpen}
+                    onClick={() => setProjectsOpen((prev) => !prev)}
+                    className={`w-full flex items-center justify-between px-3 py-2 rounded-md text-xs font-medium transition-colors cursor-pointer ${
+                      pathname.startsWith('/projects')
+                        ? 'bg-[#EEF3FA] text-[#0C2D6B] font-semibold'
+                        : 'text-[#374151] hover:text-[#0C2D6B] hover:bg-[#FFF8F1]'
+                    }`}
+                  >
+                    <span>Projects</span>
+                    <ChevronDown
+                      className={`w-3.5 h-3.5 transition-transform duration-150 ${
+                        projectsOpen ? 'rotate-180' : ''
+                      }`}
+                      aria-hidden="true"
+                    />
+                  </button>
+
+                  {projectsOpen && (
+                    <div className="pl-3 ml-2 border-l border-[#E7E0D8] space-y-0.5 py-0.5">
+                      {publishedProjects.length > 0 ? (
+                        publishedProjects.map((proj) => (
+                          <Link
+                            key={proj.id}
+                            to={`/projects/${proj.slug}`}
+                            onClick={onClose}
+                            className={`flex items-center gap-2 px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors ${
+                              pathname === `/projects/${proj.slug}`
+                                ? 'bg-[#EEF3FA] text-[#0C2D6B] font-semibold'
+                                : 'text-[#4B5563] hover:text-[#0C2D6B] hover:bg-[#EEF3FA]'
+                            }`}
+                          >
+                            <Building2
+                              className="w-3.5 h-3.5 text-[#0F766E] shrink-0"
+                              aria-hidden="true"
+                            />
+                            <span className="truncate">{proj.name}</span>
+                          </Link>
+                        ))
+                      ) : (
+                        <p className="px-2.5 py-1.5 text-xs text-[#6B7280]">
+                          No projects available yet
+                        </p>
+                      )}
+                      <Link
+                        to="/projects"
+                        onClick={onClose}
+                        className="block px-2.5 py-1.5 text-xs font-semibold text-[#0F766E] hover:text-[#0C2D6B] hover:bg-[#EBF7F5] rounded-md transition-colors"
+                      >
+                        View All Projects
+                      </Link>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+
+          <NavLink to="/maintenance" onClick={onClose} className={navClass}>
+            Maintenance
+          </NavLink>
+
           <NavLink to="/contact" onClick={onClose} className={navClass}>
             Contact
           </NavLink>

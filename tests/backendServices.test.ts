@@ -321,6 +321,7 @@ import { createSellerSubmission } from '../src/services/sellerService.js';
 import { createSellerSubmission as reexportedCreateSellerSubmission } from '../src/services/submissionService.js';
 import {
   deleteStorageFile,
+  uploadMaintenanceImage,
   uploadProjectAsset,
   uploadPropertyImage,
   uploadSellerSubmissionImage,
@@ -392,6 +393,19 @@ import {
   upsertAdminRegistryMember,
 } from '../src/admin/services/adminUserService.js';
 import { getAdminDashboardStats } from '../src/admin/services/adminDashboardService.js';
+import {
+  getMaintenanceCategories,
+  getPublishedMaintenanceRecords,
+  slugifyMaintenanceTitle,
+} from '../src/services/maintenanceService.js';
+import {
+  deleteMaintenanceAdmin,
+  getAllMaintenanceAdmin,
+  saveMaintenanceAdmin,
+  saveMaintenanceCategoriesAdmin,
+  updateMaintenanceOrderAdmin,
+  updateMaintenanceStatusAdmin,
+} from '../src/admin/services/adminMaintenanceService.js';
 import {
   formatArea,
   formatCurrency,
@@ -1086,6 +1100,135 @@ describe('Backend & Firebase Service Audit Suite', () => {
       expect(dashboard.stats.draftProperties).toBe(1);
       expect(dashboard.stats.pendingSubmissions).toBe(1);
       expect(dashboard.stats.usersCount).toBe(1);
+    });
+  });
+
+  describe('Maintenance Management public & admin workflow vs firestore.rules', () => {
+    it('enforces draft privacy, image upload & replacement cleanup, publish/unpublish lifecycle, ordering, and categories', async () => {
+      state.mockAuth.currentUser = {
+        uid: 'admin-1',
+        email: 'admin@primehousing.co.in',
+        displayName: 'Operations Admin',
+      };
+
+      // 1. Upload maintenance image via Firebase Storage helper
+      const initialImgFile = { name: 'road-care.jpg', type: 'image/jpeg', size: 2048 } as unknown as File;
+      const uploaded = await uploadMaintenanceImage(initialImgFile, 'maint_road_upkeep');
+      expect(uploaded.storagePath).toContain('maintenance/maint_road_upkeep/');
+      expect(uploaded.downloadUrl).toContain('firebasestorage.googleapis.com');
+
+      // Fallback to properties/maintenance_* when maintenance/ upload is unauthorized on older rules
+      state.hooks.storageUnauthorizedPaths.add('maintenance/');
+      const fallbackUpload = await uploadMaintenanceImage(initialImgFile, 'maint_fallback');
+      expect(fallbackUpload.storagePath).toContain('properties/maintenance_maint_fallback/');
+      state.hooks.storageUnauthorizedPaths.clear();
+
+      // 2. Create draft maintenance record -> must stay excluded from public queries
+      const draft = await saveMaintenanceAdmin({
+        id: 'maint_road_upkeep',
+        title: 'Internal Tar Road & Drainage Cleaning',
+        category: 'Layout & Road Upkeep',
+        recordType: 'service',
+        summary: 'Scheduled monsoon drainage clearing and road sweeping across Phase 1.',
+        description: 'Routine inspection and clearing of stormwater drains, street curbing, and internal avenue sweeping.',
+        imageUrl: uploaded.downloadUrl,
+        imageStoragePath: uploaded.storagePath,
+        status: 'draft',
+        displayOrder: 2,
+        effectiveDate: 'May 2026',
+      });
+
+      expect(draft.status).toBe('draft');
+      expect(draft.published).toBe(false);
+      expect(draft.slug).toBe(slugifyMaintenanceTitle('Internal Tar Road & Drainage Cleaning'));
+      expect(await getPublishedMaintenanceRecords()).toHaveLength(0);
+      expect(await getAllMaintenanceAdmin()).toHaveLength(1);
+
+      // Verify payload keys satisfy firestore.rules isValidMaintenancePayload whitelist
+      const createWrite = state.hooks.lastWrites.find(
+        (w) => w.path === 'maintenance/maint_road_upkeep' && w.op === 'setDoc'
+      );
+      expect(createWrite).toBeTruthy();
+      const allowedMaintenanceKeys = [
+        'id', 'title', 'slug', 'category', 'recordType', 'summary', 'description',
+        'imageUrl', 'imageStoragePath', 'status', 'published', 'displayOrder',
+        'effectiveDate', 'contactPhone', 'contactEmail', 'createdAt', 'updatedAt', 'publishedAt',
+      ];
+      for (const k of Object.keys(createWrite!.data)) {
+        expect(allowedMaintenanceKeys).toContain(k);
+      }
+
+      // 3. Edit draft & replace image -> cleans up previous storage object and preserves createdAt
+      const nextImgFile = { name: 'road-care-v2.webp', type: 'image/webp', size: 3000 } as unknown as File;
+      const uploadedV2 = await uploadMaintenanceImage(nextImgFile, 'maint_road_upkeep');
+      const editedDraft = await saveMaintenanceAdmin(
+        {
+          id: 'maint_road_upkeep',
+          title: 'Internal Tar Road & Drainage Care',
+          category: 'Layout & Road Upkeep',
+          recordType: 'service',
+          description: 'Updated scope including culvert inspection and weekly sweeping.',
+          imageUrl: uploadedV2.downloadUrl,
+          imageStoragePath: uploadedV2.storagePath,
+          status: 'draft',
+          displayOrder: 2,
+        },
+        draft
+      );
+      expect(state.hooks.deletedStoragePaths).toContain(uploaded.storagePath);
+      expect(await getPublishedMaintenanceRecords()).toHaveLength(0);
+
+      // 4. Publish edited record -> visible publicly; create a second published notice with displayOrder 1
+      await updateMaintenanceStatusAdmin(editedDraft, 'published');
+      const notice = await saveMaintenanceAdmin({
+        id: 'maint_water_notice',
+        title: 'Overhead Tank Maintenance Window',
+        category: 'Water & Utility Care',
+        recordType: 'notice',
+        description: 'Water supply will pause between 10 AM and 1 PM on Sunday for tank sanitization.',
+        status: 'published',
+        displayOrder: 1,
+        effectiveDate: '15 May 2026',
+      });
+
+      const publishedList = await getPublishedMaintenanceRecords();
+      expect(publishedList).toHaveLength(2);
+      expect(publishedList[0].id).toBe(notice.id); // displayOrder 1 first
+      expect(publishedList[1].id).toBe('maint_road_upkeep'); // displayOrder 2 second
+
+      // 5. Reorder & verify sorted order flips
+      await updateMaintenanceOrderAdmin([
+        { id: 'maint_road_upkeep', displayOrder: 1 },
+        { id: 'maint_water_notice', displayOrder: 2 },
+      ]);
+      const reordered = await getPublishedMaintenanceRecords();
+      expect(reordered[0].id).toBe('maint_road_upkeep');
+      expect(reordered[1].id).toBe('maint_water_notice');
+
+      // 6. Unpublish removes record from public listing while preserving it in Admin
+      await updateMaintenanceStatusAdmin(reordered[0], 'unpublished');
+      const afterUnpublish = await getPublishedMaintenanceRecords();
+      expect(afterUnpublish.map((r) => r.id)).toEqual(['maint_water_notice']);
+      expect(await getAllMaintenanceAdmin()).toHaveLength(2);
+
+      // 7. Admin dashboard stats include maintenance counts
+      const statsSnapshot = await getAdminDashboardStats();
+      expect(statsSnapshot.stats.totalMaintenance).toBe(2);
+      expect(statsSnapshot.stats.publishedMaintenance).toBe(1);
+
+      // 8. Categories management persists cleanly
+      const savedCats = await saveMaintenanceCategoriesAdmin([
+        'Layout & Road Upkeep',
+        'Avenue Tree Maintenance',
+      ]);
+      expect(savedCats).toEqual(['Layout & Road Upkeep', 'Avenue Tree Maintenance']);
+      const fetchedCats = await getMaintenanceCategories();
+      expect(fetchedCats).toContain('Avenue Tree Maintenance');
+
+      // 9. Delete removes document and cleans up associated storage image
+      await deleteMaintenanceAdmin(editedDraft);
+      expect(state.docs.has('maintenance/maint_road_upkeep')).toBe(false);
+      expect(state.hooks.deletedStoragePaths).toContain(uploadedV2.storagePath);
     });
   });
 });

@@ -116,6 +116,18 @@ describe('Firebase Storage Security Rules', () => {
       )
     );
 
+    await assertSucceeds(
+      Promise.resolve(
+        editorStorage
+          .ref('maintenance/maint-1/drainage.jpg')
+          .put(makeBytes(128), { contentType: 'image/jpeg' })
+      )
+    );
+    await assertSucceeds(
+      testEnv.unauthenticatedContext().storage().ref('maintenance/maint-1/drainage.jpg').getDownloadURL()
+    );
+    await assertSucceeds(editorStorage.ref('maintenance/maint-1/drainage.jpg').delete());
+
     await assertSucceeds(editorStorage.ref('properties/prop-1/cover.jpg').delete());
     await assertFails(editorStorage.ref('sellerSubmissions/sub-1/parcel.jpg').delete());
     await assertSucceeds(adminStorage.ref('sellerSubmissions/sub-1/parcel.jpg').delete());

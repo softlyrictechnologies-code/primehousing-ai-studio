@@ -104,7 +104,7 @@ export function HomePage() {
     const loadAll = async () => {
       const [contentRes, pubRes, locsRes, projRes] = await Promise.allSettled([
         getPublicSiteContent(),
-        getPublishedProperties(),
+        getPublishedProperties({ includeResalePlots: true }),
         getActiveLocations(),
         getPublishedProjects(),
       ]);
@@ -229,7 +229,7 @@ export function HomePage() {
       [...allPublished]
         .filter((p) => p.status !== 'sold')
         .sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime())
-        .slice(0, 4),
+        .slice(0, 8),
     [allPublished]
   );
 
@@ -238,15 +238,15 @@ export function HomePage() {
     const featuredIds = content.featuredPropertyIds;
     if (Array.isArray(featuredIds) && featuredIds.length > 0) {
       const selected = available.filter((p) => featuredIds.includes(p.id) || p.isFeatured);
-      if (selected.length > 0) return selected.slice(0, 4);
+      if (selected.length > 0) return selected.slice(0, 8);
     }
     const flagged = available.filter((p) => p.isFeatured);
     const source = flagged.length > 0 ? flagged : displayedLatest;
-    return source.slice(0, 4);
+    return source.slice(0, 8);
   }, [allPublished, content.featuredPropertyIds, displayedLatest]);
 
   const savedProperties = useMemo(
-    () => allPublished.filter((p) => favouriteIds.includes(p.id)).slice(0, 4),
+    () => allPublished.filter((p) => favouriteIds.includes(p.id)).slice(0, 8),
     [allPublished, favouriteIds]
   );
 
@@ -294,7 +294,10 @@ export function HomePage() {
       {/* 2. Property Verticals Showcase (#FFF8F1) */}
       <PropertyCategoryShowcase properties={allPublished} />
 
-      {/* 3. Featured Projects Showcase (#FFFFFF) */}
+      {/* 3. Buyer Guide & Investment FAQs (#FFF8F1) */}
+      <BuyerFaqSection />
+
+      {/* 4. Featured Projects Showcase (#FFFFFF) */}
       <FeaturedProjects projects={publishedProjects} loading={loading} limit={3} />
 
       {/* 3. Featured Properties (#FFF8F1) */}
@@ -366,7 +369,7 @@ export function HomePage() {
             <PropertyGrid
               properties={visiblePropertyGrid}
               loading={loading}
-              skeletonCount={4}
+              skeletonCount={8}
               columns={4}
               onEnquire={setEnquireProperty}
             />
@@ -533,9 +536,6 @@ export function HomePage() {
           </div>
         </div>
       </section>
-
-      {/* 8. Buyer Guide & Investment FAQs (#FFF8F1) */}
-      <BuyerFaqSection />
 
       {/* 9. Real CMS Testimonials (hidden cleanly unless published testimonials exist) */}
       <TestimonialsSection testimonials={content.testimonials} />

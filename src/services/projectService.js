@@ -203,7 +203,11 @@ export function mapProjectDoc(docSnap) {
     reraNumber: data.reraNumber || '',
     projectStatusLabel: data.projectStatusLabel || (status === 'published' ? 'Available' : 'Draft'),
     status,
-    startingPrice: data.startingPrice || '',
+    startingPrice:
+      data.startingPrice ||
+      (slug === INITIAL_THANGARAJ_CITY_PROJECT.slug
+        ? INITIAL_THANGARAJ_CITY_PROJECT.startingPrice
+        : ''),
     pricePerSqFt: data.pricePerSqFt || '',
     totalPlots: data.totalPlots || '',
     availablePlots: data.availablePlots || '',

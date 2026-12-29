@@ -6,7 +6,7 @@ import { getAllProjectsAdmin } from './adminProjectService';
 
 export async function getAdminDashboardStats() {
   try {
-    const [propertiesSnap, allProjects, inquiriesSnap, sellerSnap, messagesSnap, usersSnap, activityLog] =
+    const [propertiesSnap, allProjects, inquiriesSnap, sellerSnap, messagesSnap, usersSnap, maintenanceSnap, activityLog] =
       await Promise.all([
         getDocs(collection(db, 'properties')),
         getAllProjectsAdmin().catch(() => []),
@@ -16,6 +16,7 @@ export async function getAdminDashboardStats() {
           () => ({ docs: [] })
         ),
         getDocs(collection(db, 'users')).catch(() => ({ docs: [] })),
+        getDocs(collection(db, 'maintenance')).catch(() => ({ docs: [] })),
         getRecentAdminLogs(15),
       ]);
 
@@ -102,6 +103,10 @@ export async function getAdminDashboardStats() {
       usersCount: usersSnap.docs.length,
       totalProjects: allProjects.length,
       publishedProjects: allProjects.filter((p) => p.status === 'published').length,
+      totalMaintenance: maintenanceSnap.docs.length,
+      publishedMaintenance: maintenanceSnap.docs.filter(
+        (d) => String(d.data()?.status || '').toLowerCase() === 'published'
+      ).length,
     };
 
     const recentProperties = [...properties]

@@ -107,7 +107,11 @@ export function PropertiesPage() {
   }, []);
 
   useEffect(() => {
-    Promise.all([getActiveLocations(), getPublicCategories(), getPublishedProperties()])
+    Promise.all([
+      getActiveLocations(),
+      getPublicCategories(),
+      getPublishedProperties({ includeResalePlots: true }),
+    ])
       .then(([locs, cats, props]) => {
         setLocations(locs);
         setCategories(cats);
@@ -171,7 +175,9 @@ export function PropertiesPage() {
         if (savedOnly) {
           const favSet = new Set(favouriteIds);
           const source =
-            allPublished.length > 0 ? allPublished : await getPublishedProperties();
+            allPublished.length > 0
+              ? allPublished
+              : await getPublishedProperties({ includeResalePlots: true });
           const savedSource = source.filter((p) => favSet.has(p.id));
           const res = filterAndSortProperties(savedSource, {
             location: locationFilter,
@@ -194,21 +200,24 @@ export function PropertiesPage() {
           return;
         }
 
-        const res = await queryProperties({
-          location: locationFilter,
-          district: districtFilter,
-          propertyType: typeFilter,
-          approval: approvalFilter,
-          availability: availabilityFilter,
-          minPrice: priceRangeCheck.normalized?.min,
-          maxPrice: priceRangeCheck.normalized?.max,
-          minArea: areaRangeCheck.normalized?.min,
-          maxArea: areaRangeCheck.normalized?.max,
-          sortBy,
-          search: keyword,
-          page,
-          pageSize: PAGE_SIZE,
-        });
+        const res = await queryProperties(
+          {
+            location: locationFilter,
+            district: districtFilter,
+            propertyType: typeFilter,
+            approval: approvalFilter,
+            availability: availabilityFilter,
+            minPrice: priceRangeCheck.normalized?.min,
+            maxPrice: priceRangeCheck.normalized?.max,
+            minArea: areaRangeCheck.normalized?.min,
+            maxArea: areaRangeCheck.normalized?.max,
+            sortBy,
+            search: keyword,
+            page,
+            pageSize: PAGE_SIZE,
+          },
+          { includeResalePlots: true }
+        );
         if (active) setResult(res);
       } catch (err) {
         if (active) {

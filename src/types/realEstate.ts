@@ -129,6 +129,7 @@ export interface WebsiteContent {
   popularLocationNames: string[];
   featuredPropertyIds: string[];
   propertyCategories?: CategoryOption[] | null;
+  maintenanceCategories?: string[];
   testimonials?: TestimonialItem[];
 }
 
@@ -174,6 +175,8 @@ export interface DashboardStats {
   closedEnquiries: number;
   totalProjects?: number;
   publishedProjects?: number;
+  totalMaintenance?: number;
+  publishedMaintenance?: number;
 }
 
 // Dynamic Project Management System Types
@@ -345,4 +348,27 @@ export interface AdminRegistryMember {
   updatedAt?: string;
 }
 
+export type MaintenanceStatus = 'draft' | 'published' | 'unpublished';
 
+export type MaintenanceRecordType = 'service' | 'announcement' | 'notice';
+
+export interface MaintenanceRecord {
+  id: string;
+  title: string;
+  slug: string;
+  category: string;
+  recordType: MaintenanceRecordType;
+  summary: string;
+  description: string;
+  imageUrl: string;
+  imageStoragePath: string;
+  status: MaintenanceStatus;
+  published: boolean;
+  displayOrder: number;
+  effectiveDate: string;
+  contactPhone: string;
+  contactEmail: string;
+  createdAt: string;
+  updatedAt: string;
+  publishedAt: string | null;
+}

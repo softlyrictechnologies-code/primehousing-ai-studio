@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Link, NavLink } from 'react-router-dom';
-import { ChevronDown, Menu, Phone } from 'lucide-react';
+import { Link, NavLink, useLocation } from 'react-router-dom';
+import { Building2, ChevronDown, ChevronRight, Menu, Phone } from 'lucide-react';
 import { BRAND_NAME, OFFICIAL_LOGO_URL } from '../constants/brand';
 import type { Project } from '../types/realEstate';
 import { sanitizeTelHref } from '../utils/urlSecurity';
@@ -12,19 +12,20 @@ interface HeaderProps {
   onEnquireNow: () => void;
 }
 
-const PROPERTY_MENU_ITEMS = [
-  { label: 'All Properties', to: '/properties' },
-  { label: 'Residential Plots', to: '/properties?type=Residential+Land' },
-  { label: 'Villas & Estates', to: '/properties?type=Estate+%26+Villa' },
-  { label: 'Agricultural Land', to: '/properties?type=Agricultural+Land' },
-  { label: 'Commercial Plots', to: '/properties?type=Commercial+Plot' },
-  { label: 'Saved Shortlist', to: '/properties?saved=1' },
-] as const;
-
 export function Header({ publishedProjects, contactPhone, onEnquireNow }: HeaderProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [propertiesDropdownOpen, setPropertiesDropdownOpen] = useState(false);
+  const [projectsSubmenuOpen, setProjectsSubmenuOpen] = useState(false);
+  const { pathname } = useLocation();
   const telHref = sanitizeTelHref(contactPhone);
+
+  const isPropertiesActive =
+    pathname.startsWith('/properties') || pathname.startsWith('/projects');
+
+  const closeMenus = () => {
+    setPropertiesDropdownOpen(false);
+    setProjectsSubmenuOpen(false);
+  };
 
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
     `px-2.5 py-1.5 text-sm font-medium rounded-md transition-colors whitespace-nowrap ${
@@ -57,43 +58,118 @@ export function Header({ publishedProjects, contactPhone, onEnquireNow }: Header
             <div
               className="relative"
               onMouseEnter={() => setPropertiesDropdownOpen(true)}
-              onMouseLeave={() => setPropertiesDropdownOpen(false)}
+              onMouseLeave={closeMenus}
             >
-              <NavLink
-                to="/properties"
-                className={({ isActive }) =>
-                  `inline-flex items-center gap-1 px-2.5 py-1.5 text-sm font-medium rounded-md transition-colors whitespace-nowrap ${
-                    isActive
-                      ? 'text-[#0C2D6B] font-semibold border border-[#0C2D6B]/35 bg-[#EEF3FA]/60'
-                      : 'text-[#374151] hover:text-[#0C2D6B] hover:bg-[#FFF8F1]'
-                  }`
+              <button
+                type="button"
+                aria-haspopup="true"
+                aria-expanded={propertiesDropdownOpen}
+                onClick={() =>
+                  setPropertiesDropdownOpen((prev) => {
+                    if (prev) setProjectsSubmenuOpen(false);
+                    return !prev;
+                  })
                 }
+                className={`inline-flex items-center gap-1 px-2.5 py-1.5 text-sm font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
+                  isPropertiesActive
+                    ? 'text-[#0C2D6B] font-semibold border border-[#0C2D6B]/35 bg-[#EEF3FA]/60'
+                    : 'text-[#374151] hover:text-[#0C2D6B] hover:bg-[#FFF8F1]'
+                }`}
               >
                 <span>Properties</span>
-                <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />
-              </NavLink>
+                <ChevronDown
+                  className={`w-3.5 h-3.5 transition-transform duration-150 ${
+                    propertiesDropdownOpen ? 'rotate-180' : ''
+                  }`}
+                  aria-hidden="true"
+                />
+              </button>
 
               {propertiesDropdownOpen && (
                 <div className="absolute left-0 top-full pt-1.5 w-56 z-50">
                   <div className="bg-white border border-[#E7E0D8] rounded-xl shadow-lg p-1.5 space-y-0.5">
-                    {PROPERTY_MENU_ITEMS.map((item) => (
-                      <Link
-                        key={item.label}
-                        to={item.to}
-                        onClick={() => setPropertiesDropdownOpen(false)}
-                        className="block px-3 py-2 text-xs font-medium text-[#374151] hover:text-[#0C2D6B] hover:bg-[#FFF8F1] rounded-lg transition-colors"
+                    <Link
+                      to="/properties"
+                      onClick={closeMenus}
+                      className={`block px-3 py-2 text-xs font-medium rounded-lg transition-colors ${
+                        pathname.startsWith('/properties')
+                          ? 'text-[#0C2D6B] bg-[#EEF3FA] font-semibold'
+                          : 'text-[#374151] hover:text-[#0C2D6B] hover:bg-[#FFF8F1]'
+                      }`}
+                    >
+                      Resale Plots
+                    </Link>
+
+                    <div
+                      className="relative"
+                      onMouseEnter={() => setProjectsSubmenuOpen(true)}
+                      onMouseLeave={() => setProjectsSubmenuOpen(false)}
+                    >
+                      <button
+                        type="button"
+                        aria-haspopup="true"
+                        aria-expanded={projectsSubmenuOpen}
+                        onClick={() => setProjectsSubmenuOpen((prev) => !prev)}
+                        className={`w-full flex items-center justify-between gap-2 px-3 py-2 text-xs font-medium rounded-lg transition-colors cursor-pointer ${
+                          pathname.startsWith('/projects') || projectsSubmenuOpen
+                            ? 'text-[#0C2D6B] bg-[#FFF8F1] font-semibold'
+                            : 'text-[#374151] hover:text-[#0C2D6B] hover:bg-[#FFF8F1]'
+                        }`}
                       >
-                        {item.label}
-                      </Link>
-                    ))}
+                        <span>Projects</span>
+                        <ChevronRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                      </button>
+
+                      {projectsSubmenuOpen && (
+                        <div className="absolute left-full top-0 pl-1.5 w-60 z-50">
+                          <div className="bg-white border border-[#E7E0D8] rounded-xl shadow-lg p-1.5 space-y-0.5">
+                            {publishedProjects.length > 0 ? (
+                              publishedProjects.map((proj) => (
+                                <Link
+                                  key={proj.id}
+                                  to={`/projects/${proj.slug}`}
+                                  onClick={closeMenus}
+                                  className={`flex items-center gap-2 px-3 py-2 text-xs font-medium rounded-lg transition-colors ${
+                                    pathname === `/projects/${proj.slug}`
+                                      ? 'text-[#0C2D6B] bg-[#EEF3FA] font-semibold'
+                                      : 'text-[#374151] hover:text-[#0C2D6B] hover:bg-[#FFF8F1]'
+                                  }`}
+                                >
+                                  <Building2
+                                    className="w-3.5 h-3.5 text-[#0F766E] shrink-0"
+                                    aria-hidden="true"
+                                  />
+                                  <span className="truncate">{proj.name}</span>
+                                </Link>
+                              ))
+                            ) : (
+                              <p className="px-3 py-2 text-xs text-[#6B7280]">
+                                No projects available yet
+                              </p>
+                            )}
+
+                            <div className="my-1 border-t border-[#E7E0D8]" />
+
+                            <Link
+                              to="/projects"
+                              onClick={closeMenus}
+                              className="block px-3 py-2 text-xs font-semibold text-[#0F766E] hover:text-[#0C2D6B] hover:bg-[#EBF7F5] rounded-lg transition-colors"
+                            >
+                              View All Projects
+                            </Link>
+                          </div>
+                        </div>
+                      )}
+                    </div>
                   </div>
                 </div>
               )}
             </div>
 
-            <NavLink to="/projects" className={navLinkClass}>
-              Projects
+            <NavLink to="/maintenance" className={navLinkClass}>
+              Maintenance
             </NavLink>
+
             <NavLink to="/contact" className={navLinkClass}>
               Contact
             </NavLink>

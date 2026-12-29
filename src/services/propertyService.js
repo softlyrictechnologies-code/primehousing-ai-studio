@@ -1,21 +1,51 @@
 import { collection, doc, getDoc, getDocs, query, where } from 'firebase/firestore';
 import { db } from '../firebase';
+import { INITIAL_RESALE_PLOTS } from '../data/initialResalePlots';
 import { formatFirebaseError, mapPropertyDoc } from './firebaseUtils';
 
 const PROPERTIES_COLLECTION = 'properties';
 
-export async function getPublishedProperties() {
+/**
+ * @param {import('../types/realEstate').Property[]} firestoreList
+ * @param {boolean} [includeResalePlots]
+ * @returns {import('../types/realEstate').Property[]}
+ */
+function mergeWithResalePlots(firestoreList, includeResalePlots = false) {
+  if (!includeResalePlots) return firestoreList;
+  /** @type {Map<string, import('../types/realEstate').Property>} */
+  const byId = new Map();
+  firestoreList.forEach((item) => {
+    if (item?.id) byId.set(item.id, item);
+  });
+  INITIAL_RESALE_PLOTS.forEach((plot) => {
+    if (!byId.has(plot.id)) {
+      byId.set(plot.id, plot);
+    }
+  });
+  return Array.from(byId.values());
+}
+
+/**
+ * @param {{ includeResalePlots?: boolean }} [options]
+ * @returns {Promise<import('../types/realEstate').Property[]>}
+ */
+export async function getPublishedProperties(options = {}) {
   try {
     const q = query(collection(db, PROPERTIES_COLLECTION), where('published', '==', true));
     const snapshot = await getDocs(q);
-    return snapshot.docs
+    const firestoreList = snapshot.docs
       .filter((docSnap) => docSnap.data()?.entityType !== 'project')
       .map(mapPropertyDoc);
+    return mergeWithResalePlots(firestoreList, Boolean(options?.includeResalePlots));
   } catch (error) {
     throw formatFirebaseError(error, 'getPublishedProperties', PROPERTIES_COLLECTION);
   }
 }
 
+/**
+ * @param {string[]} [featuredIds]
+ * @returns {Promise<import('../types/realEstate').Property[]>}
+ */
 export async function getFeaturedProperties(featuredIds = []) {
   const all = await getPublishedProperties();
   const available = all.filter((p) => !p.isSoldOut);
@@ -27,6 +57,10 @@ export async function getFeaturedProperties(featuredIds = []) {
   return (flagged.length > 0 ? flagged : available).slice(0, 6);
 }
 
+/**
+ * @param {number} [limitCount]
+ * @returns {Promise<import('../types/realEstate').Property[]>}
+ */
 export async function getLatestProperties(limitCount = 4) {
   const all = await getPublishedProperties();
   return [...all]
@@ -35,15 +69,28 @@ export async function getLatestProperties(limitCount = 4) {
     .slice(0, limitCount);
 }
 
-export async function getPropertyById(id) {
+/**
+ * @param {string} id
+ * @param {{ includeResalePlots?: boolean }} [options]
+ * @returns {Promise<import('../types/realEstate').Property | null>}
+ */
+export async function getPropertyById(id, options = {}) {
   if (!id) return null;
   try {
     const snap = await getDoc(doc(db, PROPERTIES_COLLECTION, id));
-    if (!snap.exists() || snap.data()?.entityType === 'project') return null;
-    const mapped = mapPropertyDoc(snap);
-    if (!mapped.published) return null;
-    return mapped;
+    if (snap.exists() && snap.data()?.entityType !== 'project') {
+      const mapped = mapPropertyDoc(snap);
+      if (mapped.published) return mapped;
+    }
+    if (options?.includeResalePlots) {
+      return INITIAL_RESALE_PLOTS.find((plot) => plot.id === id) || null;
+    }
+    return null;
   } catch (error) {
+    if (options?.includeResalePlots) {
+      const fallback = INITIAL_RESALE_PLOTS.find((plot) => plot.id === id);
+      if (fallback) return fallback;
+    }
     throw formatFirebaseError(error, 'getPropertyById', PROPERTIES_COLLECTION);
   }
 }
@@ -204,7 +251,12 @@ export function filterAndSortProperties(properties = [], filters = {}) {
   };
 }
 
-export async function queryProperties(filters = {}) {
-  const results = await getPublishedProperties();
+/**
+ * @param {import('../types/realEstate').PropertyQueryFilters} [filters]
+ * @param {{ includeResalePlots?: boolean }} [options]
+ * @returns {Promise<import('../types/realEstate').PaginatedResult<import('../types/realEstate').Property>>}
+ */
+export async function queryProperties(filters = {}, options = {}) {
+  const results = await getPublishedProperties(options);
   return filterAndSortProperties(results, filters);
 }

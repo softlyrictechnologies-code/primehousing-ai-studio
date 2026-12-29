@@ -98,7 +98,7 @@ export const INITIAL_THANGARAJ_CITY_PROJECT: Project = {
   reraNumber: '',
   projectStatusLabel: 'Published',
   status: 'published',
-  startingPrice: '',
+  startingPrice: '₹28 Lakhs Onwards',
   pricePerSqFt: '',
   totalPlots: '',
   availablePlots: '',

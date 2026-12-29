@@ -97,6 +97,11 @@ export function Footer({ content }: FooterProps) {
               </Link>
             </li>
             <li>
+              <Link to="/maintenance" className="hover:text-white transition-colors">
+                Maintenance
+              </Link>
+            </li>
+            <li>
               <Link to="/contact" className="hover:text-white transition-colors">
                 Contact
               </Link>

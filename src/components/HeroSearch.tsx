@@ -10,13 +10,6 @@ interface HeroSearchProps {
   onSearch: (filters: SearchFiltersState) => void;
 }
 
-const QUICK_EXPLORE_LINKS = [
-  { label: 'Residential Plots', to: '/properties?type=Residential+Land' },
-  { label: 'Villas', to: '/properties?type=Estate+%26+Villa' },
-  { label: 'Apartments', to: '/properties?type=Apartment' },
-  { label: 'New Projects', to: '/projects' },
-] as const;
-
 export function HeroSearch({
   locations = [],
   categories = [],
@@ -32,21 +25,8 @@ export function HeroSearch({
         onSearch={onSearch}
       />
 
-      <div className="w-full sm:w-3/4 mx-auto flex flex-wrap items-center justify-between gap-3 pt-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-medium text-[#CBD5E1] mr-1">Quick explore:</span>
-          {QUICK_EXPLORE_LINKS.map((item) => (
-            <Link
-              key={item.label}
-              to={item.to}
-              className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-medium text-white transition-colors"
-            >
-              {item.label}
-            </Link>
-          ))}
-        </div>
-
-        {featuredProject && (
+      {featuredProject && (
+        <div className="w-full sm:w-3/4 mx-auto flex justify-end pt-1">
           <Link
             to={`/projects/${featuredProject.slug}`}
             className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-[#071A40]/70 hover:bg-[#071A40] border border-[#F47C1C]/50 text-xs font-semibold text-[#F47C1C] transition-colors"
@@ -55,8 +35,8 @@ export function HeroSearch({
             <span>Featured Project: {featuredProject.name}</span>
             <ArrowRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
           </Link>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 }

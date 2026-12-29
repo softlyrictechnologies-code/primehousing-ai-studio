@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, Calendar, MapPin, ShieldCheck } from 'lucide-react';
+import { ArrowRight, Calendar, ShieldCheck } from 'lucide-react';
 import { ASSET_IMAGES } from '../assets/media';
 import type { Project } from '../types/realEstate';
 import { ResilientImage } from './ResilientImage';
@@ -16,7 +16,7 @@ export function ProjectCard({ project, onBookSiteVisit }: ProjectCardProps) {
     project.images.siteImage1?.url ||
     ASSET_IMAGES.heroPlotsSunset;
 
-  const approvalLabel = [project.approvalType, project.approvalNumber].filter(Boolean).join(' · ');
+  const priceDisplay = project.startingPrice || project.pricePerSqFt || 'Price on Request';
 
   return (
     <article className="group flex flex-col bg-white border border-[#E7E0D8] rounded-xl overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0C2D6B]/45 hover:shadow-md">
@@ -45,14 +45,9 @@ export function ProjectCard({ project, onBookSiteVisit }: ProjectCardProps) {
       </div>
 
       <div className="p-6 flex-1 flex flex-col justify-between gap-4">
-        <div className="space-y-2.5">
-          <div className="flex items-center justify-between gap-2 text-xs text-[#0F766E] font-medium">
-            <span className="truncate">{project.category || 'Plotted Development'}</span>
-            {project.startingPrice && (
-              <span className="px-2 py-0.5 rounded bg-[#FEF3E9] text-[#9A3412] font-semibold shrink-0 tabular-nums">
-                {project.startingPrice}
-              </span>
-            )}
+        <div className="space-y-3">
+          <div className="text-xs text-[#0F766E] font-medium">
+            <span className="truncate block">{project.category || 'Plotted Development'}</span>
           </div>
 
           <Link to={`/projects/${project.slug}`} className="block">
@@ -61,40 +56,22 @@ export function ProjectCard({ project, onBookSiteVisit }: ProjectCardProps) {
             </h3>
           </Link>
 
-          <p className="flex items-center gap-1.5 text-xs sm:text-sm text-[#4B5563]">
-            <MapPin className="w-4 h-4 text-[#0F766E] shrink-0" aria-hidden="true" />
-            <span className="truncate">{project.location}</span>
-          </p>
-
-          {project.shortDescription && (
-            <p className="text-xs sm:text-sm text-[#4B5563] leading-relaxed line-clamp-2">
-              {project.shortDescription}
-            </p>
-          )}
-
-          <div className="pt-2 grid grid-cols-2 gap-2.5 text-xs">
-            {project.totalPlots && (
-              <div className="px-3 py-2 rounded-lg bg-[#FFF8F1] border border-[#E7E0D8]">
-                <span className="block text-[10px] uppercase tracking-wider text-[#4B5563]">
-                  Total Plots
-                </span>
-                <span className="font-semibold text-[#0C2D6B] tabular-nums">{project.totalPlots}</span>
-              </div>
-            )}
-            {project.plotSizes && (
-              <div className="px-3 py-2 rounded-lg bg-[#FFF8F1] border border-[#E7E0D8]">
-                <span className="block text-[10px] uppercase tracking-wider text-[#4B5563]">
-                  Plot Sizes
-                </span>
-                <span className="font-semibold text-[#0C2D6B] truncate block">
-                  {project.plotSizes}
-                </span>
-              </div>
-            )}
+          <div className="px-3.5 py-2.5 rounded-lg bg-[#FEF3E9] border border-[#F47C1C]/35 flex items-center justify-between gap-3">
+            <span className="text-[11px] uppercase tracking-wider font-semibold text-[#9A3412]">
+              Starting Price
+            </span>
+            <span className="text-sm font-bold text-[#9A3412] tabular-nums text-right">
+              {priceDisplay}
+            </span>
           </div>
 
-          {approvalLabel && (
-            <p className="text-[11px] font-mono text-[#0F766E] truncate">{approvalLabel}</p>
+          {project.startingPrice && project.pricePerSqFt && (
+            <div className="px-3.5 py-2 rounded-lg bg-[#FFF8F1] border border-[#E7E0D8] flex items-center justify-between gap-3 text-xs">
+              <span className="text-[#4B5563]">Price / Sq. Ft.</span>
+              <span className="font-semibold text-[#0C2D6B] tabular-nums">
+                {project.pricePerSqFt}
+              </span>
+            </div>
           )}
         </div>
 

@@ -186,6 +186,71 @@ service cloud.firestore {
       allow delete: if isAdminOrSuperAdmin();
     }
 
+    function isValidMaintenanceId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidMaintenancePayload(data) {
+      return data.keys().hasAll([
+          'title', 'slug', 'category', 'recordType', 'description',
+          'imageUrl', 'imageStoragePath', 'status', 'published', 'displayOrder',
+          'createdAt', 'updatedAt', 'publishedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'title', 'slug', 'category', 'recordType', 'summary', 'description',
+          'imageUrl', 'imageStoragePath', 'status', 'published', 'displayOrder',
+          'effectiveDate', 'contactPhone', 'contactEmail', 'createdAt', 'updatedAt', 'publishedAt'
+        ])
+        && data.title is string && data.title.size() > 0 && data.title.size() <= 160
+        && data.slug is string && data.slug.size() > 0 && data.slug.size() <= 160
+        && data.category is string && data.category.size() > 0 && data.category.size() <= 80
+        && data.recordType in ['service', 'announcement', 'notice']
+        && isValidOptionalString(data, 'summary', 300)
+        && data.description is string && data.description.size() > 0 && data.description.size() <= 5000
+        && data.imageUrl is string && data.imageUrl.size() <= 2000
+        && data.imageStoragePath is string && data.imageStoragePath.size() <= 500
+        && data.status in ['draft', 'published', 'unpublished']
+        && data.published is bool
+        && data.published == (data.status == 'published')
+        && data.displayOrder is number && data.displayOrder >= 0 && data.displayOrder <= 10000
+        && isValidOptionalString(data, 'effectiveDate', 60)
+        && isValidOptionalString(data, 'contactPhone', 40)
+        && isValidOptionalEmail(data, 'contactEmail')
+        && (!('id' in data) || (data.id is string && data.id.size() > 0 && data.id.size() <= 128));
+    }
+
+    // Property & layout maintenance services, announcements, and notices (drafts private to staff; public read only when published)
+    match /maintenance/{maintenanceId} {
+      allow get: if (resource != null && resource.data.get('status', '') == 'published') || isStaff();
+      allow list: if (resource != null && resource.data.get('status', '') == 'published') || isStaff();
+      allow create: if isEditorOrAbove()
+        && isValidMaintenanceId(maintenanceId)
+        && isValidMaintenancePayload(request.resource.data)
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && (
+          request.resource.data.publishedAt == null
+          || (request.resource.data.status == 'published' && request.resource.data.publishedAt == request.time)
+        );
+      allow update: if isEditorOrAbove()
+        && resource != null
+        && isValidMaintenanceId(maintenanceId)
+        && isValidMaintenancePayload(request.resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'id', 'title', 'slug', 'category', 'recordType', 'summary', 'description',
+          'imageUrl', 'imageStoragePath', 'status', 'published', 'displayOrder',
+          'effectiveDate', 'contactPhone', 'contactEmail', 'updatedAt', 'publishedAt'
+        ])
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedAt == request.time
+        && (
+          request.resource.data.publishedAt == null
+          || request.resource.data.publishedAt is timestamp
+          || request.resource.data.publishedAt == request.time
+        );
+      allow delete: if isAdminOrSuperAdmin() && isValidMaintenanceId(maintenanceId);
+    }
+
     // Public buyer & project enquiries (strict schema CREATE only for visitors; staff read/update; admin delete)
     match /inquiries/{inquiryId} {
       allow create: if request.resource.data.keys().hasOnly([

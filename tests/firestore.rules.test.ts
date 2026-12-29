@@ -563,4 +563,128 @@ describe('Firestore Security Rules & RBAC', () => {
     await assertFails(adminDb.doc('sellerSubmissions/sub-1').update({ sellerPhone: '9999999999' }));
     await assertFails(adminDb.doc('sellerSubmissions/sub-1').update({ consentToContact: false }));
   });
+
+  it('enforces maintenance collection draft privacy, schema validation, and role-based CRUD', async () => {
+    const anonDb = testEnv.unauthenticatedContext().firestore();
+    const editorDb = testEnv.authenticatedContext('editor-uid').firestore();
+    const supportDb = testEnv.authenticatedContext('support-uid').firestore();
+    const adminDb = testEnv.authenticatedContext('admin-uid').firestore();
+
+    await testEnv.withSecurityRulesDisabled(async (context) => {
+      const db = context.firestore();
+      await db.doc('maintenance/maint-pub').set({
+        id: 'maint-pub',
+        title: 'Boundary Fencing Care',
+        slug: 'boundary-fencing-care',
+        category: 'Plot Fencing & Boundary',
+        recordType: 'service',
+        summary: 'Quarterly inspection.',
+        description: 'Scheduled boundary inspection across all layouts.',
+        imageUrl: '',
+        imageStoragePath: '',
+        status: 'published',
+        published: true,
+        displayOrder: 1,
+        effectiveDate: '',
+        contactPhone: '',
+        contactEmail: '',
+        createdAt: new Date('2026-05-01T00:00:00Z'),
+        updatedAt: new Date('2026-05-01T00:00:00Z'),
+        publishedAt: new Date('2026-05-01T00:00:00Z'),
+      });
+      await db.doc('maintenance/maint-draft').set({
+        id: 'maint-draft',
+        title: 'Draft Drainage Schedule',
+        slug: 'draft-drainage-schedule',
+        category: 'Layout & Road Upkeep',
+        recordType: 'announcement',
+        summary: '',
+        description: 'Internal draft schedule awaiting review.',
+        imageUrl: '',
+        imageStoragePath: '',
+        status: 'draft',
+        published: false,
+        displayOrder: 2,
+        effectiveDate: '',
+        contactPhone: '',
+        contactEmail: '',
+        createdAt: new Date('2026-05-01T00:00:00Z'),
+        updatedAt: new Date('2026-05-01T00:00:00Z'),
+        publishedAt: null,
+      });
+    });
+
+    // Public visitor can read published doc & published query, never draft doc
+    await assertSucceeds(anonDb.doc('maintenance/maint-pub').get());
+    await assertSucceeds(anonDb.collection('maintenance').where('status', '==', 'published').get());
+    await assertFails(anonDb.doc('maintenance/maint-draft').get());
+    await assertFails(anonDb.collection('maintenance').get());
+
+    // Support cannot create/update/delete; Editor can create draft & publish; Admin can delete
+    await assertFails(
+      supportDb.doc('maintenance/maint-support').set({
+        id: 'maint-support',
+        title: 'Unauthorized',
+        slug: 'unauthorized',
+        category: 'Property Maintenance',
+        recordType: 'service',
+        description: 'Should be rejected.',
+        imageUrl: '',
+        imageStoragePath: '',
+        status: 'draft',
+        published: false,
+        displayOrder: 1,
+        createdAt: serverTs(),
+        updatedAt: serverTs(),
+        publishedAt: null,
+      })
+    );
+
+    await assertSucceeds(
+      editorDb.doc('maintenance/maint-new').set({
+        id: 'maint-new',
+        title: 'Solar Streetlight Servicing',
+        slug: 'solar-streetlight-servicing',
+        category: 'Water & Utility Care',
+        recordType: 'service',
+        summary: 'Battery & fixture check.',
+        description: 'Bi-annual servicing of avenue solar streetlights.',
+        imageUrl: '',
+        imageStoragePath: '',
+        status: 'draft',
+        published: false,
+        displayOrder: 3,
+        effectiveDate: 'June 2026',
+        contactPhone: '',
+        contactEmail: '',
+        createdAt: serverTs(),
+        updatedAt: serverTs(),
+        publishedAt: null,
+      })
+    );
+
+    // Status vs published mismatch fails
+    await assertFails(
+      editorDb.doc('maintenance/maint-bad').set({
+        id: 'maint-bad',
+        title: 'Mismatch Item',
+        slug: 'mismatch-item',
+        category: 'Property Maintenance',
+        recordType: 'service',
+        description: 'Published flag disagrees with draft status.',
+        imageUrl: '',
+        imageStoragePath: '',
+        status: 'draft',
+        published: true,
+        displayOrder: 1,
+        createdAt: serverTs(),
+        updatedAt: serverTs(),
+        publishedAt: null,
+      })
+    );
+
+    // Editor cannot delete; Admin can delete
+    await assertFails(editorDb.doc('maintenance/maint-draft').delete());
+    await assertSucceeds(adminDb.doc('maintenance/maint-draft').delete());
+  });
 });

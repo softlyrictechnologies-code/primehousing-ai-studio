@@ -53,8 +53,8 @@ export function PropertyDetailsPage() {
       setLoading(true);
       try {
         const [data, list] = await Promise.all([
-          getPropertyById(id),
-          getPublishedProperties().catch(() => [] as Property[]),
+          getPropertyById(id, { includeResalePlots: true }),
+          getPublishedProperties({ includeResalePlots: true }).catch(() => [] as Property[]),
         ]);
         if (active) {
           setProperty(data);

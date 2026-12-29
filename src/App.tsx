@@ -11,12 +11,14 @@ import { ProjectDetailsPage } from './pages/public/ProjectDetailsPage';
 import { SubmitLandPage } from './pages/public/SubmitLandPage';
 import { AboutPage } from './pages/public/AboutPage';
 import { ContactPage } from './pages/public/ContactPage';
+import { MaintenancePage } from './pages/public/MaintenancePage';
 import { NotFoundPage } from './pages/public/NotFoundPage';
 import { AdminLoginPage } from './pages/admin/AdminLoginPage';
 import { AdminDashboardPage } from './pages/admin/AdminDashboardPage';
 import { AdminSubmissionsPage } from './pages/admin/AdminSubmissionsPage';
 import { AdminPropertiesPage } from './pages/admin/AdminPropertiesPage';
 import { AdminProjectsPage } from './pages/admin/AdminProjectsPage';
+import { AdminMaintenancePage } from './pages/admin/AdminMaintenancePage';
 import { AdminEnquiriesPage } from './pages/admin/AdminEnquiriesPage';
 import { AdminLocationsPage } from './pages/admin/AdminLocationsPage';
 import { AdminContentPage } from './pages/admin/AdminContentPage';
@@ -46,6 +48,7 @@ export default function App() {
             <Route path="/projects/:slug" element={<ProjectDetailsPage />} />
             <Route path="/submit-land" element={<SubmitLandPage />} />
             <Route path="/about" element={<AboutPage />} />
+            <Route path="/maintenance" element={<MaintenancePage />} />
             <Route path="/contact" element={<ContactPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Route>
@@ -66,6 +69,7 @@ export default function App() {
             <Route path="submissions" element={<AdminSubmissionsPage />} />
             <Route path="properties" element={<AdminPropertiesPage />} />
             <Route path="projects" element={<AdminProjectsPage />} />
+            <Route path="maintenance" element={<AdminMaintenancePage />} />
             <Route path="enquiries" element={<AdminEnquiriesPage />} />
             <Route path="locations" element={<AdminLocationsPage />} />
             <Route path="content" element={<AdminContentPage />} />
