@@ -1,10 +1,6 @@
 import { collection, doc, getDoc, getDocs, query, where } from 'firebase/firestore';
 import { db } from '../firebase';
 import { formatFirebaseError } from './firebaseUtils';
-import {
-  DEFAULT_SITE_MAINTENANCE_CONFIG,
-  normalizeSiteMaintenanceConfig,
-} from './maintenanceService';
 
 const SITE_SETTINGS_COLLECTION = 'siteSettings';
 const WEBSITE_CONTENT_COLLECTION = 'websiteContent';
@@ -30,7 +26,6 @@ export const EMPTY_WEBSITE_CONTENT = {
   officeHours: 'Mon – Sat: 9:00 AM – 7:00 PM',
   popularLocationNames: [],
   featuredPropertyIds: [],
-  siteMaintenance: { ...DEFAULT_SITE_MAINTENANCE_CONFIG },
 };
 
 export const DEFAULT_PROPERTY_CATEGORIES = [
@@ -393,7 +388,6 @@ export async function getPublicSiteContent() {
       popularLocationNames: popularLocations,
       featuredPropertyIds: featuredIds,
       propertyCategories,
-      siteMaintenance: normalizeSiteMaintenanceConfig(main.siteMaintenance || site.siteMaintenance),
       testimonials: Array.isArray(main.testimonials) && main.testimonials.length > 0
         ? main.testimonials.filter((t) => t && t.approved !== false && t.name && t.quote)
         : Array.isArray(site.testimonials) && site.testimonials.length > 0

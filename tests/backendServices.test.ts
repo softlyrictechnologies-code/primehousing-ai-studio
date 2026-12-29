@@ -249,6 +249,11 @@ vi.mock('firebase/firestore', () => {
 
   const serverTimestamp = () => SERVER_TIMESTAMP;
 
+  const onSnapshot = (docRef: any, onNext: (snap: any) => void) => {
+    onNext(makeSnap(docRef.path, state.docs.get(docRef.path)));
+    return () => undefined;
+  };
+
   return {
     collection,
     doc,
@@ -263,6 +268,7 @@ vi.mock('firebase/firestore', () => {
     updateDoc,
     deleteDoc,
     serverTimestamp,
+    onSnapshot,
   };
 });
 
@@ -321,7 +327,6 @@ import { createSellerSubmission } from '../src/services/sellerService.js';
 import { createSellerSubmission as reexportedCreateSellerSubmission } from '../src/services/submissionService.js';
 import {
   deleteStorageFile,
-  uploadMaintenanceImage,
   uploadProjectAsset,
   uploadPropertyImage,
   uploadSellerSubmissionImage,
@@ -394,21 +399,18 @@ import {
 } from '../src/admin/services/adminUserService.js';
 import { getAdminDashboardStats } from '../src/admin/services/adminDashboardService.js';
 import {
-  getMaintenanceCategories,
-  getPublishedMaintenanceRecords,
-  getSiteMaintenanceConfig,
-  slugifyMaintenanceTitle,
+  getPublicMaintenanceStatus,
+  parseMaintenanceMode,
+  subscribePublicMaintenanceStatus,
 } from '../src/services/maintenanceService.js';
 import {
-  deleteMaintenanceAdmin,
-  getAllMaintenanceAdmin,
-  publishSiteDisplayModeAdmin,
-  saveMaintenanceAdmin,
-  saveMaintenanceCategoriesAdmin,
-  saveSiteMaintenanceDraftAdmin,
-  updateMaintenanceOrderAdmin,
-  updateMaintenanceStatusAdmin,
+  getAdminMaintenanceConfig,
+  publishMaintenanceModeAdmin,
+  saveMaintenanceDraftAdmin,
 } from '../src/admin/services/adminMaintenanceService.js';
+import { renderToStaticMarkup } from 'react-dom/server';
+import React from 'react';
+import { MaintenancePage } from '../src/components/MaintenancePage';
 import {
   formatArea,
   formatCurrency,
@@ -1104,179 +1106,77 @@ describe('Backend & Firebase Service Audit Suite', () => {
       expect(dashboard.stats.pendingSubmissions).toBe(1);
       expect(dashboard.stats.usersCount).toBe(1);
     });
-  });
 
-  describe('Maintenance Management public & admin workflow vs firestore.rules', () => {
-    it('enforces draft privacy, image upload & replacement cleanup, publish/unpublish lifecycle, ordering, and categories', async () => {
-      state.mockAuth.currentUser = {
-        uid: 'admin-1',
-        email: 'admin@primehousing.co.in',
-        displayName: 'Operations Admin',
-      };
+    it('manages Maintenance Mode draft, publish, cross-session verification, fail-closed errors, and pure UI restrictions', async () => {
+      // 1. Default OFF when websiteContent/main has no maintenanceMode
+      const initial = await getPublicMaintenanceStatus();
+      expect(initial.enabled).toBe(false);
+      expect(initial.draftEnabled).toBe(false);
 
-      // 1. Upload maintenance image via Firebase Storage helper
-      const initialImgFile = { name: 'road-care.jpg', type: 'image/jpeg', size: 2048 } as unknown as File;
-      const uploaded = await uploadMaintenanceImage(initialImgFile, 'maint_road_upkeep');
-      expect(uploaded.storagePath).toContain('maintenance/maint_road_upkeep/');
-      expect(uploaded.downloadUrl).toContain('firebasestorage.googleapis.com');
+      // 2. Saving draft does NOT activate maintenance mode on the public website
+      const draftSaved = await saveMaintenanceDraftAdmin(true);
+      expect(draftSaved.draftEnabled).toBe(true);
+      expect(draftSaved.enabled).toBe(false);
+      expect((await getPublicMaintenanceStatus()).enabled).toBe(false);
 
-      // Fallback to properties/maintenance_* when maintenance/ upload is unauthorized on older rules
-      state.hooks.storageUnauthorizedPaths.add('maintenance/');
-      const fallbackUpload = await uploadMaintenanceImage(initialImgFile, 'maint_fallback');
-      expect(fallbackUpload.storagePath).toContain('properties/maintenance_maint_fallback/');
-      state.hooks.storageUnauthorizedPaths.clear();
+      // 3. Publishing ON updates websiteContent/main and triggers live public visibility
+      const publishedOn = await publishMaintenanceModeAdmin(true);
+      expect(publishedOn.enabled).toBe(true);
+      expect(publishedOn.draftEnabled).toBe(true);
+      expect(publishedOn.publishedAt).toBeTruthy();
 
-      // 2. Create draft maintenance record -> must stay excluded from public queries
-      const draft = await saveMaintenanceAdmin({
-        id: 'maint_road_upkeep',
-        title: 'Internal Tar Road & Drainage Cleaning',
-        category: 'Layout & Road Upkeep',
-        recordType: 'service',
-        summary: 'Scheduled monsoon drainage clearing and road sweeping across Phase 1.',
-        description: 'Routine inspection and clearing of stormwater drains, street curbing, and internal avenue sweeping.',
-        imageUrl: uploaded.downloadUrl,
-        imageStoragePath: uploaded.storagePath,
-        status: 'draft',
-        displayOrder: 2,
-        effectiveDate: 'May 2026',
+      const publicStatusOn = await getPublicMaintenanceStatus();
+      expect(publicStatusOn.enabled).toBe(true);
+      expect((await getAdminMaintenanceConfig()).enabled).toBe(true);
+
+      // 4. Subscription delivers live maintenance state cleanly
+      let subscribedEnabled: boolean | null = null;
+      const unsub = subscribePublicMaintenanceStatus((cfg) => {
+        subscribedEnabled = cfg.enabled;
       });
+      expect(subscribedEnabled).toBe(true);
+      unsub();
 
-      expect(draft.status).toBe('draft');
-      expect(draft.published).toBe(false);
-      expect(draft.slug).toBe(slugifyMaintenanceTitle('Internal Tar Road & Drainage Cleaning'));
-      expect(await getPublishedMaintenanceRecords()).toHaveLength(0);
-      expect(await getAllMaintenanceAdmin()).toHaveLength(1);
+      // 5. Publishing OFF restores normal public access
+      const publishedOff = await publishMaintenanceModeAdmin(false);
+      expect(publishedOff.enabled).toBe(false);
+      expect((await getPublicMaintenanceStatus()).enabled).toBe(false);
 
-      // Verify payload keys satisfy firestore.rules isValidMaintenancePayload whitelist
-      const createWrite = state.hooks.lastWrites.find(
-        (w) => w.path === 'maintenance/maint_road_upkeep' && w.op === 'setDoc'
+      // 6. Legacy boolean fallback parsing works cleanly
+      expect(parseMaintenanceMode({ maintenanceModeEnabled: true }).enabled).toBe(true);
+      expect(parseMaintenanceMode(null).enabled).toBe(false);
+
+      // 7. Backend failure throws so PublicLayout shows safe fallback instead of flashing homepage
+      state.hooks.permissionDeniedCollections.add('websiteContent');
+      await expect(getPublicMaintenanceStatus()).rejects.toThrow(
+        'Missing or insufficient permissions on "websiteContent".'
       );
-      expect(createWrite).toBeTruthy();
-      const allowedMaintenanceKeys = [
-        'id', 'title', 'slug', 'category', 'recordType', 'summary', 'description',
-        'imageUrl', 'imageStoragePath', 'status', 'published', 'displayOrder',
-        'effectiveDate', 'contactPhone', 'contactEmail', 'createdAt', 'updatedAt', 'publishedAt',
-      ];
-      for (const k of Object.keys(createWrite!.data)) {
-        expect(allowedMaintenanceKeys).toContain(k);
-      }
+      state.hooks.permissionDeniedCollections.delete('websiteContent');
 
-      // 3. Edit draft & replace image -> cleans up previous storage object and preserves createdAt
-      const nextImgFile = { name: 'road-care-v2.webp', type: 'image/webp', size: 3000 } as unknown as File;
-      const uploadedV2 = await uploadMaintenanceImage(nextImgFile, 'maint_road_upkeep');
-      const editedDraft = await saveMaintenanceAdmin(
-        {
-          id: 'maint_road_upkeep',
-          title: 'Internal Tar Road & Drainage Care',
-          category: 'Layout & Road Upkeep',
-          recordType: 'service',
-          description: 'Updated scope including culvert inspection and weekly sweeping.',
-          imageUrl: uploadedV2.downloadUrl,
-          imageStoragePath: uploadedV2.storagePath,
-          status: 'draft',
-          displayOrder: 2,
-        },
-        draft
+      // 8. MaintenancePage renders pure white minimal screen with zero forbidden UI elements
+      const html = renderToStaticMarkup(React.createElement(MaintenancePage, { updateTitle: false }));
+      expect(html).toContain('bg-white');
+      expect(html).toContain('Offline for maintenance');
+      expect(html).toContain('This website is currently undergoing scheduled maintenance.');
+      expect(html).toContain('Please check back later.');
+      expect(html).toContain('<svg');
+      expect(html).not.toContain('<nav');
+      expect(html).not.toContain('<footer');
+      expect(html).not.toContain('<form');
+      expect(html).not.toContain('<button');
+      expect(html).not.toContain('<a ');
+      expect(html).not.toContain('90424');
+      expect(html).not.toContain('senthilprimehousing');
+
+      // 9. Verify PublicLayout starts in 'checking' gate state and does not mount Outlet before verification
+      const publicLayoutSource = fs.readFileSync(
+        path.join(ROOT_DIR, 'src', 'components', 'PublicLayout.tsx'),
+        'utf8'
       );
-      expect(state.hooks.deletedStoragePaths).toContain(uploaded.storagePath);
-      expect(await getPublishedMaintenanceRecords()).toHaveLength(0);
-
-      // 4. Publish edited record -> visible publicly; create a second published notice with displayOrder 1
-      await updateMaintenanceStatusAdmin(editedDraft, 'published');
-      const notice = await saveMaintenanceAdmin({
-        id: 'maint_water_notice',
-        title: 'Overhead Tank Maintenance Window',
-        category: 'Water & Utility Care',
-        recordType: 'notice',
-        description: 'Water supply will pause between 10 AM and 1 PM on Sunday for tank sanitization.',
-        status: 'published',
-        displayOrder: 1,
-        effectiveDate: '15 May 2026',
-      });
-
-      const publishedList = await getPublishedMaintenanceRecords();
-      expect(publishedList).toHaveLength(2);
-      expect(publishedList[0].id).toBe(notice.id); // displayOrder 1 first
-      expect(publishedList[1].id).toBe('maint_road_upkeep'); // displayOrder 2 second
-
-      // 5. Reorder & verify sorted order flips
-      await updateMaintenanceOrderAdmin([
-        { id: 'maint_road_upkeep', displayOrder: 1 },
-        { id: 'maint_water_notice', displayOrder: 2 },
-      ]);
-      const reordered = await getPublishedMaintenanceRecords();
-      expect(reordered[0].id).toBe('maint_road_upkeep');
-      expect(reordered[1].id).toBe('maint_water_notice');
-
-      // 6. Unpublish removes record from public listing while preserving it in Admin
-      await updateMaintenanceStatusAdmin(reordered[0], 'unpublished');
-      const afterUnpublish = await getPublishedMaintenanceRecords();
-      expect(afterUnpublish.map((r) => r.id)).toEqual(['maint_water_notice']);
-      expect(await getAllMaintenanceAdmin()).toHaveLength(2);
-
-      // 7. Admin dashboard stats include maintenance counts
-      const statsSnapshot = await getAdminDashboardStats();
-      expect(statsSnapshot.stats.totalMaintenance).toBe(2);
-      expect(statsSnapshot.stats.publishedMaintenance).toBe(1);
-
-      // 8. Categories management persists cleanly
-      const savedCats = await saveMaintenanceCategoriesAdmin([
-        'Layout & Road Upkeep',
-        'Avenue Tree Maintenance',
-      ]);
-      expect(savedCats).toEqual(['Layout & Road Upkeep', 'Avenue Tree Maintenance']);
-      const fetchedCats = await getMaintenanceCategories();
-      expect(fetchedCats).toContain('Avenue Tree Maintenance');
-
-      // 9. Delete removes document and cleans up associated storage image
-      await deleteMaintenanceAdmin(editedDraft);
-      expect(state.docs.has('maintenance/maint_road_upkeep')).toBe(false);
-      expect(state.hooks.deletedStoragePaths).toContain(uploadedV2.storagePath);
-
-      // 10. Site-wide Main Website vs Maintenance Page toggle preserves draft privacy until published
-      const initialSiteMode = await getSiteMaintenanceConfig();
-      expect(initialSiteMode.activeMode).toBe('main');
-
-      const draftedScreen = await saveSiteMaintenanceDraftAdmin(
-        {
-          draftHeadline: 'Portal Upgrade In Progress',
-          draftMessage: 'Updating Chengalpattu layout maps until 5 PM.',
-          draftExpectedResume: '5:00 PM IST',
-          draftImageUrl: uploaded.downloadUrl,
-          draftImageStoragePath: uploaded.storagePath,
-          draftShowEnquiry: true,
-        },
-        initialSiteMode
-      );
-      expect(draftedScreen.activeMode).toBe('main');
-      expect(draftedScreen.hasUnpublishedChanges).toBe(true);
-      expect((await getPublicSiteContent()).siteMaintenance?.activeMode).toBe('main');
-      expect((await getPublicSiteContent()).siteMaintenance?.publishedHeadline).not.toBe(
-        'Portal Upgrade In Progress'
-      );
-
-      // Publishing Maintenance Page switches public website to 'maintenance' with approved copy
-      const publishedMaintenanceMode = await publishSiteDisplayModeAdmin(
-        'maintenance',
-        draftedScreen,
-        draftedScreen
-      );
-      expect(publishedMaintenanceMode.activeMode).toBe('maintenance');
-      expect(publishedMaintenanceMode.hasUnpublishedChanges).toBe(false);
-      const publicAfterMaintenance = await getPublicSiteContent();
-      expect(publicAfterMaintenance.siteMaintenance?.activeMode).toBe('maintenance');
-      expect(publicAfterMaintenance.siteMaintenance?.publishedHeadline).toBe(
-        'Portal Upgrade In Progress'
-      );
-
-      // Publishing Main Website switches public website back to normal live site
-      const publishedMainMode = await publishSiteDisplayModeAdmin(
-        'main',
-        publishedMaintenanceMode,
-        publishedMaintenanceMode
-      );
-      expect(publishedMainMode.activeMode).toBe('main');
-      expect((await getPublicSiteContent()).siteMaintenance?.activeMode).toBe('main');
+      expect(publicLayoutSource).toContain("useState<PublicGateStatus>('checking')");
+      expect(publicLayoutSource).toContain("if (gateStatus === 'checking')");
+      expect(publicLayoutSource).toContain("if (gateStatus === 'maintenance')");
+      expect(publicLayoutSource).toContain("if (gateStatus === 'error')");
     });
   });
 });

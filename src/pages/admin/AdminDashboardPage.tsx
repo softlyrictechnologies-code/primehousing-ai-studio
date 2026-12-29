@@ -74,8 +74,6 @@ export function AdminDashboardPage() {
     { label: 'Rejected Submissions', value: stats.rejectedSubmissions, tone: 'text-[#B91C1C]' },
     { label: 'New Buyer Enquiries', value: stats.newEnquiries, tone: 'text-[#0C2D6B]' },
     { label: 'Closed Enquiries', value: stats.closedEnquiries, tone: 'text-[#4B5563]' },
-    { label: 'Maintenance Records', value: stats.totalMaintenance ?? 0, tone: 'text-[#1F2937]' },
-    { label: 'Published Maintenance', value: stats.publishedMaintenance ?? 0, tone: 'text-[#0F766E]' },
   ];
 
   return (
@@ -116,12 +114,6 @@ export function AdminDashboardPage() {
             className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-[#1F2937] bg-white border border-[#E7E0D8] hover:bg-[#FFF8F1] rounded-lg transition-colors"
           >
             <span>Manage Enquiries</span>
-          </Link>
-          <Link
-            to="/admin/maintenance"
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-[#1F2937] bg-white border border-[#E7E0D8] hover:bg-[#FFF8F1] rounded-lg transition-colors"
-          >
-            <span>Maintenance Management</span>
           </Link>
         </div>
       </div>

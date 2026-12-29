@@ -109,14 +109,6 @@ service firebase.storage {
       allow delete: if isEditorOrAbove();
     }
 
-    // Maintenance service & announcement images (public direct asset get; staff-only listing; editor/admin valid image write & delete)
-    match /maintenance/{recordId}/{fileName} {
-      allow get: if true;
-      allow list: if isStaff();
-      allow create, update: if isEditorOrAbove() && isValidImage();
-      allow delete: if isEditorOrAbove();
-    }
-
     // Landowner submission images (public valid-image create-only when new; staff read; editor+ update; admin/super_admin delete)
     match /sellerSubmissions/{submissionId}/{fileName} {
       allow read: if isStaff();

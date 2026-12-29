@@ -15,8 +15,6 @@ interface EnquiryFormProps {
   project?: Project;
   source?: string;
   showCategorySelect?: boolean;
-  defaultCategory?: string;
-  initialMessage?: string;
   onCancel?: () => void;
 }
 
@@ -24,7 +22,6 @@ const ENQUIRY_CATEGORIES = [
   'Plot / Property Purchase',
   'Site Visit Request',
   'Documentation & Approval Check',
-  'Maintenance & Layout Support',
   'Investment / Joint Venture',
   'General Advisory',
 ] as const;
@@ -38,17 +35,13 @@ export function EnquiryForm({
   project,
   source = 'website',
   showCategorySelect = false,
-  defaultCategory,
-  initialMessage = '',
   onCancel,
 }: EnquiryFormProps) {
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
-  const [enquiryCategory, setEnquiryCategory] = useState<string>(
-    defaultCategory || ENQUIRY_CATEGORIES[0]
-  );
-  const [message, setMessage] = useState(initialMessage);
+  const [enquiryCategory, setEnquiryCategory] = useState<string>(ENQUIRY_CATEGORIES[0]);
+  const [message, setMessage] = useState('');
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<FieldKey, string>>>({});
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);

@@ -23,12 +23,12 @@ const LOGO_URL =
 const NAV_ITEMS = [
   { to: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true },
   { to: '/admin/projects', label: 'Project Management', icon: FolderKanban, end: false },
-  { to: '/admin/maintenance', label: 'Maintenance Management', icon: Wrench, end: false },
   { to: '/admin/submissions', label: 'Submissions', icon: ClipboardCheck, end: false },
   { to: '/admin/properties', label: 'Properties', icon: Building2, end: false },
   { to: '/admin/enquiries', label: 'Buyer Enquiries', icon: MessageSquare, end: false },
   { to: '/admin/locations', label: 'Locations & Categories', icon: MapPin, end: false },
   { to: '/admin/content', label: 'Website Content', icon: FileEdit, end: false },
+  { to: '/admin/maintenance', label: 'Maintenance Mode', icon: Wrench, end: false },
   { to: '/admin/data-cleanup', label: 'Data Cleanup', icon: Database, end: false },
 ];
 

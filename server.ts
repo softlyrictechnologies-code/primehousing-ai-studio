@@ -48,17 +48,17 @@ const EXACT_FRONTEND_ROUTES = new Set([
   '/properties',
   '/submit-land',
   '/about',
-  '/maintenance',
   '/contact',
   '/admin',
   '/admin/login',
   '/admin/submissions',
   '/admin/properties',
   '/admin/projects',
-  '/admin/maintenance',
   '/admin/enquiries',
   '/admin/locations',
   '/admin/content',
+  '/admin/maintenance',
+  '/admin/data-cleanup',
 ]);
 
 function normalizeRoutePath(reqPath: string): string {

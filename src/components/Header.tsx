@@ -166,10 +166,6 @@ export function Header({ publishedProjects, contactPhone, onEnquireNow }: Header
               )}
             </div>
 
-            <NavLink to="/maintenance" className={navLinkClass}>
-              Maintenance
-            </NavLink>
-
             <NavLink to="/contact" className={navLinkClass}>
               Contact
             </NavLink>

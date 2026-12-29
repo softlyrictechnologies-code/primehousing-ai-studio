@@ -187,10 +187,6 @@ export function MobileNavigation({
             )}
           </div>
 
-          <NavLink to="/maintenance" onClick={onClose} className={navClass}>
-            Maintenance
-          </NavLink>
-
           <NavLink to="/contact" onClick={onClose} className={navClass}>
             Contact
           </NavLink>

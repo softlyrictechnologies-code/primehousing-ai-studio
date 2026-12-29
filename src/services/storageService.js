@@ -188,54 +188,6 @@ export async function uploadProjectAsset(
   }
 }
 
-/**
- * Uploads a maintenance image to maintenance/{recordId}/...
- * Falls back to properties/maintenance_{recordId}/... if storage rules deny maintenance/*
- * @param {File} file
- * @param {string} [recordId]
- * @param {(pct: number) => void} [onProgress]
- * @returns {Promise<{ downloadUrl: string, storagePath: string }>}
- */
-export async function uploadMaintenanceImage(
-  file,
-  recordId = 'general',
-  onProgress = () => {}
-) {
-  const check = validateStorageFile(file);
-  if (!check.valid) {
-    throw new Error(check.error);
-  }
-
-  const safeRecordId = cleanFileName(recordId || 'general');
-  const safeFileName = cleanFileName(file.name || 'maintenance_image');
-  const timestamp = Date.now();
-  const primaryPath = `maintenance/${safeRecordId}/${timestamp}_${safeFileName}`;
-
-  try {
-    return await uploadToFirebaseStorage(
-      file,
-      primaryPath,
-      onProgress,
-      { maintenanceId: safeRecordId },
-      true
-    );
-  } catch (err) {
-    const code = /** @type {any} */ (err)?.code || '';
-    const msg = String(/** @type {any} */ (err)?.message || '').toLowerCase();
-    if (code === 'storage/unauthorized' || msg.includes('unauthorized') || msg.includes('permission')) {
-      const fallbackPath = `properties/maintenance_${safeRecordId}/${timestamp}_${safeFileName}`;
-      return uploadToFirebaseStorage(
-        file,
-        fallbackPath,
-        onProgress,
-        { maintenanceId: safeRecordId },
-        true
-      );
-    }
-    throw err;
-  }
-}
-
 export async function deleteStorageFile(storagePathOrUrl) {
   if (!storagePathOrUrl) return;
   if (storagePathOrUrl.startsWith('/assets/')) return;
