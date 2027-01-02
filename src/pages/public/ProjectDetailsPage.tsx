@@ -65,7 +65,7 @@ export function ProjectDetailsPage() {
   if (!project) {
     return (
       <div className="max-w-xl mx-auto px-4 py-20 text-center">
-        <h1 className="font-display text-3xl font-medium text-[#0C2D6B] mb-3">
+        <h1 className="font-display text-3xl font-semibold text-[#0C2D6B] mb-3">
           {loadError ? 'Unable to Load Project' : 'Project Not Available'}
         </h1>
         <p className="text-sm text-[#4B5563] mb-6">

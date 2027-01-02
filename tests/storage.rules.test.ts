@@ -303,4 +303,65 @@ describe('Firebase Storage Security Rules', () => {
       )
     );
   });
+
+  it('enforces heroBanners Storage uploads, reads, deletes, and fallback heroBanner_ property assets', async () => {
+    const anonStorage = testEnv.unauthenticatedContext().storage();
+    const userStorage = testEnv.authenticatedContext('regular-user').storage();
+    const supportStorage = testEnv.authenticatedContext('support-uid').storage();
+    const editorStorage = testEnv.authenticatedContext('editor-uid').storage();
+    const adminStorage = testEnv.authenticatedContext('admin-uid').storage();
+    const disabledStorage = testEnv
+      .authenticatedContext('disabled-uid', { admin: true, role: 'admin' })
+      .storage();
+
+    // Editor & admin can upload valid desktop/mobile banner images to heroBanners/
+    await assertSucceeds(
+      Promise.resolve(
+        editorStorage
+          .ref('heroBanners/banner_1/desktop_1.webp')
+          .put(makeBytes(128), { contentType: 'image/webp' })
+      )
+    );
+    await assertSucceeds(
+      Promise.resolve(
+        adminStorage
+          .ref('properties/heroBanner_banner_1/desktop_2.png')
+          .put(makeBytes(128), { contentType: 'image/png' })
+      )
+    );
+
+    // Public can fetch direct download URL; directory list restricted to staff
+    await assertSucceeds(anonStorage.ref('heroBanners/banner_1/desktop_1.webp').getDownloadURL());
+    await assertFails(anonStorage.ref('heroBanners/banner_1').listAll());
+    await assertSucceeds(supportStorage.ref('heroBanners/banner_1').listAll());
+
+    // Unauthorized, regular user, support, and disabled admin cannot upload/delete heroBanners
+    await assertFails(
+      Promise.resolve(
+        anonStorage.ref('heroBanners/banner_1/hack.jpg').put(makeBytes(64), { contentType: 'image/jpeg' })
+      )
+    );
+    await assertFails(
+      Promise.resolve(
+        userStorage.ref('heroBanners/banner_1/hack.jpg').put(makeBytes(64), { contentType: 'image/jpeg' })
+      )
+    );
+    await assertFails(
+      Promise.resolve(
+        supportStorage.ref('heroBanners/banner_1/support.jpg').put(makeBytes(64), { contentType: 'image/jpeg' })
+      )
+    );
+    await assertFails(
+      Promise.resolve(
+        disabledStorage.ref('heroBanners/banner_1/disabled.jpg').put(makeBytes(64), { contentType: 'image/jpeg' })
+      )
+    );
+    await assertFails(
+      Promise.resolve(
+        adminStorage.ref('heroBanners/banner_1/huge.jpg').put(makeBytes(5 * 1024 * 1024 + 1), { contentType: 'image/jpeg' })
+      )
+    );
+    await assertFails(supportStorage.ref('heroBanners/banner_1/desktop_1.webp').delete());
+    await assertSucceeds(editorStorage.ref('heroBanners/banner_1/desktop_1.webp').delete());
+  });
 });

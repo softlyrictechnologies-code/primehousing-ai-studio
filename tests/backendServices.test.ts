@@ -66,6 +66,8 @@ vi.mock('../src/firebase', () => ({
   db: { __mockDb: true },
   auth: state.mockAuth,
   storage: { __mockStorage: true },
+  FIREBASE_PROJECT_ID: 'prime-housing-72330',
+  FIRESTORE_DATABASE_ID: '(default)',
 }));
 
 vi.mock('firebase/firestore', () => {
@@ -249,6 +251,26 @@ vi.mock('firebase/firestore', () => {
 
   const serverTimestamp = () => SERVER_TIMESTAMP;
 
+  const writeBatch = () => {
+    const ops: Array<() => Promise<void>> = [];
+    return {
+      update: (docRef: any, data: Record<string, unknown>) => {
+        ops.push(() => updateDoc(docRef, data));
+      },
+      set: (docRef: any, data: Record<string, unknown>, options?: { merge?: boolean }) => {
+        ops.push(() => setDoc(docRef, data, options));
+      },
+      delete: (docRef: any) => {
+        ops.push(() => deleteDoc(docRef));
+      },
+      commit: async () => {
+        for (const op of ops) {
+          await op();
+        }
+      },
+    };
+  };
+
   const onSnapshot = (docRef: any, onNext: (snap: any) => void) => {
     onNext(makeSnap(docRef.path, state.docs.get(docRef.path)));
     return () => undefined;
@@ -267,6 +289,7 @@ vi.mock('firebase/firestore', () => {
     setDoc,
     updateDoc,
     deleteDoc,
+    writeBatch,
     serverTimestamp,
     onSnapshot,
   };
@@ -327,6 +350,7 @@ import { createSellerSubmission } from '../src/services/sellerService.js';
 import { createSellerSubmission as reexportedCreateSellerSubmission } from '../src/services/submissionService.js';
 import {
   deleteStorageFile,
+  uploadHeroBannerImage,
   uploadProjectAsset,
   uploadPropertyImage,
   uploadSellerSubmissionImage,
@@ -408,6 +432,14 @@ import {
   publishMaintenanceModeAdmin,
   saveMaintenanceDraftAdmin,
 } from '../src/admin/services/adminMaintenanceService.js';
+import { getPublicHeroBanners } from '../src/services/heroBannerService';
+import {
+  createHeroBannerAdmin,
+  deleteHeroBannerAdmin,
+  getAdminHeroBanners,
+  reorderHeroBannersAdmin,
+  updateHeroBannerAdmin,
+} from '../src/admin/services/adminHeroBannerService';
 import { renderToStaticMarkup } from 'react-dom/server';
 import React from 'react';
 import { MaintenancePage } from '../src/components/MaintenancePage';
@@ -672,7 +704,7 @@ describe('Backend & Firebase Service Audit Suite', () => {
   });
 
   describe('Storage service & User profile service', () => {
-    it('validates image/PDF files, falls back on unauthorized project upload, and deletes decoded URLs', async () => {
+    it('validates image/PDF files, falls back on unauthorized project/hero uploads silently, and deletes decoded URLs', async () => {
       const goodJpg = { name: 'a.jpg', type: 'image/jpeg', size: 1024 } as unknown as File;
       const bigJpg = { name: 'big.jpg', type: 'image/jpeg', size: 6 * 1024 * 1024 } as unknown as File;
       const badTxt = { name: 'note.txt', type: 'text/plain', size: 100 } as unknown as File;
@@ -684,15 +716,32 @@ describe('Backend & Firebase Service Audit Suite', () => {
       expect(validateProjectAssetFile(goodPdf, 'pdf').valid).toBe(true);
       expect(validateProjectAssetFile(goodPdf, 'document').valid).toBe(true);
 
+      // Public seller upload works without admin login, while admin uploads require signed-in user
+      state.mockAuth.currentUser = null;
+      const sellerUpload = await uploadSellerSubmissionImage(goodJpg, 'sub-1');
+      expect(sellerUpload.storagePath).toContain('sellerSubmissions/sub-1/');
+      await expect(uploadHeroBannerImage(goodJpg, 'banner_1', 'desktop')).rejects.toThrow(
+        'Administrator session is not active'
+      );
+
+      state.mockAuth.currentUser = { uid: 'admin-1', email: 'admin@primehousing.co.in' };
       const propUpload = await uploadPropertyImage(goodJpg, 'prop-1');
       expect(propUpload.storagePath).toContain('properties/prop-1/');
 
-      const sellerUpload = await uploadSellerSubmissionImage(goodJpg, 'sub-1');
-      expect(sellerUpload.storagePath).toContain('sellerSubmissions/sub-1/');
+      const errSpy = vi.mocked(console.error);
+      errSpy.mockClear();
 
       state.hooks.storageUnauthorizedPaths.add('projects/');
       const projFallback = await uploadProjectAsset(goodPdf, 'thangaraj-city', 'documents', 'pdf');
       expect(projFallback.storagePath).toContain('properties/project_thangaraj-city/');
+
+      const bannerPrimary = await uploadHeroBannerImage(goodJpg, 'banner_1', 'desktop');
+      expect(bannerPrimary.storagePath).toContain('heroBanners/banner_1/desktop_');
+
+      state.hooks.storageUnauthorizedPaths.add('heroBanners/');
+      const bannerFallback = await uploadHeroBannerImage(goodJpg, 'banner_1', 'desktop');
+      expect(bannerFallback.storagePath).toContain('properties/heroBanner_banner_1/desktop_');
+      expect(errSpy).not.toHaveBeenCalled();
 
       await deleteStorageFile('/assets/local.png');
       await deleteStorageFile('properties/missing-object/1.jpg');
@@ -1177,6 +1226,171 @@ describe('Backend & Firebase Service Audit Suite', () => {
       expect(publicLayoutSource).toContain("if (gateStatus === 'checking')");
       expect(publicLayoutSource).toContain("if (gateStatus === 'maintenance')");
       expect(publicLayoutSource).toContain("if (gateStatus === 'error')");
+    });
+
+    it('manages heroBanners admin CRUD, session enforcement, permission-denied fallback, and public visibility isolation', async () => {
+      // 1. Unauthenticated admin calls must fail cleanly before querying Firestore
+      state.mockAuth.currentUser = null;
+      await expect(getAdminHeroBanners()).rejects.toThrow('Administrator session is not active');
+      await expect(
+        createHeroBannerAdmin({
+          title: 'Unauthorized Attempt',
+          altText: '',
+          desktopImageUrl: 'https://firebasestorage.googleapis.com/v0/b/demo/o/b.jpg?alt=media',
+          desktopStoragePath: 'heroBanners/u/d.jpg',
+          mobileImageUrl: '',
+          mobileStoragePath: '',
+          redirectUrl: '',
+          displayOrder: 0,
+          enabled: true,
+          status: 'published',
+          startDate: '',
+          endDate: '',
+        })
+      ).rejects.toThrow('Administrator session is not active');
+
+      // 2. Signed-in admin creates published & draft banners directly in heroBanners
+      state.mockAuth.currentUser = { uid: 'admin-1', email: 'admin@primehousing.co.in' };
+
+      const liveBanner = await createHeroBannerAdmin({
+        title: 'Thangaraj City Launch',
+        altText: 'Launch plots in Chengalpattu',
+        desktopImageUrl: 'https://firebasestorage.googleapis.com/v0/b/demo/o/live.webp?alt=media',
+        desktopStoragePath: 'heroBanners/b1/desktop.webp',
+        mobileImageUrl: '',
+        mobileStoragePath: '',
+        redirectUrl: '/projects/thangaraj-city',
+        displayOrder: 0,
+        enabled: true,
+        status: 'published',
+        startDate: '',
+        endDate: '',
+      });
+      expect(liveBanner.id).toBeTruthy();
+      expect(state.docs.get(`heroBanners/${liveBanner.id}`)?.status).toBe('published');
+
+      const draftBanner = await createHeroBannerAdmin({
+        title: 'Upcoming Festive Draft',
+        altText: 'Draft banner',
+        desktopImageUrl: 'https://firebasestorage.googleapis.com/v0/b/demo/o/draft.webp?alt=media',
+        desktopStoragePath: 'heroBanners/b2/desktop.webp',
+        mobileImageUrl: '',
+        mobileStoragePath: '',
+        redirectUrl: '/properties',
+        displayOrder: 1,
+        enabled: true,
+        status: 'draft',
+        startDate: '',
+        endDate: '',
+      });
+
+      const disabledBanner = await createHeroBannerAdmin({
+        title: 'Disabled Promo',
+        altText: 'Disabled',
+        desktopImageUrl: 'https://firebasestorage.googleapis.com/v0/b/demo/o/dis.webp?alt=media',
+        desktopStoragePath: 'heroBanners/b3/desktop.webp',
+        mobileImageUrl: '',
+        mobileStoragePath: '',
+        redirectUrl: '',
+        displayOrder: 2,
+        enabled: false,
+        status: 'published',
+        startDate: '',
+        endDate: '',
+      });
+
+      // Public query returns ONLY published & enabled banners
+      const publicList = await getPublicHeroBanners();
+      expect(publicList.map((b) => b.id)).toEqual([liveBanner.id]);
+
+      // Admin query sees all 3 banners
+      const adminList = await getAdminHeroBanners();
+      expect(adminList).toHaveLength(3);
+
+      // Update + reorder + delete
+      const updated = await updateHeroBannerAdmin(
+        draftBanner.id,
+        {
+          ...draftBanner,
+          title: 'Promoted To Live',
+          status: 'published',
+          enabled: true,
+        },
+        draftBanner
+      );
+      expect(updated.status).toBe('published');
+
+      await reorderHeroBannersAdmin([updated, liveBanner, disabledBanner]);
+      expect(state.docs.get(`heroBanners/${updated.id}`)?.displayOrder).toBe(0);
+      expect(state.docs.get(`heroBanners/${liveBanner.id}`)?.displayOrder).toBe(1);
+
+      await deleteHeroBannerAdmin(disabledBanner);
+      expect(state.docs.has(`heroBanners/${disabledBanner.id}`)).toBe(false);
+      expect(state.hooks.deletedStoragePaths).toContain('heroBanners/b3/desktop.webp');
+
+      // 3. When undeployed live rules deny heroBanners, fallback isolates drafts & stays excluded from Properties
+      state.hooks.permissionDeniedCollections.add('heroBanners');
+
+      const fallbackDraft = await createHeroBannerAdmin({
+        title: 'Fallback Draft Banner',
+        altText: 'Draft',
+        desktopImageUrl: 'https://firebasestorage.googleapis.com/v0/b/demo/o/fb-draft.webp?alt=media',
+        desktopStoragePath: 'properties/heroBanner_fb1/desktop.webp',
+        mobileImageUrl: '',
+        mobileStoragePath: '',
+        redirectUrl: '',
+        displayOrder: 0,
+        enabled: true,
+        status: 'draft',
+        startDate: '',
+        endDate: '',
+      });
+      const fbDraftDoc = state.docs.get(`properties/heroBanner_${fallbackDraft.id}`);
+      expect(fbDraftDoc?.entityType).toBe('hero_banner');
+      expect(fbDraftDoc?.published).toBe(false);
+
+      const fallbackLive = await createHeroBannerAdmin({
+        title: 'Fallback Live Banner',
+        altText: 'Live',
+        desktopImageUrl: 'https://firebasestorage.googleapis.com/v0/b/demo/o/fb-live.webp?alt=media',
+        desktopStoragePath: 'properties/heroBanner_fb2/desktop.webp',
+        mobileImageUrl: '',
+        mobileStoragePath: '',
+        redirectUrl: '/projects/thangaraj-city',
+        displayOrder: 1,
+        enabled: true,
+        status: 'published',
+        startDate: '',
+        endDate: '',
+      });
+      expect(state.docs.get(`properties/heroBanner_${fallbackLive.id}`)?.published).toBe(true);
+
+      // Public homepage receives ONLY the live fallback banner, never drafts
+      const fallbackPublic = await getPublicHeroBanners();
+      expect(fallbackPublic.map((b) => b.id)).toEqual([fallbackLive.id]);
+
+      // Property listings and admin property lists NEVER include hero_banner fallback docs
+      expect(
+        (await getPublishedProperties()).some((p) => p.id.includes(fallbackLive.id))
+      ).toBe(false);
+      expect(
+        (await getAllPropertiesAdmin()).some((p) => p.id.includes(fallbackLive.id))
+      ).toBe(false);
+
+      // Reorder & delete work transparently in fallback mode
+      await reorderHeroBannersAdmin([fallbackLive, fallbackDraft]);
+      expect(
+        (state.docs.get(`properties/heroBanner_${fallbackLive.id}`)?.bannerData as any)?.displayOrder
+      ).toBe(0);
+
+      await deleteHeroBannerAdmin(fallbackDraft);
+      expect(state.docs.has(`properties/heroBanner_${fallbackDraft.id}`)).toBe(false);
+
+      // 4. When both heroBanners and properties fail with permission-denied, clear error message surfaces
+      state.hooks.permissionDeniedCollections.add('properties');
+      await expect(getAdminHeroBanners()).rejects.toThrow(
+        'Missing or insufficient permissions on "heroBanners".'
+      );
     });
   });
 });

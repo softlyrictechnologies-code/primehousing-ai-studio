@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ChevronRight } from 'lucide-react';
+import { FadeUp } from './home/ScrollMotion';
 
 interface EyebrowProps {
   children: ReactNode;
@@ -120,6 +121,7 @@ interface CtaBannerProps {
   primaryLabel?: string;
   secondaryTo?: string;
   secondaryLabel?: string;
+  enableScrollAnimations?: boolean;
 }
 
 export function CtaBanner({
@@ -130,12 +132,13 @@ export function CtaBanner({
   primaryLabel = 'Sell Your Plots',
   secondaryTo = '/contact',
   secondaryLabel = 'Contact Our Team',
+  enableScrollAnimations = false,
 }: CtaBannerProps) {
   return (
     <section className="full-width-section on-dark bg-[#0C2D6B] text-white">
       <div className="page-container py-16 lg:py-20">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          <div className="lg:col-span-8">
+          <FadeUp disabled={!enableScrollAnimations} duration={600} className="lg:col-span-8">
             <Eyebrow dark>{eyebrow}</Eyebrow>
             <h2 className="mt-2.5 font-display text-3xl sm:text-4xl font-medium tracking-tight text-white text-balance">
               {title}
@@ -143,22 +146,27 @@ export function CtaBanner({
             <p className="mt-3 text-sm sm:text-base text-[#E2E8F0] leading-relaxed max-w-2xl">
               {description}
             </p>
-          </div>
+          </FadeUp>
 
-          <div className="lg:col-span-4 flex flex-wrap lg:justify-end items-center gap-3.5 shrink-0">
+          <FadeUp
+            disabled={!enableScrollAnimations}
+            delay={120}
+            duration={550}
+            className="lg:col-span-4 flex flex-wrap lg:justify-end items-center gap-3.5 shrink-0"
+          >
             <Link
               to={primaryTo}
-              className="inline-flex items-center justify-center px-6 py-3 text-sm font-semibold text-[#1F2937] bg-[#F47C1C] hover:bg-[#DF6B0E] active:scale-[0.98] rounded-lg transition-all whitespace-nowrap"
+              className="inline-flex items-center justify-center px-6 py-3 text-sm font-semibold text-[#1F2937] bg-[#F47C1C] hover:bg-[#DF6B0E] active:scale-[0.98] rounded-lg transition-all duration-200 whitespace-nowrap"
             >
               {primaryLabel}
             </Link>
             <Link
               to={secondaryTo}
-              className="inline-flex items-center justify-center px-6 py-3 text-sm font-semibold text-white border border-white/35 hover:bg-white/10 active:scale-[0.98] rounded-lg transition-all whitespace-nowrap"
+              className="inline-flex items-center justify-center px-6 py-3 text-sm font-semibold text-white border border-white/35 hover:bg-white/10 active:scale-[0.98] rounded-lg transition-all duration-200 whitespace-nowrap"
             >
               {secondaryLabel}
             </Link>
-          </div>
+          </FadeUp>
         </div>
       </div>
     </section>

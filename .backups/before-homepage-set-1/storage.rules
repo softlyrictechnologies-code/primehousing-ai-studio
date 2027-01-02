@@ -1,0 +1,125 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    function normalizeRole(raw) {
+      return raw is string ? raw.lower() : '';
+    }
+
+    function rankOfRole(role) {
+      return role in ['super_admin', 'super-admin'] ? 4 :
+        role == 'admin' ? 3 :
+        role == 'editor' ? 2 :
+        role == 'support' ? 1 : 0;
+    }
+
+    function claimRank() {
+      let signedIn = request.auth != null;
+      let role = signedIn ? normalizeRole(request.auth.token.get('role', '')) : '';
+      return !signedIn ? 0 : (
+        (request.auth.token.get('superAdmin', false) == true || role in ['super_admin', 'super-admin']) ? 4 :
+        (request.auth.token.get('admin', false) == true || role == 'admin') ? 3 :
+        rankOfRole(role)
+      );
+    }
+
+    function docRank() {
+      let uid = request.auth != null ? request.auth.uid : '__none__';
+      let path = /databases/(default)/documents/admins/$(uid);
+      let hasDoc = request.auth != null && firestore.exists(path);
+      let rawRole = hasDoc ? firestore.get(path).data.get('role', '') : '';
+      let role = normalizeRole(rawRole);
+      return !hasDoc ? 0 : (role == '' ? 3 : rankOfRole(role));
+    }
+
+    function isAdminDocValid(uid) {
+      let path = /databases/(default)/documents/admins/$(uid);
+      let hasDoc = firestore.exists(path);
+      let data = hasDoc ? firestore.get(path).data : {};
+      let docUid = data.get('uid', uid);
+      let docEmail = data.get('email', '');
+      let tokenEmail = request.auth != null ? request.auth.token.get('email', '') : '';
+      return !hasDoc || (
+        data.get('active', true) != false
+        && docUid == uid
+        && (docEmail == '' || tokenEmail == '' || docEmail.lower() == tokenEmail.lower())
+      );
+    }
+
+    function roleRank() {
+      let signedIn = request.auth != null;
+      let uid = signedIn ? request.auth.uid : '__none__';
+      let path = /databases/(default)/documents/admins/$(uid);
+      let hasDoc = signedIn && firestore.exists(path);
+      let docValid = signedIn && isAdminDocValid(uid);
+      let cRank = signedIn && docValid ? claimRank() : 0;
+      let dRank = signedIn && docValid ? docRank() : 0;
+      let conflict = hasDoc && cRank > 0 && dRank != cRank;
+      return (!docValid || conflict) ? 0 : (cRank > dRank ? cRank : dRank);
+    }
+
+    function isAdminOrSuperAdmin() {
+      return roleRank() >= 3;
+    }
+
+    function isEditorOrAbove() {
+      return roleRank() >= 2;
+    }
+
+    function isStaff() {
+      return roleRank() >= 1;
+    }
+
+    function isValidImage() {
+      return request.resource != null
+        && request.resource.contentType is string
+        && request.resource.contentType.matches('^image/(jpeg|png|webp)$')
+        && request.resource.size > 0
+        && request.resource.size <= 5 * 1024 * 1024;
+    }
+
+    function isValidPdf() {
+      return request.resource != null
+        && request.resource.contentType == 'application/pdf'
+        && request.resource.size > 0
+        && request.resource.size <= 15 * 1024 * 1024;
+    }
+
+    // Optional static brand logo reference
+    match /logo.png {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // Property images & fallback project assets (public direct asset get; staff-only folder listing; editor/admin write & delete)
+    match /properties/{propertyId}/{fileName} {
+      allow get: if true;
+      allow list: if isStaff();
+      allow create, update: if isEditorOrAbove()
+        && (isValidImage() || (propertyId.matches('^project_.*') && isValidPdf()));
+      allow delete: if isEditorOrAbove();
+    }
+
+    // Project images & PDF documents (public direct asset get; staff-only folder listing; editor/admin write & delete)
+    match /projects/{projectId}/{folderCategory}/{fileName} {
+      allow get: if true;
+      allow list: if isStaff();
+      allow create, update: if isEditorOrAbove()
+        && (isValidImage() || isValidPdf());
+      allow delete: if isEditorOrAbove();
+    }
+
+    // Landowner submission images (public valid-image create-only when new; staff read; editor+ update; admin/super_admin delete)
+    match /sellerSubmissions/{submissionId}/{fileName} {
+      allow read: if isStaff();
+      allow create: if (resource == null || isEditorOrAbove()) && isValidImage();
+      allow update: if isEditorOrAbove() && isValidImage();
+      allow delete: if isAdminOrSuperAdmin();
+    }
+
+    // Deny all unsupported paths by default
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

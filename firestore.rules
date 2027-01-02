@@ -33,7 +33,7 @@ service cloud.firestore {
       let hasDoc = request.auth != null && exists(path);
       let rawRole = hasDoc ? get(path).data.get('role', '') : '';
       let role = normalizeRole(rawRole);
-      return !hasDoc ? 0 : (role == '' ? 3 : rankOfRole(role));
+      return !hasDoc ? 0 : rankOfRole(role);
     }
 
     function isAdminDocValid(uid) {
@@ -45,8 +45,8 @@ service cloud.firestore {
       let tokenEmail = request.auth != null ? request.auth.token.get('email', '') : '';
       return !hasDoc || (
         data.get('active', true) != false
-        && docUid == uid
-        && (docEmail == '' || tokenEmail == '' || docEmail.lower() == tokenEmail.lower())
+        && (!(docUid is string) || docUid == '' || docUid == uid)
+        && (!(docEmail is string) || docEmail == '' || !(tokenEmail is string) || tokenEmail == '' || docEmail.lower() == tokenEmail.lower())
       );
     }
 
@@ -78,12 +78,47 @@ service cloud.firestore {
       return roleRank() >= 1;
     }
 
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
     function isValidTenDigitPhone(phone) {
       return phone is string && phone.matches('^[0-9]{10}$');
     }
 
     function isValidOptionalString(data, field, maxLen) {
       return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isValidHeroBannerData(data) {
+      return data.keys().hasAll([
+          'title', 'desktopImageUrl', 'displayOrder', 'enabled', 'status'
+        ])
+        && data.keys().hasOnly([
+          'title', 'altText', 'desktopImageUrl', 'desktopStoragePath',
+          'mobileImageUrl', 'mobileStoragePath', 'redirectUrl',
+          'displayOrder', 'enabled', 'status', 'startDate', 'endDate',
+          'createdAt', 'updatedAt', 'createdBy', 'updatedBy'
+        ])
+        && data.title is string
+        && data.title.size() > 0
+        && data.title.size() <= 120
+        && isValidOptionalString(data, 'altText', 240)
+        && data.desktopImageUrl is string
+        && data.desktopImageUrl.size() > 0
+        && data.desktopImageUrl.size() <= 1000
+        && isValidOptionalString(data, 'desktopStoragePath', 400)
+        && isValidOptionalString(data, 'mobileImageUrl', 1000)
+        && isValidOptionalString(data, 'mobileStoragePath', 400)
+        && isValidOptionalString(data, 'redirectUrl', 1000)
+        && data.displayOrder is number
+        && data.displayOrder >= 0
+        && data.enabled is bool
+        && data.status in ['draft', 'published']
+        && isValidOptionalString(data, 'startDate', 20)
+        && isValidOptionalString(data, 'endDate', 20)
+        && isValidOptionalString(data, 'createdBy', 254)
+        && isValidOptionalString(data, 'updatedBy', 254);
     }
 
     function isValidOptionalEmail(data, field) {
@@ -133,7 +168,6 @@ service cloud.firestore {
       );
     }
 
-    // Public website & hero section CMS documents (read-only for visitors, editor+ write, admin+ delete)
     match /websiteContent/{docId} {
       allow get: if docId in ['site', 'main'] || (resource != null && resource.data.get('published', false) == true) || isStaff();
       allow list: if (resource != null && resource.data.get('published', false) == true) || isStaff();
@@ -155,14 +189,12 @@ service cloud.firestore {
       allow delete: if isAdminOrSuperAdmin();
     }
 
-    // Real estate property listings (public read only when published == true)
     match /properties/{propertyId} {
       allow read: if (resource != null && resource.data.get('published', false) == true) || isStaff();
       allow create, update: if isEditorOrAbove();
       allow delete: if isAdminOrSuperAdmin();
     }
 
-    // Dynamic real estate projects (respects super_admin_only & custom_roles lock settings)
     match /projects/{projectId} {
       allow read: if (resource != null && (resource.data.get('status', '') == 'published' || resource.data.get('published', false) == true)) || isStaff();
       allow create: if isEditorOrAbove()
@@ -172,21 +204,34 @@ service cloud.firestore {
       allow delete: if resource != null && isAdminOrSuperAdmin() && canStaffModifyProject(resource.data);
     }
 
-    // Approved locations (public read only when active == true)
     match /locations/{locationId} {
       allow read: if (resource != null && resource.data.get('active', false) == true) || isStaff();
       allow create, update: if isEditorOrAbove();
       allow delete: if isAdminOrSuperAdmin();
     }
 
-    // Market insights (public read only when published == true)
     match /insights/{insightId} {
       allow read: if (resource != null && resource.data.get('published', false) == true) || isStaff();
       allow create, update: if isEditorOrAbove();
       allow delete: if isAdminOrSuperAdmin();
     }
 
-    // Public buyer & project enquiries (strict schema CREATE only for visitors; staff read/update; admin delete)
+    match /heroBanners/{bannerId} {
+      allow read: if true;
+      allow create: if isEditorOrAbove()
+        && isValidId(bannerId)
+        && isValidHeroBannerData(request.resource.data)
+        && (!('createdAt' in request.resource.data) || request.resource.data.createdAt == request.time)
+        && (!('updatedAt' in request.resource.data) || request.resource.data.updatedAt == request.time);
+      allow update: if isEditorOrAbove()
+        && isValidId(bannerId)
+        && resource != null
+        && isValidHeroBannerData(request.resource.data)
+        && (!('createdAt' in resource.data) || request.resource.data.createdAt == resource.data.createdAt)
+        && (!('updatedAt' in request.resource.data) || request.resource.data.updatedAt == request.time);
+      allow delete: if isEditorOrAbove() && isValidId(bannerId);
+    }
+
     match /inquiries/{inquiryId} {
       allow create: if request.resource.data.keys().hasOnly([
           'name', 'phone', 'email', 'address', 'message',
@@ -226,7 +271,6 @@ service cloud.firestore {
       allow delete: if isAdminOrSuperAdmin();
     }
 
-    // Public contact messages (strict schema CREATE only for visitors; staff read/update; admin delete)
     match /contactMessages/{messageId} {
       allow create: if request.resource.data.keys().hasOnly([
           'name', 'email', 'phone', 'subject', 'message', 'status', 'source', 'createdAt'
@@ -253,7 +297,6 @@ service cloud.firestore {
       allow delete: if isAdminOrSuperAdmin();
     }
 
-    // Public landowner property submissions (strict schema CREATE only for visitors; staff read/update; admin delete)
     match /sellerSubmissions/{submissionId} {
       allow create: if request.resource.data.keys().hasOnly([
           'title', 'sellerName', 'sellerPhone', 'sellerEmail', 'location', 'districtTownVillage',
@@ -316,39 +359,12 @@ service cloud.firestore {
       allow delete: if isAdminOrSuperAdmin();
     }
 
-    // Staff & admin registry (strictly super_admin managed; unique UID binding & normalized email checks)
     match /admins/{uid} {
-      allow get: if isSignedIn() && (request.auth.uid == uid || isStaff());
-      allow list: if isStaff();
-      allow create: if isSuperAdmin()
-        && request.resource.data.keys().hasOnly([
-          'uid', 'email', 'name', 'role', 'active', 'createdAt', 'updatedAt'
-        ])
-        && request.resource.data.get('uid', uid) == uid
-        && (!('email' in request.resource.data) || request.resource.data.email == '' || (
-          isValidOptionalEmail(request.resource.data, 'email')
-          && request.resource.data.email == request.resource.data.email.lower()
-        ))
-        && isValidOptionalString(request.resource.data, 'name', 120)
-        && request.resource.data.role in ['super_admin', 'admin', 'editor', 'support']
-        && request.resource.data.get('active', true) is bool;
-      allow update: if isSuperAdmin()
-        && resource != null
-        && request.resource.data.keys().hasOnly([
-          'uid', 'email', 'name', 'role', 'active', 'createdAt', 'updatedAt'
-        ])
-        && request.resource.data.get('uid', uid) == uid
-        && (!('email' in request.resource.data) || request.resource.data.email == '' || (
-          isValidOptionalEmail(request.resource.data, 'email')
-          && request.resource.data.email == request.resource.data.email.lower()
-        ))
-        && isValidOptionalString(request.resource.data, 'name', 120)
-        && request.resource.data.role in ['super_admin', 'admin', 'editor', 'support']
-        && request.resource.data.get('active', true) is bool;
-      allow delete: if isSuperAdmin() && uid != request.auth.uid;
+      allow get: if isSignedIn() && request.auth.uid == uid;
+      allow list: if false;
+      allow write: if false;
     }
 
-    // Authenticated user profiles (owners cannot elevate roles or write disallowed keys)
     match /users/{uid} {
       allow read: if isSignedIn() && (request.auth.uid == uid || isStaff());
       allow create: if isSignedIn() && request.auth.uid == uid
@@ -375,7 +391,6 @@ service cloud.firestore {
       allow delete: if isSuperAdmin();
     }
 
-    // Immutable admin audit trail
     match /adminLogs/{logId} {
       allow read: if isStaff();
       allow create: if isStaff()
@@ -395,7 +410,6 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
-    // Deny all other paths by default
     match /{document=**} {
       allow read, write: if false;
     }

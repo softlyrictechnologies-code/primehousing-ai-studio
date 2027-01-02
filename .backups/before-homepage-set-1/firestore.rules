@@ -1,0 +1,403 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function normalizeRole(raw) {
+      return raw is string ? raw.lower() : '';
+    }
+
+    function rankOfRole(role) {
+      return role in ['super_admin', 'super-admin'] ? 4 :
+        role == 'admin' ? 3 :
+        role == 'editor' ? 2 :
+        role == 'support' ? 1 : 0;
+    }
+
+    function claimRank() {
+      let signedIn = request.auth != null;
+      let role = signedIn ? normalizeRole(request.auth.token.get('role', '')) : '';
+      return !signedIn ? 0 : (
+        (request.auth.token.get('superAdmin', false) == true || role in ['super_admin', 'super-admin']) ? 4 :
+        (request.auth.token.get('admin', false) == true || role == 'admin') ? 3 :
+        rankOfRole(role)
+      );
+    }
+
+    function docRank() {
+      let uid = request.auth != null ? request.auth.uid : '__none__';
+      let path = /databases/$(database)/documents/admins/$(uid);
+      let hasDoc = request.auth != null && exists(path);
+      let rawRole = hasDoc ? get(path).data.get('role', '') : '';
+      let role = normalizeRole(rawRole);
+      return !hasDoc ? 0 : (role == '' ? 3 : rankOfRole(role));
+    }
+
+    function isAdminDocValid(uid) {
+      let path = /databases/$(database)/documents/admins/$(uid);
+      let hasDoc = exists(path);
+      let data = hasDoc ? get(path).data : {};
+      let docUid = data.get('uid', uid);
+      let docEmail = data.get('email', '');
+      let tokenEmail = request.auth != null ? request.auth.token.get('email', '') : '';
+      return !hasDoc || (
+        data.get('active', true) != false
+        && docUid == uid
+        && (docEmail == '' || tokenEmail == '' || docEmail.lower() == tokenEmail.lower())
+      );
+    }
+
+    function roleRank() {
+      let signedIn = request.auth != null;
+      let uid = signedIn ? request.auth.uid : '__none__';
+      let path = /databases/$(database)/documents/admins/$(uid);
+      let hasDoc = signedIn && exists(path);
+      let docValid = signedIn && isAdminDocValid(uid);
+      let cRank = signedIn && docValid ? claimRank() : 0;
+      let dRank = signedIn && docValid ? docRank() : 0;
+      let conflict = hasDoc && cRank > 0 && dRank != cRank;
+      return (!docValid || conflict) ? 0 : (cRank > dRank ? cRank : dRank);
+    }
+
+    function isSuperAdmin() {
+      return roleRank() >= 4;
+    }
+
+    function isAdminOrSuperAdmin() {
+      return roleRank() >= 3;
+    }
+
+    function isEditorOrAbove() {
+      return roleRank() >= 2;
+    }
+
+    function isStaff() {
+      return roleRank() >= 1;
+    }
+
+    function isValidTenDigitPhone(phone) {
+      return phone is string && phone.matches('^[0-9]{10}$');
+    }
+
+    function isValidOptionalString(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isValidOptionalEmail(data, field) {
+      return !(field in data) || (
+        data[field] is string
+        && data[field].size() <= 254
+        && (
+          data[field] == '' || (
+            data[field].matches('^[A-Za-z0-9.!#$%&\'*+/=?^_`{|}~-]+@[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)*\\.[A-Za-z]{2,}$')
+            && !data[field].matches('.*\\.\\..*')
+            && !data[field].matches('^\\..*|.*\\.@.*|.*@\\..*|.*\\.$')
+            && !data[field].matches('.*@-.*|.*-@.*|.*-\\..*|.*\\.-.*')
+          )
+        )
+      );
+    }
+
+    function isValidInquiryStatus(status) {
+      return status in ['new', 'contacted', 'follow-up required', 'closed'];
+    }
+
+    function isValidSubmissionStatus(status) {
+      return status in ['pending', 'clarification_requested', 'approved', 'rejected'];
+    }
+
+    function isProjectLockedToSuperAdmin(projData) {
+      let perms = projData.get('editPermissions', {});
+      return perms is map && perms.get('accessMode', '') == 'super_admin_only';
+    }
+
+    function canStaffModifyProject(projData) {
+      let rank = roleRank();
+      let perms = projData.get('editPermissions', {});
+      let isMap = perms is map;
+      let accessMode = isMap ? perms.get('accessMode', 'all_admins') : 'all_admins';
+      let allowed = isMap ? perms.get('allowedRoles', []) : [];
+      return rank >= 4 || (
+        rank >= 2
+        && accessMode != 'super_admin_only'
+        && (
+          accessMode != 'custom_roles'
+          || (
+            allowed is list
+            && ((rank >= 3 && 'admin' in allowed) || ('editor' in allowed))
+          )
+        )
+      );
+    }
+
+    // Public website & hero section CMS documents (read-only for visitors, editor+ write, admin+ delete)
+    match /websiteContent/{docId} {
+      allow get: if docId in ['site', 'main'] || (resource != null && resource.data.get('published', false) == true) || isStaff();
+      allow list: if (resource != null && resource.data.get('published', false) == true) || isStaff();
+      allow create, update: if isEditorOrAbove();
+      allow delete: if isAdminOrSuperAdmin();
+    }
+
+    match /siteSettings/{docId} {
+      allow get: if docId == 'main' || (resource != null && resource.data.get('published', false) == true) || isStaff();
+      allow list: if isStaff();
+      allow create, update: if isEditorOrAbove();
+      allow delete: if isAdminOrSuperAdmin();
+    }
+
+    match /settings/{docId} {
+      allow get: if docId == 'content' || isStaff();
+      allow list: if isStaff();
+      allow create, update: if isEditorOrAbove();
+      allow delete: if isAdminOrSuperAdmin();
+    }
+
+    // Real estate property listings (public read only when published == true)
+    match /properties/{propertyId} {
+      allow read: if (resource != null && resource.data.get('published', false) == true) || isStaff();
+      allow create, update: if isEditorOrAbove();
+      allow delete: if isAdminOrSuperAdmin();
+    }
+
+    // Dynamic real estate projects (respects super_admin_only & custom_roles lock settings)
+    match /projects/{projectId} {
+      allow read: if (resource != null && (resource.data.get('status', '') == 'published' || resource.data.get('published', false) == true)) || isStaff();
+      allow create: if isEditorOrAbove()
+        && (!isProjectLockedToSuperAdmin(request.resource.data) || isSuperAdmin());
+      allow update: if resource != null && canStaffModifyProject(resource.data)
+        && (!isProjectLockedToSuperAdmin(request.resource.data) || isSuperAdmin());
+      allow delete: if resource != null && isAdminOrSuperAdmin() && canStaffModifyProject(resource.data);
+    }
+
+    // Approved locations (public read only when active == true)
+    match /locations/{locationId} {
+      allow read: if (resource != null && resource.data.get('active', false) == true) || isStaff();
+      allow create, update: if isEditorOrAbove();
+      allow delete: if isAdminOrSuperAdmin();
+    }
+
+    // Market insights (public read only when published == true)
+    match /insights/{insightId} {
+      allow read: if (resource != null && resource.data.get('published', false) == true) || isStaff();
+      allow create, update: if isEditorOrAbove();
+      allow delete: if isAdminOrSuperAdmin();
+    }
+
+    // Public buyer & project enquiries (strict schema CREATE only for visitors; staff read/update; admin delete)
+    match /inquiries/{inquiryId} {
+      allow create: if request.resource.data.keys().hasOnly([
+          'name', 'phone', 'email', 'address', 'message',
+          'propertyId', 'propertyTitle', 'projectId', 'projectName', 'projectSlug',
+          'enquiryCategory', 'source', 'status', 'createdAt'
+        ])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 120
+        && isValidTenDigitPhone(request.resource.data.phone)
+        && isValidOptionalEmail(request.resource.data, 'email')
+        && isValidOptionalString(request.resource.data, 'address', 300)
+        && request.resource.data.message is string
+        && request.resource.data.message.size() > 0
+        && request.resource.data.message.size() <= 2000
+        && isValidOptionalString(request.resource.data, 'propertyId', 120)
+        && isValidOptionalString(request.resource.data, 'propertyTitle', 200)
+        && isValidOptionalString(request.resource.data, 'projectId', 120)
+        && isValidOptionalString(request.resource.data, 'projectName', 200)
+        && isValidOptionalString(request.resource.data, 'projectSlug', 160)
+        && isValidOptionalString(request.resource.data, 'enquiryCategory', 120)
+        && isValidOptionalString(request.resource.data, 'source', 80)
+        && (!('projectId' in request.resource.data) || request.resource.data.projectId == '' || request.resource.data.get('projectName', '').size() > 0)
+        && (request.resource.data.get('source', '') != 'project-detail' || (
+          request.resource.data.get('projectName', '').size() > 0
+          && request.resource.data.get('enquiryCategory', '').size() > 0
+        ))
+        && request.resource.data.status == 'new'
+        && request.resource.data.createdAt == request.time;
+      allow read: if isStaff();
+      allow update: if isStaff()
+        && resource != null
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'adminNotes', 'updatedAt'])
+        && isValidInquiryStatus(request.resource.data.status)
+        && isValidOptionalString(request.resource.data, 'adminNotes', 2000)
+        && (!('updatedAt' in request.resource.data.diff(resource.data).affectedKeys()) || request.resource.data.updatedAt == request.time);
+      allow delete: if isAdminOrSuperAdmin();
+    }
+
+    // Public contact messages (strict schema CREATE only for visitors; staff read/update; admin delete)
+    match /contactMessages/{messageId} {
+      allow create: if request.resource.data.keys().hasOnly([
+          'name', 'email', 'phone', 'subject', 'message', 'status', 'source', 'createdAt'
+        ])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 120
+        && isValidTenDigitPhone(request.resource.data.phone)
+        && isValidOptionalEmail(request.resource.data, 'email')
+        && isValidOptionalString(request.resource.data, 'subject', 200)
+        && request.resource.data.message is string
+        && request.resource.data.message.size() > 0
+        && request.resource.data.message.size() <= 2000
+        && isValidOptionalString(request.resource.data, 'source', 80)
+        && request.resource.data.status == 'new'
+        && request.resource.data.createdAt == request.time;
+      allow read: if isStaff();
+      allow update: if isStaff()
+        && resource != null
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'adminNotes', 'updatedAt'])
+        && isValidInquiryStatus(request.resource.data.status)
+        && isValidOptionalString(request.resource.data, 'adminNotes', 2000)
+        && (!('updatedAt' in request.resource.data.diff(resource.data).affectedKeys()) || request.resource.data.updatedAt == request.time);
+      allow delete: if isAdminOrSuperAdmin();
+    }
+
+    // Public landowner property submissions (strict schema CREATE only for visitors; staff read/update; admin delete)
+    match /sellerSubmissions/{submissionId} {
+      allow create: if request.resource.data.keys().hasOnly([
+          'title', 'sellerName', 'sellerPhone', 'sellerEmail', 'location', 'districtTownVillage',
+          'propertyType', 'areaSqFt', 'area', 'areaUnit', 'areaValue', 'expectedPrice',
+          'description', 'roadAccess', 'approvalDetails', 'additionalNotes',
+          'images', 'storagePaths', 'status', 'reviewStatus', 'consentToContact',
+          'sellerId', 'createdAt', 'updatedAt'
+        ])
+        && isValidOptionalString(request.resource.data, 'title', 200)
+        && request.resource.data.sellerName is string
+        && request.resource.data.sellerName.size() > 0
+        && request.resource.data.sellerName.size() <= 120
+        && isValidTenDigitPhone(request.resource.data.sellerPhone)
+        && isValidOptionalEmail(request.resource.data, 'sellerEmail')
+        && request.resource.data.location is string
+        && request.resource.data.location.size() > 0
+        && request.resource.data.location.size() <= 160
+        && request.resource.data.districtTownVillage is string
+        && request.resource.data.districtTownVillage.size() > 0
+        && request.resource.data.districtTownVillage.size() <= 160
+        && request.resource.data.propertyType is string
+        && request.resource.data.propertyType.size() > 0
+        && request.resource.data.propertyType.size() <= 80
+        && request.resource.data.areaSqFt is number
+        && request.resource.data.areaSqFt > 0
+        && isValidOptionalString(request.resource.data, 'area', 80)
+        && isValidOptionalString(request.resource.data, 'areaUnit', 40)
+        && request.resource.data.areaValue is number
+        && request.resource.data.areaValue > 0
+        && request.resource.data.expectedPrice is number
+        && request.resource.data.expectedPrice > 0
+        && request.resource.data.description is string
+        && request.resource.data.description.size() > 0
+        && request.resource.data.description.size() <= 2000
+        && isValidOptionalString(request.resource.data, 'roadAccess', 160)
+        && isValidOptionalString(request.resource.data, 'approvalDetails', 200)
+        && isValidOptionalString(request.resource.data, 'additionalNotes', 1000)
+        && request.resource.data.images is list
+        && request.resource.data.images.size() <= 10
+        && request.resource.data.storagePaths is list
+        && request.resource.data.storagePaths.size() <= 10
+        && request.resource.data.status == 'pending'
+        && request.resource.data.reviewStatus == 'pending'
+        && request.resource.data.consentToContact == true
+        && (!('sellerId' in request.resource.data) || (isSignedIn() && request.resource.data.sellerId == request.auth.uid))
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+      allow read: if isStaff();
+      allow update: if isStaff()
+        && resource != null
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'status', 'reviewStatus', 'adminNotes', 'reviewedAt', 'updatedAt', 'convertedPropertyId'
+        ])
+        && (!('status' in request.resource.data.diff(resource.data).affectedKeys()) || isValidSubmissionStatus(request.resource.data.status))
+        && (!('reviewStatus' in request.resource.data.diff(resource.data).affectedKeys()) || isValidSubmissionStatus(request.resource.data.reviewStatus))
+        && isValidOptionalString(request.resource.data, 'adminNotes', 2000)
+        && isValidOptionalString(request.resource.data, 'convertedPropertyId', 120)
+        && (!('reviewedAt' in request.resource.data.diff(resource.data).affectedKeys()) || request.resource.data.reviewedAt == request.time)
+        && (!('updatedAt' in request.resource.data.diff(resource.data).affectedKeys()) || request.resource.data.updatedAt == request.time);
+      allow delete: if isAdminOrSuperAdmin();
+    }
+
+    // Staff & admin registry (strictly super_admin managed; unique UID binding & normalized email checks)
+    match /admins/{uid} {
+      allow get: if isSignedIn() && (request.auth.uid == uid || isStaff());
+      allow list: if isStaff();
+      allow create: if isSuperAdmin()
+        && request.resource.data.keys().hasOnly([
+          'uid', 'email', 'name', 'role', 'active', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.get('uid', uid) == uid
+        && (!('email' in request.resource.data) || request.resource.data.email == '' || (
+          isValidOptionalEmail(request.resource.data, 'email')
+          && request.resource.data.email == request.resource.data.email.lower()
+        ))
+        && isValidOptionalString(request.resource.data, 'name', 120)
+        && request.resource.data.role in ['super_admin', 'admin', 'editor', 'support']
+        && request.resource.data.get('active', true) is bool;
+      allow update: if isSuperAdmin()
+        && resource != null
+        && request.resource.data.keys().hasOnly([
+          'uid', 'email', 'name', 'role', 'active', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.get('uid', uid) == uid
+        && (!('email' in request.resource.data) || request.resource.data.email == '' || (
+          isValidOptionalEmail(request.resource.data, 'email')
+          && request.resource.data.email == request.resource.data.email.lower()
+        ))
+        && isValidOptionalString(request.resource.data, 'name', 120)
+        && request.resource.data.role in ['super_admin', 'admin', 'editor', 'support']
+        && request.resource.data.get('active', true) is bool;
+      allow delete: if isSuperAdmin() && uid != request.auth.uid;
+    }
+
+    // Authenticated user profiles (owners cannot elevate roles or write disallowed keys)
+    match /users/{uid} {
+      allow read: if isSignedIn() && (request.auth.uid == uid || isStaff());
+      allow create: if isSignedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly([
+          'uid', 'email', 'name', 'phone', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.uid == uid
+        && isValidOptionalString(request.resource.data, 'email', 254)
+        && isValidOptionalString(request.resource.data, 'name', 120)
+        && isValidOptionalString(request.resource.data, 'phone', 30)
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+      allow update: if isSuperAdmin() || (
+        isSignedIn() && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'uid', 'email', 'name', 'phone', 'updatedAt'
+        ])
+        && request.resource.data.uid == uid
+        && isValidOptionalString(request.resource.data, 'email', 254)
+        && isValidOptionalString(request.resource.data, 'name', 120)
+        && isValidOptionalString(request.resource.data, 'phone', 30)
+        && request.resource.data.updatedAt == request.time
+      );
+      allow delete: if isSuperAdmin();
+    }
+
+    // Immutable admin audit trail
+    match /adminLogs/{logId} {
+      allow read: if isStaff();
+      allow create: if isStaff()
+        && request.resource.data.keys().hasOnly([
+          'action', 'target', 'targetId', 'details', 'adminEmail', 'adminUid', 'userId', 'createdAt'
+        ])
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.adminUid == request.auth.uid
+        && request.resource.data.action is string
+        && request.resource.data.action.size() > 0
+        && request.resource.data.action.size() <= 80
+        && isValidOptionalString(request.resource.data, 'target', 80)
+        && isValidOptionalString(request.resource.data, 'targetId', 160)
+        && isValidOptionalString(request.resource.data, 'adminEmail', 254)
+        && (!('details' in request.resource.data) || (request.resource.data.details is map && request.resource.data.details.keys().size() <= 10))
+        && request.resource.data.createdAt == request.time;
+      allow update, delete: if false;
+    }
+
+    // Deny all other paths by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

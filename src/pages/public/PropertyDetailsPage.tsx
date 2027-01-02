@@ -98,7 +98,7 @@ export function PropertyDetailsPage() {
   if (!property) {
     return (
       <div className="max-w-xl mx-auto px-4 py-20 text-center">
-        <h1 className="font-display text-3xl font-medium text-[#0C2D6B] mb-3">
+        <h1 className="font-display text-3xl font-semibold text-[#0C2D6B] mb-3">
           {loadError ? 'Unable to Load Property' : 'Property Not Found'}
         </h1>
         <p className="text-sm text-[#4B5563] mb-6">
@@ -141,7 +141,7 @@ export function PropertyDetailsPage() {
             <div>
               <div className="flex flex-wrap items-center gap-2 mb-3">
                 {property.propertyRef && (
-                  <span className="px-2.5 py-0.5 rounded bg-[#0C2D6B] text-white font-mono text-xs font-medium">
+                  <span className="px-2.5 py-0.5 rounded bg-[#0C2D6B] text-white text-xs font-medium font-mono">
                     {property.propertyRef}
                   </span>
                 )}
@@ -169,7 +169,7 @@ export function PropertyDetailsPage() {
                 {property.approvalDetails && <ApprovalBadge approvalText={property.approvalDetails} />}
               </div>
 
-              <h1 className="font-display text-3xl sm:text-4xl font-medium text-[#0C2D6B] tracking-tight">
+              <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[#0C2D6B] tracking-tight">
                 {property.title}
               </h1>
               <p className="mt-2 flex items-center gap-1.5 text-sm text-[#4B5563]">
@@ -186,7 +186,7 @@ export function PropertyDetailsPage() {
             <div className="flex flex-wrap items-center gap-3.5 shrink-0">
               <div className="text-left lg:text-right mr-1">
                 <p className="text-xs text-[#4B5563] mb-1">Asking Price</p>
-                <p className="inline-flex items-center px-3.5 py-1.5 rounded-lg bg-[#FEF3E9] border border-[#F47C1C]/35 text-2xl sm:text-3xl font-semibold text-[#9A3412] tabular-nums">
+                <p className="inline-flex items-center px-3.5 py-1.5 rounded-lg bg-[#FEF3E9] border border-[#F47C1C]/35 text-2xl sm:text-3xl font-bold text-[#9A3412] tabular-nums">
                   {property.price > 0 ? formatCurrency(property.price) : 'Price on Request'}
                 </p>
                 {perSqFt !== null && (
@@ -327,7 +327,7 @@ export function PropertyDetailsPage() {
           <aside id="enquiry-form" className="lg:col-span-4 lg:sticky lg:top-[112px] space-y-4">
             <div className="bg-white border border-[#E7E0D8] rounded-xl p-6 shadow-sm space-y-4">
               <div>
-                <p className="text-xs font-mono font-medium text-[#0F766E] mb-1">
+                <p className="text-xs font-medium text-[#0F766E] font-mono mb-1">
                   Ref: {property.propertyRef}
                 </p>
                 <h2 className="font-display text-2xl font-medium text-[#0C2D6B]">

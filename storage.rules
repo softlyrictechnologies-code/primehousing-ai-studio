@@ -117,6 +117,14 @@ service firebase.storage {
       allow delete: if isAdminOrSuperAdmin();
     }
 
+    // Homepage hero advertisement banners (public direct asset get; staff-only listing; editor+ valid image write & delete)
+    match /heroBanners/{bannerId}/{fileName} {
+      allow get: if true;
+      allow list: if isStaff();
+      allow create, update: if isEditorOrAbove() && isValidImage();
+      allow delete: if isEditorOrAbove();
+    }
+
     // Deny all unsupported paths by default
     match /{allPaths=**} {
       allow read, write: if false;

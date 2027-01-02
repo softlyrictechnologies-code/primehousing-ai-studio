@@ -57,6 +57,7 @@ const EXACT_FRONTEND_ROUTES = new Set([
   '/admin/enquiries',
   '/admin/locations',
   '/admin/content',
+  '/admin/hero-banners',
   '/admin/maintenance',
   '/admin/data-cleanup',
 ]);

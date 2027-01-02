@@ -34,7 +34,10 @@ export async function getPublishedProperties(options = {}) {
     const q = query(collection(db, PROPERTIES_COLLECTION), where('published', '==', true));
     const snapshot = await getDocs(q);
     const firestoreList = snapshot.docs
-      .filter((docSnap) => docSnap.data()?.entityType !== 'project')
+      .filter((docSnap) => {
+        const entityType = docSnap.data()?.entityType;
+        return entityType !== 'project' && entityType !== 'hero_banner';
+      })
       .map(mapPropertyDoc);
     return mergeWithResalePlots(firestoreList, Boolean(options?.includeResalePlots));
   } catch (error) {
@@ -78,7 +81,8 @@ export async function getPropertyById(id, options = {}) {
   if (!id) return null;
   try {
     const snap = await getDoc(doc(db, PROPERTIES_COLLECTION, id));
-    if (snap.exists() && snap.data()?.entityType !== 'project') {
+    const entityType = snap.data()?.entityType;
+    if (snap.exists() && entityType !== 'project' && entityType !== 'hero_banner') {
       const mapped = mapPropertyDoc(snap);
       if (mapped.published) return mapped;
     }

@@ -15,6 +15,10 @@ import { MaintenancePage } from './MaintenancePage';
 import { Modal } from './Modal';
 import { SocialSidebar } from './SocialSidebar';
 
+export interface PublicLayoutOutletContext {
+  onEnquireNow: () => void;
+}
+
 type PublicGateStatus = 'checking' | 'maintenance' | 'live' | 'error';
 
 export function PublicLayout() {
@@ -139,7 +143,7 @@ export function PublicLayout() {
       />
 
       <main className="flex-1 w-full min-w-0">
-        <Outlet />
+        <Outlet context={{ onEnquireNow: () => setQuickEnquiryOpen(true) } satisfies PublicLayoutOutletContext} />
       </main>
 
       <SocialSidebar contactPhone={content.contactPhone} />

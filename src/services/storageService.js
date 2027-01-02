@@ -77,7 +77,27 @@ export function validateProjectAssetFile(file, kind = 'image') {
   return validateStorageFile(file);
 }
 
-function uploadToFirebaseStorage(file, storagePath, onProgress = () => {}, metadata = {}, skipImageCheck = false) {
+async function ensureAuthenticatedStorageSession() {
+  const maybeAuth = /** @type {any} */ (auth);
+  if (typeof maybeAuth?.authStateReady === 'function') {
+    await maybeAuth.authStateReady();
+  }
+  if (!maybeAuth?.currentUser) {
+    throw new Error('Administrator session is not active. Please sign in again before uploading images.');
+  }
+  if (typeof maybeAuth.currentUser.getIdToken === 'function') {
+    await maybeAuth.currentUser.getIdToken().catch(() => undefined);
+  }
+}
+
+function uploadToFirebaseStorage(
+  file,
+  storagePath,
+  onProgress = () => {},
+  metadata = {},
+  skipImageCheck = false,
+  options = {}
+) {
   if (!skipImageCheck) {
     const check = validateStorageFile(file);
     if (!check.valid) {
@@ -105,7 +125,13 @@ function uploadToFirebaseStorage(file, storagePath, onProgress = () => {}, metad
         }
       },
       (error) => {
-        console.error('[Storage:upload]', error?.code, error?.message);
+        const isExpectedFallbackError =
+          Boolean(options?.suppressUnauthorizedLog) &&
+          (error?.code === 'storage/unauthorized' ||
+            String(error?.message || '').toLowerCase().includes('unauthorized'));
+        if (!isExpectedFallbackError) {
+          console.error('[Storage:upload]', error?.code, error?.message);
+        }
         const err = new Error(error?.message || 'Failed to upload file to Firebase Storage.');
         /** @type {any} */ (err).code = error?.code;
         reject(err);
@@ -124,6 +150,7 @@ function uploadToFirebaseStorage(file, storagePath, onProgress = () => {}, metad
 }
 
 export async function uploadPropertyImage(file, propertyId = 'general', onProgress = () => {}) {
+  await ensureAuthenticatedStorageSession();
   const safeFileName = cleanFileName(file.name);
   const storagePath = `properties/${propertyId}/${Date.now()}_${safeFileName}`;
   return uploadToFirebaseStorage(file, storagePath, onProgress, { propertyId });
@@ -133,6 +160,53 @@ export async function uploadSellerSubmissionImage(file, submissionId = 'temp', o
   const safeFileName = cleanFileName(file.name);
   const storagePath = `sellerSubmissions/${submissionId}/${Date.now()}_${safeFileName}`;
   return uploadToFirebaseStorage(file, storagePath, onProgress, { submissionId });
+}
+
+/**
+ * Uploads a hero banner image to heroBanners/{bannerId}/{variant}_{timestamp}_{filename}
+ * Falls back to properties/heroBanner_{bannerId}/... if live storage.rules deny heroBanners/*
+ * @param {File} file
+ * @param {string} [bannerId]
+ * @param {'desktop'|'mobile'} [variant]
+ * @param {(pct: number) => void} [onProgress]
+ * @returns {Promise<{ downloadUrl: string, storagePath: string }>}
+ */
+export async function uploadHeroBannerImage(
+  file,
+  bannerId = 'new',
+  variant = 'desktop',
+  onProgress = () => {}
+) {
+  await ensureAuthenticatedStorageSession();
+  const check = validateStorageFile(file);
+  if (!check.valid) {
+    throw new Error(check.error);
+  }
+  const safeBannerId = cleanFileName(bannerId || 'new');
+  const safeVariant = variant === 'mobile' ? 'mobile' : 'desktop';
+  const safeFileName = cleanFileName(file.name || 'banner');
+  const timestamp = Date.now();
+  const primaryPath = `heroBanners/${safeBannerId}/${safeVariant}_${timestamp}_${safeFileName}`;
+  const metadata = {
+    bannerId: safeBannerId,
+    variant: safeVariant,
+  };
+
+  try {
+    return await uploadToFirebaseStorage(file, primaryPath, onProgress, metadata, false, {
+      suppressUnauthorizedLog: true,
+    });
+  } catch (err) {
+    const code = /** @type {any} */ (err)?.code || '';
+    const msg = String(/** @type {any} */ (err)?.message || '').toLowerCase();
+    if (code === 'storage/unauthorized' || msg.includes('unauthorized') || msg.includes('permission')) {
+      const fallbackPath = `properties/heroBanner_${safeBannerId}/${safeVariant}_${timestamp}_${safeFileName}`;
+      return uploadToFirebaseStorage(file, fallbackPath, onProgress, metadata, false, {
+        suppressUnauthorizedLog: false,
+      });
+    }
+    throw err;
+  }
 }
 
 /**
@@ -152,6 +226,7 @@ export async function uploadProjectAsset(
   kind = 'image',
   onProgress = () => {}
 ) {
+  await ensureAuthenticatedStorageSession();
   const check = validateProjectAssetFile(file, kind);
   if (!check.valid) {
     throw new Error(check.error);
@@ -169,7 +244,8 @@ export async function uploadProjectAsset(
       primaryPath,
       onProgress,
       { projectId: safeProjectId, folderCategory: safeFolder },
-      true
+      true,
+      { suppressUnauthorizedLog: true }
     );
   } catch (err) {
     const code = /** @type {any} */ (err)?.code || '';
@@ -181,7 +257,8 @@ export async function uploadProjectAsset(
         fallbackPath,
         onProgress,
         { projectId: safeProjectId, folderCategory: safeFolder },
-        true
+        true,
+        { suppressUnauthorizedLog: false }
       );
     }
     throw err;

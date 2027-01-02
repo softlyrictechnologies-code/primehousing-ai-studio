@@ -32,20 +32,32 @@ const firebaseConfig = {
   measurementId: getEnv('VITE_FIREBASE_MEASUREMENT_ID') || 'G-5QC8ZG3WCC',
 };
 
+export const FIREBASE_PROJECT_ID = firebaseConfig.projectId;
+export const FIRESTORE_DATABASE_ID =
+  String(getEnv('VITE_FIRESTORE_DATABASE_ID') || getEnv('VITE_FIREBASE_DATABASE_ID') || '').trim() ||
+  '(default)';
+
 const existingApps = getApps();
 export const app = existingApps.length > 0 ? existingApps[0] : initializeApp(firebaseConfig);
 
 function createFirestoreDb(firebaseApp) {
+  const useNamedDb = FIRESTORE_DATABASE_ID && FIRESTORE_DATABASE_ID !== '(default)';
   if (typeof initializeFirestore === 'function') {
     try {
-      return initializeFirestore(firebaseApp, {
-        experimentalForceLongPolling: true,
-      });
+      return useNamedDb
+        ? initializeFirestore(
+            firebaseApp,
+            { experimentalForceLongPolling: true },
+            FIRESTORE_DATABASE_ID
+          )
+        : initializeFirestore(firebaseApp, {
+            experimentalForceLongPolling: true,
+          });
     } catch {
       // Reuse existing Firestore instance if already initialized
     }
   }
-  return getFirestore(firebaseApp);
+  return useNamedDb ? getFirestore(firebaseApp, FIRESTORE_DATABASE_ID) : getFirestore(firebaseApp);
 }
 
 export const db = createFirestoreDb(app);

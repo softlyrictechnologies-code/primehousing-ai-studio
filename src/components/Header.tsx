@@ -37,13 +37,13 @@ export function Header({ publishedProjects, contactPhone, onEnquireNow }: Header
   return (
     <>
       <header className="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-md border-b border-[#E7E0D8]">
-        <div className="page-container h-[72px] flex items-center justify-between gap-4">
+        <div className="page-container h-[76px] sm:h-[80px] flex items-center justify-between gap-4">
           <Link to="/" className="flex items-center gap-2.5 shrink-0" aria-label={BRAND_NAME}>
             <img
               src={OFFICIAL_LOGO_URL}
               alt={BRAND_NAME}
               referrerPolicy="no-referrer"
-              className="h-11 w-auto object-contain shrink-0"
+              className="h-[52px] sm:h-14 w-auto object-contain shrink-0"
             />
           </Link>
 

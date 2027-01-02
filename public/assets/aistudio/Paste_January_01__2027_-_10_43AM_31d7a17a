@@ -1,0 +1,1046 @@
+# PRIME HOUSING & PROPERTIES — SET 3 ABOUT US PAGE REDESIGN
+
+## 1. Role and Objective
+
+Act as a Senior Full-Stack Developer, UI/UX Designer, React Developer and Firebase Application Architect.
+
+Redesign the existing About Us page of PRIME HOUSING & PROPERTIES into a premium, professional and trustworthy corporate real estate page.
+
+The About Us page must communicate:
+
+- Company identity.
+- Business experience.
+- Company history.
+- Leadership expertise.
+- Vision and mission.
+- Company values.
+- Core business verticals.
+- Working methodology.
+- Plotted developments.
+- Documentation and approval guidance.
+- Customer trust and professional credibility.
+
+Use the supplied About Us page design reference as visual inspiration.
+
+Do not rebuild the entire website.
+
+Inspect the existing application architecture, source code, CMS content and available assets before implementation.
+
+## 2. Mandatory Version Checkpoint and Rollback Protection
+
+Treat this implementation as Set 3, independent of previous homepage enhancements.
+
+Before making changes:
+
+- Inspect the current Git status.
+- Identify and preserve existing user modifications.
+- Create a recoverable checkpoint named `before-about-us-set-3`.
+- Preserve the exact current source-code state.
+- Preserve completed Set 1 and Set 2 implementations.
+- Record all files and components that will be modified.
+- Capture the current About Us page appearance where browser access is available.
+- Create a recoverable source backup if Git is unavailable.
+
+All changes in this prompt must belong to one isolated implementation set.
+
+Undoing Set 3 must restore the exact previous About Us page without affecting the homepage, hero advertisement carousel, admin panel or existing application functionality.
+
+Do not perform destructive Git resets, delete existing database records or automatically deploy to production.
+
+Document separate rollback procedures if any external Firebase changes are necessary.
+
+## 3. Strict Branding and Typography Protection
+
+Retain the existing Prime Housing brand identity.
+
+Do not change:
+
+- Existing font families.
+- Google Fonts imports.
+- Global typography tokens.
+- Existing typography scale.
+- Company logo.
+- Brand color definitions.
+- Existing header design.
+- Existing navigation behavior.
+- Existing footer design.
+
+Reuse the existing brand color tokens.
+
+Reference palette:
+
+- Primary Navy: #0C2D6B
+- Deep Navy: #071A40
+- Orange: #F47C1C
+- Cream: #FFF8F1
+- White: #FFFFFF
+
+Use the actual existing project color definitions as the source of truth.
+
+Do not introduce a new design system or conflicting global styles.
+
+## 4. Final About Us Page Section Order
+
+Arrange the About Us page in the following order:
+
+1. Header and Navigation
+2. About Us Hero
+3. Trust Indicators
+4. Our Story
+5. Our Journey & Milestones
+6. Founder Message
+7. Co-Founder Message
+8. Vision & Mission
+9. Our Core Values
+10. Core Business Verticals
+11. Our Approach
+12. Our Plotted Developments
+13. Approval & Title Due Diligence
+14. Why Choose Prime Housing
+15. Frequently Asked Questions
+16. Final CTA and Contact
+17. Footer
+
+Reuse existing components wherever possible.
+
+Do not duplicate sections.
+
+Our Story and Our Journey may share one visual section on desktop.
+
+Vision, Mission and Core Values may be presented as a coordinated section.
+
+Maintain a compact layout without making the page unnecessarily lengthy.
+
+## 5. About Us Hero Section Redesign
+
+Redesign the existing About Us hero using a premium split-content layout consistent with the homepage branding.
+
+### Desktop Layout
+
+- Left side: Approximately 45% width.
+- Right side: Approximately 55% width.
+- Fixed navy blue background on the left.
+- Professional company-related photograph on the right.
+- Smooth orange curved divider between both sides.
+
+### Left-Side Content
+
+Eyebrow:
+
+ABOUT US
+
+Main heading:
+
+About Prime Housing
+
+Suggested supporting description:
+
+A trusted real estate and land advisory company committed to helping people find the right properties for living, investment and long-term value.
+
+Use existing approved company content wherever available.
+
+Maintain readable text and sufficient contrast.
+
+### Right-Side Image
+
+Use an approved image from the existing company assets, such as:
+
+- Actual company office.
+- Company team photograph.
+- Existing plotted development.
+- Professional company property photograph.
+
+Do not use an advertisement poster as the primary About Us hero image.
+
+Do not create a fictional company office or present AI-generated buildings as actual company premises.
+
+Do not add a duplicate advertisement carousel to the About Us page.
+
+The hero should be shorter than the homepage hero.
+
+Use responsive height based on content and available screen width.
+
+## 6. Trust Indicators Section
+
+Create a compact horizontal trust indicator strip immediately below the About Us hero.
+
+Display the existing company statistics:
+
+- Established Since 2013.
+- 700+ Satisfied Clients.
+- 3 Core Verticals.
+
+Verify these values against existing approved company information.
+
+Reuse existing CMS values or shared data sources.
+
+Design requirements:
+
+- Light cream background.
+- Three equally aligned columns.
+- Orange outline icons.
+- Navy numbers and labels.
+- Subtle vertical dividers.
+- Compact section height.
+- Consistent spacing.
+
+Do not add the homepage property search to the About Us page.
+
+### Counter Animations
+
+Animate verified numeric statistics when the section enters the viewport.
+
+- Keep 2013 static because it is an establishment year.
+- Animate the client count to its approved value.
+- Animate the core vertical count to its approved value.
+- Preserve suffixes such as the plus sign.
+- Animate once per page visit.
+
+Prevent layout shifts and respect reduced-motion preferences.
+
+## 7. Our Story Section
+
+Improve the existing company history and introduction.
+
+Section eyebrow:
+
+OUR STORY
+
+Suggested heading:
+
+From Land Advisory to Trusted Real Estate Partner
+
+Present the existing approved company story, including:
+
+- Company establishment.
+- Business background.
+- Real estate expertise.
+- Growth and development.
+- Customer-focused approach.
+- Existing core business activities.
+
+Use the existing company content as the primary source.
+
+Improve paragraph structure and readability without unnecessarily rewriting approved facts.
+
+Design requirements:
+
+- Clean editorial-style presentation.
+- Navy headings.
+- Orange accent line.
+- Balanced paragraph spacing.
+- White or light cream background.
+- Avoid long, uninterrupted blocks of text.
+
+Do not invent company history or achievements.
+
+## 8. New Section — Our Journey & Milestones
+
+Create a visual company milestone timeline.
+
+Suggested heading:
+
+Our Journey & Key Milestones
+
+Use verified company milestones, such as:
+
+- 2013 — Company Established.
+- Growth in Customer Relationships.
+- Expansion of Core Business Verticals.
+- Plotted Development Achievements.
+
+Use actual milestone dates only when verified information exists.
+
+Do not invent dates, project completion numbers, awards or achievements.
+
+If only the establishment year is available, use undated milestones for the remaining approved achievements.
+
+### Design Requirements
+
+- Vertical timeline with orange connecting line.
+- Consistent milestone icons.
+- Clear milestone headings.
+- Short supporting descriptions.
+- Balanced spacing.
+
+On desktop, display Our Story on the left and the milestone timeline on the right where sufficient space exists.
+
+On mobile, stack Our Story above the timeline.
+
+Animate timeline items sequentially during scrolling.
+
+## 9. Leadership Section — Mandatory Alternating Layout
+
+Create a dedicated leadership section.
+
+Section heading:
+
+Our Leadership
+
+Use the supplied founder-message reference design as layout inspiration.
+
+Do not copy the reference company's branding, photographs, names, designations or written messages.
+
+Do not use small team cards or combine both leaders into one photograph.
+
+Create two individual editorial-style leadership blocks.
+
+## 10. Founder Message
+
+Create a two-column layout.
+
+### Left Column — Photograph
+
+- Original founder photograph.
+- Approximately 40% of the content width.
+- Professional portrait presentation.
+- Consistent image aspect ratio.
+- Subtle rounded corners.
+- Preserve the original photograph.
+
+### Right Column — Content
+
+Approximately 60% of the content width.
+
+Content hierarchy:
+
+1. Orange eyebrow: FOUNDER MESSAGE
+2. Heading: A Word From Our Founder
+3. Decorative orange quotation mark, if an approved quotation exists
+4. Approved founder message
+5. Founder name
+6. Verified designation
+
+Use the actual founder name, designation and photograph from existing approved company data.
+
+Maintain a professional and readable content layout.
+
+Do not fabricate statements attributed to the founder.
+
+## 11. Co-Founder Message
+
+Create a mirrored two-column layout.
+
+### Left Column — Content
+
+Approximately 60% of the content width.
+
+Content hierarchy:
+
+1. Orange eyebrow: CO-FOUNDER MESSAGE
+2. Heading: A Word From Our Co-Founder
+3. Decorative orange quotation mark, if an approved quotation exists
+4. Approved co-founder message
+5. Co-founder name
+6. Verified designation
+
+### Right Column — Photograph
+
+- Original co-founder photograph.
+- Approximately 40% of the content width.
+- Same dimensions and styling as the founder photograph.
+
+### Leadership Design Requirements
+
+- Founder: Image left, content right.
+- Co-founder: Content left, image right.
+- Maintain equal visual importance for both leaders.
+- Maintain consistent image dimensions.
+- Use existing typography.
+- Use navy headings and orange accents.
+- Maintain generous spacing between both profiles.
+- Avoid excessive shadows, borders and decorations.
+
+Do not modify facial features, clothing or identity.
+
+Do not generate artificial leadership portraits.
+
+If the co-founder photograph is unavailable, retain a suitable existing placeholder and report the missing asset.
+
+If approved leadership messages are unavailable, use existing approved biographical content without quotation styling.
+
+Do not publish invented leadership quotations.
+
+### Mobile Layout
+
+Display each photograph first, followed by its corresponding content.
+
+Maintain founder-first and co-founder-second reading order.
+
+### Scroll Animation
+
+Founder block:
+
+- Photograph reveals gently from the left.
+- Content reveals gently from the right.
+
+Co-founder block:
+
+- Content reveals gently from the left.
+- Photograph reveals gently from the right.
+
+Use lightweight animations without causing horizontal overflow.
+
+## 12. Vision & Mission
+
+Redesign the existing Vision and Mission section.
+
+Create two balanced content blocks:
+
+### Our Vision
+
+Use the existing approved company vision statement.
+
+### Our Mission
+
+Use the existing approved company mission statement.
+
+Design requirements:
+
+- Two equal-width blocks on desktop.
+- Relevant orange outline icons.
+- Navy headings.
+- White or cream backgrounds.
+- Consistent padding.
+- Balanced content alignment.
+- Subtle borders or shadows.
+
+Avoid rewriting approved company statements unnecessarily.
+
+On mobile, stack the two blocks vertically.
+
+Apply a subtle staggered fade-up animation.
+
+## 13. New Section — Our Core Values
+
+Create a compact company values section.
+
+Suggested heading:
+
+Our Core Values
+
+Suggested values, subject to company approval:
+
+### Trust
+
+Building lasting relationships through responsible business practices.
+
+### Transparency
+
+Maintaining clear communication and reliable property information.
+
+### Customer Focus
+
+Understanding customer needs and providing suitable guidance.
+
+### Quality Service
+
+Delivering professional support throughout the property journey.
+
+### Long-Term Value
+
+Focusing on property opportunities aligned with customer requirements.
+
+Use existing approved company values if available.
+
+Treat the suggested values as draft marketing content until approved.
+
+Design requirements:
+
+- Consistent outline icons.
+- Compact icon-based cards.
+- Navy titles.
+- Orange accents.
+- Minimal supporting descriptions.
+- Responsive layout.
+
+Avoid unnecessarily large cards.
+
+Apply staggered scroll-reveal animations.
+
+## 14. Core Business Verticals
+
+Improve the existing three core business verticals.
+
+Section eyebrow:
+
+OUR EXPERTISE
+
+Section heading:
+
+Complete Real Estate Solutions
+
+### Land Aggregation
+
+Land identification, evaluation and aggregation for suitable investment and development opportunities.
+
+### Layout Development
+
+Professional land planning and layout development with a focus on infrastructure, applicable approvals and long-term value.
+
+### Resale Plot Buying & Selling
+
+Professional assistance for customers looking to buy or sell resale plots.
+
+Use approved service descriptions from the existing website.
+
+Design requirements:
+
+- Three equal-width cards.
+- Relevant approved service photographs.
+- Consistent image aspect ratios.
+- Orange service icons.
+- Navy headings.
+- Short descriptions.
+- Consistent card heights.
+- Subtle hover lift and image zoom.
+
+Do not create unnecessary service pages.
+
+Only include Learn More links when valid existing destinations are available.
+
+Do not introduce unsupported service capabilities.
+
+## 15. New Section — Our Approach
+
+Create a four-step section explaining how Prime Housing works with customers.
+
+Section heading:
+
+Our Approach
+
+Supporting description:
+
+A simple and transparent process for a better property experience.
+
+### Step 01 — Understand Your Needs
+
+Understand the customer's property requirements, location preferences and objectives.
+
+### Step 02 — Identify Suitable Options
+
+Identify relevant property opportunities based on customer requirements.
+
+### Step 03 — Site Visit & Guidance
+
+Coordinate property visits and provide relevant property and documentation guidance.
+
+### Step 04 — Purchase & Registration Support
+
+Provide applicable assistance throughout the purchase and registration process.
+
+Verify the process against the company's actual service workflow.
+
+Design requirements:
+
+- Four numbered steps.
+- Orange outline icons.
+- Subtle connecting lines.
+- Horizontal arrangement on desktop.
+- Stacked or two-column arrangement on mobile.
+- Compact supporting descriptions.
+
+Animate the steps sequentially as the section enters the viewport.
+
+Do not create new booking, registration or payment functionality.
+
+This section is informational only.
+
+## 16. Our Plotted Developments
+
+Improve the existing plotted developments section.
+
+Section heading:
+
+Our Plotted Developments
+
+Supporting description:
+
+Explore our planned residential layouts and property development opportunities.
+
+Use existing admin-managed project data.
+
+Display available and verified:
+
+- Project photographs.
+- Project names.
+- Project locations.
+- Applicable approval information.
+- Project highlights.
+- Existing project amenities.
+- View Project action.
+
+Use a premium image-and-content split layout for featured developments.
+
+If multiple developments exist, use a responsive project grid or existing project carousel where appropriate.
+
+Preserve existing project routes and details pages.
+
+Do not hardcode unverified approval claims, prices, availability or project features.
+
+Do not create duplicate project records.
+
+Apply a split-content scroll-reveal animation.
+
+## 17. Approval & Title Due Diligence
+
+Improve the existing approval and documentation section.
+
+Section heading:
+
+Approvals & Title Due Diligence
+
+Present the company's approved documentation guidance using a clean checklist layout.
+
+Include applicable information relating to:
+
+- DTCP or CMDA approvals.
+- Parent deed and title verification.
+- Encumbrance certificate.
+- Patta and survey details.
+- Ownership documents.
+- Registration assistance.
+
+Design requirements:
+
+- Checklist content on one side.
+- Relevant approved documentation image on the other side.
+- Consistent verification icons.
+- Navy headings.
+- Orange accents.
+- Clean and readable descriptions.
+
+Do not imply that every property has every approval.
+
+Do not claim guaranteed legal clearance or verified ownership unless supported by actual property records.
+
+Do not use fake approval certificates or fabricated official documents.
+
+Preserve existing verification links and functionality.
+
+Apply sequential checklist reveal animations.
+
+## 18. Why Choose Prime Housing
+
+Improve the existing Why Choose Us section.
+
+Suggested benefit categories:
+
+- Property Verification Guidance.
+- Experienced Advisory Team.
+- Suitable Property Locations.
+- End-to-End Customer Support.
+
+Use existing approved company selling points.
+
+Design requirements:
+
+- Four compact benefit cards on desktop.
+- Consistent orange outline icons.
+- Navy headings.
+- Short descriptions.
+- Equal card heights.
+- Balanced spacing.
+- Responsive grid.
+
+Avoid repeating the full content of the Core Values or Our Approach sections.
+
+Do not introduce unsupported guarantees or investment return claims.
+
+Apply staggered fade-up animations.
+
+## 19. Frequently Asked Questions
+
+Retain the existing company-related FAQ section.
+
+Prioritize questions concerning:
+
+- Company services.
+- Property identification.
+- Site visits.
+- Documentation guidance.
+- Property approvals.
+- Registration assistance.
+- Landowner enquiries.
+
+Use existing approved questions and answers.
+
+Do not invent legal or property-specific answers.
+
+Maintain the existing accordion functionality.
+
+Design requirements:
+
+- Clean accordion layout.
+- Consistent question spacing.
+- Navy question headings.
+- Orange active-state accents.
+- Smooth expand and collapse transitions.
+- Accessible keyboard interaction.
+
+Preserve existing FAQ structured data where applicable.
+
+## 20. Final CTA and Contact Section
+
+Create or improve the final About Us conversion banner.
+
+Suggested heading:
+
+Ready to Find Your Ideal Property?
+
+Supporting description:
+
+Connect with our team for professional property guidance and site visit assistance.
+
+Primary button:
+
+Book Site Visit
+
+Secondary button:
+
+Contact Our Team
+
+Design requirements:
+
+- Navy background.
+- Orange primary CTA.
+- White outlined secondary CTA.
+- Relevant approved real estate image where appropriate.
+- Compact section height.
+- Clear visual hierarchy.
+
+Reuse the existing site visit and contact workflows.
+
+Inspect the existing routes and modal handlers before connecting buttons.
+
+Integrate existing Connect With Us content into this section or retain it within the footer where appropriate.
+
+Do not duplicate contact information unnecessarily.
+
+Do not remove any unique existing contact details.
+
+Do not create new contact forms or database collections.
+
+## 21. Header and Footer
+
+Reuse the existing website header and footer.
+
+Preserve:
+
+- Existing company logo.
+- Navigation links.
+- Active About Us navigation state.
+- Enquire Now button.
+- Submit Land button.
+- Contact number.
+- Social media links.
+- Footer quick links.
+- Existing service links.
+- Existing property category links.
+- Legal links.
+- Copyright information.
+
+Do not redesign shared header and footer components as part of Set 3.
+
+Maintain consistency with the completed homepage.
+
+## 22. Premium About Us Scroll Animations
+
+Implement professional scroll-triggered animations throughout the About Us page.
+
+Reuse the existing animation system introduced during Set 2.
+
+Do not create a duplicate animation framework.
+
+If no reusable animation system exists, prefer lightweight Intersection Observer and CSS transitions.
+
+Use the following section-specific animation effects:
+
+- About Us Hero: Subtle initial content reveal.
+- Trust Indicators: Verified number counters.
+- Our Story: Fade-up.
+- Our Journey: Sequential timeline reveal.
+- Founder Message: Image from left and content from right.
+- Co-Founder Message: Content from left and image from right.
+- Vision & Mission: Staggered fade-up.
+- Core Values: Sequential icon-card reveal.
+- Business Verticals: Staggered card entrance.
+- Our Approach: Sequential process-step animation.
+- Plotted Developments: Split-content reveal.
+- Documentation: Sequential checklist reveal.
+- Why Choose Us: Staggered icon reveal.
+- FAQ: Fade-up and smooth accordion transitions.
+- Final CTA: Gentle content reveal.
+- Header and Footer: Remain immediately accessible.
+
+### Animation Configuration
+
+- Standard duration: 450–700ms.
+- Vertical movement: Approximately 16–24px.
+- Horizontal movement: Approximately 20–30px.
+- Stagger delay: Approximately 80–120ms.
+- Smooth ease-out transitions.
+- Trigger when approximately 15–20% of the element enters the viewport.
+- Animate once per page visit.
+
+Use these values as guidelines.
+
+Avoid excessive parallax, bouncing, spinning, flashing and continuous decorative animations.
+
+Do not hijack native scrolling.
+
+### Accessibility and Performance
+
+- Respect prefers-reduced-motion.
+- Display content immediately when animations are disabled.
+- Use opacity and transform wherever possible.
+- Prevent layout shifts.
+- Prevent horizontal overflow.
+- Clean up observers and event listeners.
+- Avoid expensive continuous scroll handlers.
+- Ensure content remains visible if animation initialization fails.
+- Do not delay important hero content.
+- Keep buttons and links accessible during animations.
+
+Do not install unnecessary dependencies.
+
+## 23. Overall About Us UI Alignment
+
+Maintain a compact, premium corporate layout.
+
+Use visual variety instead of displaying every section as an identical card grid.
+
+Recommended layout patterns:
+
+- Hero: Curved split layout.
+- Trust Indicators: Horizontal statistics strip.
+- Our Story and Journey: Two-column editorial layout.
+- Leadership: Alternating image-and-content blocks.
+- Vision and Mission: Balanced content blocks.
+- Core Values: Compact icon grid.
+- Business Verticals: Image-based service cards.
+- Our Approach: Numbered process steps.
+- Plotted Developments: Image-and-content layout.
+- Documentation: Checklist.
+- Why Choose Us: Compact benefit cards.
+- FAQ: Accordion.
+- Final CTA: Full-width navy banner.
+
+### Spacing Guidelines
+
+- Desktop section spacing: Approximately 48–64px.
+- Mobile section spacing: Approximately 32–40px.
+- Consistent content container width.
+- Consistent horizontal alignment.
+- Balanced internal padding.
+- Consistent image border radius.
+- Subtle shadows.
+- Alternating white and cream backgrounds.
+
+Use these values as design guidelines rather than global CSS overrides.
+
+Avoid unnecessary empty space and overly tall sections.
+
+Scope all styling changes to the About Us page.
+
+## 24. Mobile and Tablet Responsiveness
+
+Ensure proper responsiveness across desktop, tablet and mobile devices.
+
+Requirements:
+
+- Hero content and image stack appropriately.
+- Curved hero divider adapts to smaller screens.
+- Trust Indicators remain readable.
+- Timeline stacks below Our Story.
+- Leadership photographs appear above their respective messages.
+- Vision and Mission blocks stack correctly.
+- Service cards adapt to available width.
+- Process steps remain readable.
+- Project images retain proper aspect ratios.
+- Documentation checklist remains accessible.
+- FAQ accordion remains functional.
+- CTA buttons remain easy to interact with.
+- No horizontal scrolling.
+- No clipped content.
+
+Reduce animation movement and stagger delays on mobile where necessary.
+
+## 25. CMS and Backend Protection
+
+Reuse existing approved CMS content and data sources.
+
+Inspect existing data structures for:
+
+- Company information.
+- Company statistics.
+- Leadership photographs.
+- Leadership names and designations.
+- Vision and mission.
+- Business verticals.
+- Project information.
+- FAQs.
+- Contact information.
+
+Do not create duplicate CMS modules.
+
+If additional fields are essential for milestones, company values or leadership messages, use backward-compatible additions to the existing CMS architecture.
+
+Report required CMS additions before making unnecessary backend changes.
+
+Do not delete or overwrite existing content.
+
+Do not weaken Firestore or Storage security rules.
+
+Preserve all existing admin roles and permissions.
+
+## 26. Strict Scope Protection
+
+This implementation must affect the About Us page only, except for narrowly scoped reusable additions required by this page.
+
+Do not modify:
+
+- Homepage section order.
+- Homepage hero design.
+- Homepage advertisement carousel.
+- Floating property search positioning.
+- Homepage Trust Indicators.
+- Homepage scroll animations.
+- Admin Hero Banner Management.
+- Existing property listing pages.
+- Property details pages.
+- Project details pages.
+- Contact page.
+- Land submission page.
+- Firebase Authentication.
+- Existing Firestore records.
+- Existing security rules.
+- Maintenance mode.
+- Property search and filtering.
+- Enquiry functionality.
+- Site visit functionality.
+- Existing routes and URLs.
+- SEO and analytics configuration.
+- Environment variables.
+
+Do not introduce customer testimonials on the About Us page.
+
+Do not reintroduce leadership profiles on the homepage.
+
+Do not perform unrelated refactoring.
+
+## 27. SEO and Accessibility
+
+Preserve existing About Us page SEO metadata and canonical URLs.
+
+Maintain:
+
+- One primary H1 heading.
+- Logical H2 and H3 heading hierarchy.
+- Meaningful image alternative text.
+- Accessible button labels.
+- Keyboard navigation.
+- Sufficient text contrast.
+- Existing internal links.
+- Valid FAQ structured data where applicable.
+
+Ensure animations do not prevent search engines or assistive technologies from accessing content.
+
+Do not hide essential company information behind animation-dependent rendering.
+
+## 28. Responsive and Functional Testing
+
+Test the About Us page at the following viewport widths:
+
+- 320px
+- 375px
+- 390px
+- 768px
+- 1024px
+- 1280px
+- 1440px
+- 1920px
+
+Verify:
+
+- Correct section order.
+- Hero layout and curved divider.
+- Trust Indicators alignment.
+- Accurate numeric counters.
+- Company timeline presentation.
+- Correct founder image-left layout.
+- Correct co-founder image-right layout.
+- Original leadership photographs.
+- Correct mobile leadership stacking.
+- Vision and Mission alignment.
+- Service card consistency.
+- Process-step animations.
+- Working project links.
+- Documentation readability.
+- Working FAQ accordion.
+- Working site visit and contact buttons.
+- Smooth scrolling.
+- Reduced-motion support.
+- No horizontal overflow.
+- No unexpected layout shifts.
+- No new browser console errors.
+- Existing homepage remains unchanged.
+- Existing admin functionality remains unchanged.
+
+Run existing build, lint, type-check and automated test commands where available.
+
+Review the complete source-code diff.
+
+Do not claim successful testing for checks that were not performed.
+
+## 29. Final Implementation Report
+
+After completing Set 3, provide:
+
+1. Summary of completed About Us page changes.
+2. Final section order.
+3. List of modified files.
+4. List of newly created files.
+5. Reused components.
+6. Animation implementation details.
+7. CMS additions, if any.
+8. Missing company photographs or approved content.
+9. Confirmation that existing fonts remain unchanged.
+10. Confirmation that the homepage remains unchanged.
+11. Confirmation that admin functionality remains intact.
+12. Build and responsive testing results.
+13. Remaining issues or limitations.
+14. Version checkpoint reference.
+15. Exact rollback instructions.
+
+Create a completed Set 3 checkpoint after successful verification.
+
+Undoing Set 3 must restore the exact pre-Set 3 source state while preserving all completed Set 1 and Set 2 changes.
+
+Do not deploy to production without explicit approval.
+
+## Final Acceptance Criteria
+
+The redesigned About Us page must:
+
+- Present a professional and trustworthy company identity.
+- Follow the approved section order.
+- Include a premium navy and orange hero design.
+- Present verified company statistics.
+- Communicate the company's story and journey.
+- Display individual founder and co-founder profiles using alternating layouts.
+- Present Vision, Mission and Core Values clearly.
+- Explain the three core business verticals.
+- Showcase existing plotted developments.
+- Present accurate documentation and approval guidance.
+- Include smooth, premium scroll animations.
+- Remain compact, responsive and accessible.
+- Preserve existing typography and branding.
+- Preserve the completed homepage and admin functionality.
+- Be independently reversible.
+
+Use the supplied visual design as layout inspiration only.
+
+Use actual company photographs, verified information and approved content rather than copying illustrative content from the generated design.
+
+Implement Set 3 only, verify the changes and stop.

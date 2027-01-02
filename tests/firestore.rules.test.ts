@@ -432,9 +432,13 @@ describe('Firestore Security Rules & RBAC', () => {
     await assertFails(adminDb.doc('admins/new-admin-created').set({ role: 'support', active: true }));
     await assertFails(adminDb.doc('admins/support-uid').delete());
 
-    // Super Admin: full access including locked projects and validated admins registry writes
-    await assertSucceeds(superDb.doc('projects/proj-locked').update({ name: 'Super Admin Unlocked' }));
-    await assertSucceeds(
+    // Admins collection: users can read ONLY their own admins/{uid} doc; list and all client writes are denied
+    await assertSucceeds(supportDb.doc('admins/support-uid').get());
+    await assertSucceeds(editorDb.doc('admins/editor-uid').get());
+    await assertSucceeds(superDb.doc('admins/super-uid').get());
+    await assertFails(superDb.doc('admins/editor-uid').get());
+    await assertFails(superDb.collection('admins').get());
+    await assertFails(
       superDb.doc('admins/new-staff').set({
         uid: 'new-staff',
         email: 'new-staff@example.com',
@@ -442,32 +446,10 @@ describe('Firestore Security Rules & RBAC', () => {
         active: true,
       })
     );
-    await assertFails(
-      superDb.doc('admins/bad-role').set({
-        uid: 'bad-role',
-        email: 'bad@example.com',
-        role: 'system_root',
-        active: true,
-      })
-    );
-    await assertFails(
-      superDb.doc('admins/forged-uid').set({
-        uid: 'different-uid',
-        email: 'forged@example.com',
-        role: 'editor',
-        active: true,
-      })
-    );
-    await assertFails(
-      superDb.doc('admins/upper-email').set({
-        uid: 'upper-email',
-        email: 'UpperCase@Example.com',
-        role: 'editor',
-        active: true,
-      })
-    );
-    await assertFails(superDb.doc('admins/super-uid').delete());
-    await assertSucceeds(superDb.doc('admins/support-uid').delete());
+    await assertFails(superDb.doc('admins/support-uid').delete());
+
+    // Super Admin: full access to locked projects
+    await assertSucceeds(superDb.doc('projects/proj-locked').update({ name: 'Super Admin Unlocked' }));
     await assertSucceeds(superDb.doc('projects/proj-locked').delete());
 
     // Maintenance Mode status updates in websiteContent/main restricted to editor+
@@ -573,5 +555,143 @@ describe('Firestore Security Rules & RBAC', () => {
     await assertFails(adminDb.doc('contactMessages/msg-1').update({ email: 'spoof@example.com' }));
     await assertFails(adminDb.doc('sellerSubmissions/sub-1').update({ sellerPhone: '9999999999' }));
     await assertFails(adminDb.doc('sellerSubmissions/sub-1').update({ consentToContact: false }));
+  });
+
+  it('enforces heroBanners visibility, role-based CRUD, and strict schema validation', async () => {
+    await testEnv.withSecurityRulesDisabled(async (context) => {
+      const db = context.firestore();
+      await db.doc('heroBanners/banner-live').set({
+        title: 'Live Launch Banner',
+        altText: 'Residential plots banner',
+        desktopImageUrl: 'https://firebasestorage.googleapis.com/v0/b/demo/o/live.webp',
+        desktopStoragePath: 'heroBanners/banner-live/desktop.webp',
+        mobileImageUrl: '',
+        mobileStoragePath: '',
+        redirectUrl: '/projects/thangaraj-city',
+        displayOrder: 0,
+        enabled: true,
+        status: 'published',
+        startDate: '',
+        endDate: '',
+        createdBy: 'admin@example.com',
+        updatedBy: 'admin@example.com',
+        createdAt: serverTs(),
+        updatedAt: serverTs(),
+      });
+      await db.doc('heroBanners/banner-draft').set({
+        title: 'Draft Banner',
+        altText: '',
+        desktopImageUrl: 'https://firebasestorage.googleapis.com/v0/b/demo/o/draft.webp',
+        desktopStoragePath: 'heroBanners/banner-draft/desktop.webp',
+        mobileImageUrl: '',
+        mobileStoragePath: '',
+        redirectUrl: '',
+        displayOrder: 1,
+        enabled: true,
+        status: 'draft',
+        startDate: '',
+        endDate: '',
+        createdAt: serverTs(),
+        updatedAt: serverTs(),
+      });
+      await db.doc('heroBanners/banner-disabled').set({
+        title: 'Disabled Banner',
+        altText: '',
+        desktopImageUrl: 'https://firebasestorage.googleapis.com/v0/b/demo/o/disabled.webp',
+        desktopStoragePath: 'heroBanners/banner-disabled/desktop.webp',
+        mobileImageUrl: '',
+        mobileStoragePath: '',
+        redirectUrl: '',
+        displayOrder: 2,
+        enabled: false,
+        status: 'published',
+        startDate: '',
+        endDate: '',
+        createdAt: serverTs(),
+        updatedAt: serverTs(),
+      });
+    });
+
+    const anonDb = testEnv.unauthenticatedContext().firestore();
+    const userADb = testEnv.authenticatedContext('user-a').firestore();
+    const supportDb = testEnv.authenticatedContext('support-uid').firestore();
+    const editorDb = testEnv.authenticatedContext('editor-uid').firestore();
+    const adminDb = testEnv.authenticatedContext('admin-uid').firestore();
+    const superDb = testEnv.authenticatedContext('super-uid').firestore();
+    const deactivatedDb = testEnv
+      .authenticatedContext('deactivated-uid', { superAdmin: true, role: 'super_admin' })
+      .firestore();
+
+    // Public & signed-in visitors can read heroBanners
+    await assertSucceeds(anonDb.doc('heroBanners/banner-live').get());
+    await assertSucceeds(anonDb.doc('heroBanners/banner-draft').get());
+    await assertSucceeds(
+      anonDb
+        .collection('heroBanners')
+        .where('status', '==', 'published')
+        .where('enabled', '==', true)
+        .get()
+    );
+    await assertSucceeds(anonDb.collection('heroBanners').get());
+    await assertSucceeds(userADb.doc('heroBanners/banner-draft').get());
+    await assertSucceeds(supportDb.collection('heroBanners').get());
+    await assertSucceeds(editorDb.collection('heroBanners').get());
+    await assertSucceeds(adminDb.collection('heroBanners').get());
+
+    const validBannerPayload = (overrides: Record<string, unknown> = {}) => ({
+      title: 'Festive Plot Offer',
+      altText: 'Approved residential plots',
+      desktopImageUrl: 'https://firebasestorage.googleapis.com/v0/b/demo/o/new.webp',
+      desktopStoragePath: 'heroBanners/banner-new/desktop.webp',
+      mobileImageUrl: '',
+      mobileStoragePath: '',
+      redirectUrl: '/properties',
+      displayOrder: 3,
+      enabled: true,
+      status: 'published',
+      startDate: '2026-01-01',
+      endDate: '2026-12-31',
+      createdBy: 'editor@example.com',
+      updatedBy: 'editor@example.com',
+      createdAt: serverTs(),
+      updatedAt: serverTs(),
+      ...overrides,
+    });
+
+    // Unauthorized, regular user, support, and deactivated accounts cannot create/update/delete heroBanners
+    await assertFails(anonDb.doc('heroBanners/banner-anon').set(validBannerPayload()));
+    await assertFails(userADb.doc('heroBanners/banner-user').set(validBannerPayload()));
+    await assertFails(supportDb.doc('heroBanners/banner-support').set(validBannerPayload()));
+    await assertFails(deactivatedDb.doc('heroBanners/banner-dis').set(validBannerPayload()));
+    await assertFails(supportDb.doc('heroBanners/banner-live').update({ title: 'Support Edit' }));
+
+    // Editor, Admin, and Super Admin can create and update valid heroBanners
+    await assertSucceeds(editorDb.doc('heroBanners/banner-new').set(validBannerPayload()));
+    await assertSucceeds(
+      adminDb.doc('heroBanners/banner-new').update({
+        ...validBannerPayload({ title: 'Updated Offer', enabled: false, status: 'draft' }),
+        updatedAt: serverTs(),
+      })
+    );
+
+    // Invalid schema payloads fail even for admin
+    await assertFails(
+      adminDb.doc('heroBanners/banner-bad-1').set(validBannerPayload({ desktopImageUrl: '' }))
+    );
+    await assertFails(
+      adminDb.doc('heroBanners/banner-bad-2').set(validBannerPayload({ status: 'archived' }))
+    );
+    await assertFails(
+      adminDb.doc('heroBanners/banner-bad-3').set(validBannerPayload({ unexpectedField: true }))
+    );
+
+    // Delete allowed for editor, admin, and super_admin; denied for support/regular/anon/deactivated
+    await assertFails(anonDb.doc('heroBanners/banner-new').delete());
+    await assertFails(userADb.doc('heroBanners/banner-new').delete());
+    await assertFails(supportDb.doc('heroBanners/banner-new').delete());
+    await assertFails(deactivatedDb.doc('heroBanners/banner-new').delete());
+    await assertSucceeds(editorDb.doc('heroBanners/banner-new').delete());
+    await assertSucceeds(adminDb.doc('heroBanners/banner-disabled').delete());
+    await assertSucceeds(superDb.doc('heroBanners/banner-draft').delete());
   });
 });

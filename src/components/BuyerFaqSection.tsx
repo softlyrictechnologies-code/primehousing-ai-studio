@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ChevronDown, HelpCircle } from 'lucide-react';
 import { SectionHeading } from './SectionPrimitives';
+import { FadeUp } from './home/ScrollMotion';
 
 const FAQ_ITEMS = [
   {
@@ -30,49 +31,77 @@ const FAQ_ITEMS = [
   },
 ] as const;
 
-export function BuyerFaqSection() {
+interface BuyerFaqSectionProps {
+  enableScrollAnimations?: boolean;
+}
+
+export function BuyerFaqSection({ enableScrollAnimations = false }: BuyerFaqSectionProps) {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   return (
-    <section className="full-width-section bg-[#FFF8F1] border-t border-[#E7E0D8] py-16 lg:py-20">
+    <section
+      id="faq"
+      className="full-width-section bg-[#FFF8F1] border-t border-[#E7E0D8] py-16 lg:py-20"
+    >
       <div className="page-container">
-        <SectionHeading
-          eyebrow="Buyer Guidance"
-          title="Frequently Asked Questions"
-          description="Answers to common buyer questions on approvals, title verification, site visits, and registration."
-          centered
-        />
+        <FadeUp disabled={!enableScrollAnimations} duration={550}>
+          <SectionHeading
+            eyebrow="Buyer Guidance"
+            title="Frequently Asked Questions"
+            description="Answers to common buyer questions on approvals, title verification, site visits, and registration."
+            centered
+          />
+        </FadeUp>
 
         <div className="max-w-3xl mx-auto space-y-3">
           {FAQ_ITEMS.map((item, idx) => {
             const isOpen = openIndex === idx;
+            const triggerId = `faq-trigger-${idx}`;
+            const panelId = `faq-panel-${idx}`;
+
             return (
-              <div
+              <FadeUp
                 key={item.question}
-                className="bg-white border border-[#E7E0D8] rounded-xl overflow-hidden transition-colors"
+                disabled={!enableScrollAnimations}
+                delay={Math.min(idx * 60, 240)}
+                duration={480}
               >
-                <button
-                  type="button"
-                  aria-expanded={isOpen}
-                  onClick={() => setOpenIndex(isOpen ? null : idx)}
-                  className="w-full px-5 py-4 text-left flex items-center justify-between gap-4 cursor-pointer hover:bg-[#FAF6F2]/70 transition-colors"
-                >
-                  <span className="flex items-center gap-3 text-sm sm:text-base font-semibold text-[#0C2D6B]">
-                    <HelpCircle className="w-4 h-4 text-[#0F766E] shrink-0" aria-hidden="true" />
-                    <span>{item.question}</span>
-                  </span>
-                  <ChevronDown
-                    className={`w-4 h-4 text-[#4B5563] shrink-0 transition-transform duration-200 ${
-                      isOpen ? 'rotate-180' : ''
-                    }`}
-                  />
-                </button>
-                {isOpen && (
-                  <div className="px-5 pb-4 pt-1 text-xs sm:text-sm text-[#4B5563] leading-relaxed border-t border-[#E7E0D8]/70">
-                    {item.answer}
+                <div className="bg-white border border-[#E7E0D8] rounded-xl overflow-hidden transition-colors hover:border-[#0C2D6B]/30">
+                  <button
+                    id={triggerId}
+                    type="button"
+                    aria-expanded={isOpen}
+                    aria-controls={panelId}
+                    onClick={() => setOpenIndex(isOpen ? null : idx)}
+                    className="w-full px-5 py-4 text-left flex items-center justify-between gap-4 cursor-pointer hover:bg-[#FAF6F2]/70 transition-colors"
+                  >
+                    <span className="flex items-center gap-3 text-sm sm:text-base font-semibold text-[#0C2D6B]">
+                      <HelpCircle className="w-4 h-4 text-[#0F766E] shrink-0" aria-hidden="true" />
+                      <span>{item.question}</span>
+                    </span>
+                    <ChevronDown
+                      aria-hidden="true"
+                      className={`w-4 h-4 text-[#4B5563] shrink-0 transition-transform duration-300 ease-out ${
+                        isOpen ? 'rotate-180' : ''
+                      }`}
+                    />
+                  </button>
+                  <div
+                    id={panelId}
+                    role="region"
+                    aria-labelledby={triggerId}
+                    aria-hidden={!isOpen}
+                    data-open={isOpen ? 'true' : 'false'}
+                    className="ph-accordion-panel"
+                  >
+                    <div className="ph-accordion-inner">
+                      <div className="px-5 pb-4 pt-2 text-xs sm:text-sm text-[#4B5563] leading-relaxed border-t border-[#E7E0D8]/70">
+                        {item.answer}
+                      </div>
+                    </div>
                   </div>
-                )}
-              </div>
+                </div>
+              </FadeUp>
             );
           })}
         </div>

@@ -20,7 +20,10 @@ export async function getAdminDashboardStats() {
       ]);
 
     const properties = propertiesSnap.docs
-      .filter((d) => d.data()?.entityType !== 'project')
+      .filter((d) => {
+        const entityType = d.data()?.entityType;
+        return entityType !== 'project' && entityType !== 'hero_banner';
+      })
       .map(mapPropertyDoc);
     /** @type {import('../../types/realEstate').LandownerSubmission[]} */
     const submissions = sellerSnap.docs.map((docSnap) => {

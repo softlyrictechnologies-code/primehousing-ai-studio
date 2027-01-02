@@ -1,0 +1,136 @@
+// READ-ONLY REFERENCE EXTRACT — DO NOT PUBLISH THIS FILE ALONE.
+// Always publish the complete `firestore.rules` file, which contains all collections.
+// This file shows only the helper functions and rules for `heroBanners` and `admins/{uid}`.
+
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function normalizeRole(raw) {
+      return raw is string ? raw.lower() : '';
+    }
+
+    function rankOfRole(role) {
+      return role in ['super_admin', 'super-admin'] ? 4 :
+        role == 'admin' ? 3 :
+        role == 'editor' ? 2 :
+        role == 'support' ? 1 : 0;
+    }
+
+    function claimRank() {
+      let signedIn = request.auth != null;
+      let role = signedIn ? normalizeRole(request.auth.token.get('role', '')) : '';
+      return !signedIn ? 0 : (
+        (request.auth.token.get('superAdmin', false) == true || role in ['super_admin', 'super-admin']) ? 4 :
+        (request.auth.token.get('admin', false) == true || role == 'admin') ? 3 :
+        rankOfRole(role)
+      );
+    }
+
+    function docRank() {
+      let uid = request.auth != null ? request.auth.uid : '__none__';
+      let path = /databases/$(database)/documents/admins/$(uid);
+      let hasDoc = request.auth != null && exists(path);
+      let rawRole = hasDoc ? get(path).data.get('role', '') : '';
+      let role = normalizeRole(rawRole);
+      return !hasDoc ? 0 : (role == '' ? 3 : rankOfRole(role));
+    }
+
+    function isAdminDocValid(uid) {
+      let path = /databases/$(database)/documents/admins/$(uid);
+      let hasDoc = exists(path);
+      let data = hasDoc ? get(path).data : {};
+      let docUid = data.get('uid', uid);
+      let docEmail = data.get('email', '');
+      let tokenEmail = request.auth != null ? request.auth.token.get('email', '') : '';
+      return !hasDoc || (
+        data.get('active', true) != false
+        && (!(docUid is string) || docUid == '' || docUid == uid)
+        && (!(docEmail is string) || docEmail == '' || !(tokenEmail is string) || tokenEmail == '' || docEmail.lower() == tokenEmail.lower())
+      );
+    }
+
+    function roleRank() {
+      let signedIn = request.auth != null;
+      let uid = signedIn ? request.auth.uid : '__none__';
+      let path = /databases/$(database)/documents/admins/$(uid);
+      let hasDoc = signedIn && exists(path);
+      let docValid = signedIn && isAdminDocValid(uid);
+      let cRank = signedIn && docValid ? claimRank() : 0;
+      let dRank = signedIn && docValid ? docRank() : 0;
+      let conflict = hasDoc && cRank > 0 && dRank != cRank;
+      return (!docValid || conflict) ? 0 : (cRank > dRank ? cRank : dRank);
+    }
+
+    function isEditorOrAbove() {
+      return roleRank() >= 2;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidOptionalString(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isValidHeroBannerData(data) {
+      return data.keys().hasAll([
+          'title', 'desktopImageUrl', 'displayOrder', 'enabled', 'status'
+        ])
+        && data.keys().hasOnly([
+          'title', 'altText', 'desktopImageUrl', 'desktopStoragePath',
+          'mobileImageUrl', 'mobileStoragePath', 'redirectUrl',
+          'displayOrder', 'enabled', 'status', 'startDate', 'endDate',
+          'createdAt', 'updatedAt', 'createdBy', 'updatedBy'
+        ])
+        && data.title is string
+        && data.title.size() > 0
+        && data.title.size() <= 120
+        && isValidOptionalString(data, 'altText', 240)
+        && data.desktopImageUrl is string
+        && data.desktopImageUrl.size() > 0
+        && data.desktopImageUrl.size() <= 1000
+        && isValidOptionalString(data, 'desktopStoragePath', 400)
+        && isValidOptionalString(data, 'mobileImageUrl', 1000)
+        && isValidOptionalString(data, 'mobileStoragePath', 400)
+        && isValidOptionalString(data, 'redirectUrl', 1000)
+        && data.displayOrder is number
+        && data.displayOrder >= 0
+        && data.enabled is bool
+        && data.status in ['draft', 'published']
+        && isValidOptionalString(data, 'startDate', 20)
+        && isValidOptionalString(data, 'endDate', 20)
+        && isValidOptionalString(data, 'createdBy', 254)
+        && isValidOptionalString(data, 'updatedBy', 254);
+    }
+
+    // Homepage hero advertisement banners (public read; signed-in editor/admin/super_admin create, update, delete)
+    match /heroBanners/{bannerId} {
+      allow read: if true;
+      allow create: if isEditorOrAbove()
+        && isValidId(bannerId)
+        && isValidHeroBannerData(request.resource.data)
+        && (!('createdAt' in request.resource.data) || request.resource.data.createdAt == request.time)
+        && (!('updatedAt' in request.resource.data) || request.resource.data.updatedAt == request.time);
+      allow update: if isEditorOrAbove()
+        && isValidId(bannerId)
+        && resource != null
+        && isValidHeroBannerData(request.resource.data)
+        && (!('createdAt' in resource.data) || request.resource.data.createdAt == resource.data.createdAt)
+        && (!('updatedAt' in request.resource.data) || request.resource.data.updatedAt == request.time);
+      allow delete: if isEditorOrAbove() && isValidId(bannerId);
+    }
+
+    // Staff & admin registry (users can read only their own admins/{uid} doc; no client writes allowed)
+    match /admins/{uid} {
+      allow get: if isSignedIn() && request.auth.uid == uid;
+      allow list: if false;
+      allow write: if false;
+    }
+  }
+}

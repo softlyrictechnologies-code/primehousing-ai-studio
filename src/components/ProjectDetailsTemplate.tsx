@@ -53,14 +53,14 @@ const ENQUIRY_TYPES = [
   'General Enquiry',
 ] as const;
 
+const HEADING_FONT = { fontFamily: "'Manrope', 'DM Sans', sans-serif" };
+
 interface ProjectDetailsTemplateProps {
   project: Project;
   siteContent?: WebsiteContent | null;
   isPreview?: boolean;
   onClosePreview?: () => void;
 }
-
-const HEADING_FONT = { fontFamily: "'Manrope', 'DM Sans', sans-serif" };
 
 function isPdfAsset(docAsset: ProjectDocumentAsset): boolean {
   const ft = (docAsset.fileType || '').toLowerCase();

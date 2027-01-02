@@ -10,10 +10,10 @@ export function NotFoundPage() {
   return (
     <section className="page-container py-24 lg:py-32 text-center">
       <div className="max-w-lg mx-auto">
-        <p className="text-xs font-mono font-semibold uppercase tracking-widest text-[#0F766E]">
+        <p className="text-xs font-semibold uppercase tracking-widest text-[#0F766E] font-mono">
           404 · Not Found
         </p>
-        <h1 className="mt-3 font-display text-4xl sm:text-5xl font-medium text-[#0C2D6B] tracking-tight">
+        <h1 className="mt-3 font-display text-4xl sm:text-5xl font-semibold text-[#0C2D6B] tracking-tight">
           This page could not be found.
         </h1>
         <p className="mt-4 text-sm sm:text-base text-[#4B5563] leading-relaxed">

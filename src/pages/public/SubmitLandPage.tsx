@@ -402,10 +402,10 @@ export function SubmitLandPage() {
       <div className="max-w-2xl mx-auto px-4 py-16 lg:py-24">
         <div className="bg-white border border-[#E7E0D8] rounded-xl p-8 sm:p-10 text-center space-y-4">
           <CheckCircle2 className="w-12 h-12 text-[#0F766E] mx-auto" />
-          <h1 className="font-display text-3xl font-medium text-[#0C2D6B]">
+          <h1 className="font-display text-3xl font-semibold text-[#0C2D6B]">
             Submission Received for Review
           </h1>
-          <p className="inline-block px-3 py-1 rounded-full bg-[#EEF3FA] text-xs font-mono font-medium text-[#0C2D6B]">
+          <p className="inline-block px-3 py-1 rounded-full bg-[#EEF3FA] text-xs font-medium text-[#0C2D6B] font-mono">
             Reference: {submittedRef}
           </p>
           <p className="text-sm text-[#374151] leading-relaxed max-w-lg mx-auto">
@@ -460,7 +460,7 @@ export function SubmitLandPage() {
           <Breadcrumb items={[{ label: 'Home', to: '/' }, { label: 'Sell Your Plots' }]} />
           <div className="max-w-3xl">
             <Eyebrow className="mb-1.5">Resale Plots</Eyebrow>
-            <h1 className="font-display text-3xl sm:text-4xl font-medium text-[#0C2D6B] tracking-tight">
+            <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[#0C2D6B] tracking-tight">
               Submit Land or Plots for Verification
             </h1>
             <p className="text-sm sm:text-base text-[#4B5563] mt-2.5 leading-relaxed">

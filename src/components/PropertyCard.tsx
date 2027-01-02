@@ -6,6 +6,7 @@ import { useCompareProperties } from '../hooks/useBuyerTools';
 import { ApprovalBadge } from './ApprovalBadge';
 import { FavouriteButton } from './FavouriteButton';
 import { ResilientImage } from './ResilientImage';
+import { FadeUp } from './home/ScrollMotion';
 
 interface PropertyCardProps {
   property: Property;
@@ -54,14 +55,14 @@ export function PropertyCard({
       : 'Available';
 
   return (
-    <article className="group flex flex-col bg-white border border-[#E7E0D8] rounded-xl overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0C2D6B]/45 hover:shadow-md">
+    <article className="group h-full flex flex-col bg-white border border-[#E7E0D8] rounded-xl overflow-hidden transition-all duration-300 ease-out hover:-translate-y-[3px] hover:border-[#0C2D6B]/45 hover:shadow-lg">
       <div className="relative aspect-[4/3] overflow-hidden bg-[#EEF3FA]">
         <Link to={`/properties/${property.id}`} className="block w-full h-full">
           <ResilientImage
             src={property.images[0]}
             alt={property.title}
             fallbackTitle={property.title}
-            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+            className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
           />
         </Link>
 
@@ -207,6 +208,7 @@ interface PropertyGridProps {
   columns?: 3 | 4;
   showEnquireButton?: boolean;
   showCompare?: boolean;
+  animateCards?: boolean;
 }
 
 export function PropertyGrid({
@@ -218,6 +220,7 @@ export function PropertyGrid({
   columns = 4,
   showEnquireButton = true,
   showCompare = true,
+  animateCards = false,
 }: PropertyGridProps) {
   const gridColsClass =
     columns === 3
@@ -240,15 +243,31 @@ export function PropertyGrid({
         dimmed ? 'opacity-60' : 'opacity-100'
       }`}
     >
-      {properties.map((property) => (
-        <PropertyCard
-          key={property.id}
-          property={property}
-          onEnquire={onEnquire}
-          showEnquireButton={showEnquireButton}
-          showCompare={showCompare}
-        />
-      ))}
+      {properties.map((property, idx) =>
+        animateCards ? (
+          <FadeUp
+            key={property.id}
+            delay={(idx % columns) * 85}
+            duration={550}
+            className="h-full"
+          >
+            <PropertyCard
+              property={property}
+              onEnquire={onEnquire}
+              showEnquireButton={showEnquireButton}
+              showCompare={showCompare}
+            />
+          </FadeUp>
+        ) : (
+          <PropertyCard
+            key={property.id}
+            property={property}
+            onEnquire={onEnquire}
+            showEnquireButton={showEnquireButton}
+            showCompare={showCompare}
+          />
+        )
+      )}
     </div>
   );
 }

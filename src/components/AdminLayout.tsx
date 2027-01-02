@@ -7,6 +7,7 @@ import {
   ExternalLink,
   FileEdit,
   FolderKanban,
+  Image,
   LayoutDashboard,
   LogOut,
   MapPin,
@@ -28,6 +29,7 @@ const NAV_ITEMS = [
   { to: '/admin/enquiries', label: 'Buyer Enquiries', icon: MessageSquare, end: false },
   { to: '/admin/locations', label: 'Locations & Categories', icon: MapPin, end: false },
   { to: '/admin/content', label: 'Website Content', icon: FileEdit, end: false },
+  { to: '/admin/hero-banners', label: 'Hero Banners', icon: Image, end: false },
   { to: '/admin/maintenance', label: 'Maintenance Mode', icon: Wrench, end: false },
   { to: '/admin/data-cleanup', label: 'Data Cleanup', icon: Database, end: false },
 ];

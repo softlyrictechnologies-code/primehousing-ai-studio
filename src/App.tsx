@@ -20,6 +20,7 @@ import { AdminProjectsPage } from './pages/admin/AdminProjectsPage';
 import { AdminEnquiriesPage } from './pages/admin/AdminEnquiriesPage';
 import { AdminLocationsPage } from './pages/admin/AdminLocationsPage';
 import { AdminContentPage } from './pages/admin/AdminContentPage';
+import { AdminHeroBannersPage } from './pages/admin/AdminHeroBannersPage';
 import { AdminMaintenancePage } from './pages/admin/AdminMaintenancePage';
 import { AdminDataCleanupPage } from './pages/admin/AdminDataCleanupPage';
 import { AdminAuthProvider } from './admin/context/AdminAuthContext';
@@ -70,6 +71,7 @@ export default function App() {
             <Route path="enquiries" element={<AdminEnquiriesPage />} />
             <Route path="locations" element={<AdminLocationsPage />} />
             <Route path="content" element={<AdminContentPage />} />
+            <Route path="hero-banners" element={<AdminHeroBannersPage />} />
             <Route path="maintenance" element={<AdminMaintenancePage />} />
             <Route path="data-cleanup" element={<AdminDataCleanupPage />} />
           </Route>

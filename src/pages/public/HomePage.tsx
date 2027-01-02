@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useOutletContext } from 'react-router-dom';
 import {
   ArrowRight,
+  CheckCircle2,
   Compass,
   FileCheck2,
   Heart,
@@ -17,9 +18,13 @@ import {
 import { getPublishedProperties } from '../../services/propertyService';
 import { getActiveLocations } from '../../services/locationService';
 import { PROJECTS_UPDATED_EVENT, getPublishedProjects } from '../../services/projectService';
-import { ASSET_IMAGES } from '../../assets/media';
+import {
+  getPublicHeroBanners,
+  subscribePublicHeroBanners,
+} from '../../services/heroBannerService';
 import type {
   CategoryOption,
+  HeroBanner,
   LocationOption,
   Project,
   Property,
@@ -31,13 +36,26 @@ import { CompareProperties } from '../../components/CompareProperties';
 import { EnquiryModal } from '../../components/EnquiryModal';
 import { FeaturedProjects } from '../../components/FeaturedProjects';
 import { HeroSearch } from '../../components/HeroSearch';
+import { HeroSplitSection } from '../../components/HeroSplitSection';
 import { PropertyCategoryShowcase } from '../../components/PropertyCategoryShowcase';
 import { PropertyGrid } from '../../components/PropertyCard';
+import type { PublicLayoutOutletContext } from '../../components/PublicLayout';
 import { RecentlyViewed } from '../../components/RecentlyViewed';
-import { ResilientImage } from '../../components/ResilientImage';
 import { type SearchFiltersState } from '../../components/SearchPanel';
 import { CtaBanner, Eyebrow } from '../../components/SectionPrimitives';
-import { TestimonialsSection } from '../../components/TestimonialsSection';
+import { TrustIndicatorsSection } from '../../components/TrustIndicatorsSection';
+import {
+  AboutSummarySection,
+  HowItWorksSection,
+  OurServicesSection,
+  SellYourLandSection,
+} from '../../components/home/HomeSections';
+import {
+  FadeIn,
+  FadeUp,
+  ScrollReveal,
+  StaggerContainer,
+} from '../../components/home/ScrollMotion';
 
 const WHY_CHOOSE_FEATURES = [
   {
@@ -83,9 +101,11 @@ const VERIFICATION_GUIDE = [
 
 export function HomePage() {
   const navigate = useNavigate();
+  const outletContext = useOutletContext<PublicLayoutOutletContext | undefined>();
   const [content, setContent] = useState<WebsiteContent>(EMPTY_WEBSITE_CONTENT);
   const [allPublished, setAllPublished] = useState<Property[]>([]);
   const [publishedProjects, setPublishedProjects] = useState<Project[]>([]);
+  const [heroBanners, setHeroBanners] = useState<HeroBanner[]>([]);
   const [locations, setLocations] = useState<LocationOption[]>([]);
   const [categories, setCategories] = useState<CategoryOption[]>(DEFAULT_PROPERTY_CATEGORIES);
   const [loading, setLoading] = useState(true);
@@ -102,11 +122,12 @@ export function HomePage() {
   useEffect(() => {
     let active = true;
     const loadAll = async () => {
-      const [contentRes, pubRes, locsRes, projRes] = await Promise.allSettled([
+      const [contentRes, pubRes, locsRes, projRes, bannerRes] = await Promise.allSettled([
         getPublicSiteContent(),
         getPublishedProperties({ includeResalePlots: true }),
         getActiveLocations(),
         getPublishedProjects(),
+        getPublicHeroBanners(),
       ]);
 
       if (!active) return;
@@ -141,10 +162,18 @@ export function HomePage() {
         setPublishedProjects(projRes.value);
       }
 
+      if (bannerRes.status === 'fulfilled') {
+        setHeroBanners(bannerRes.value);
+      }
+
       setLoading(false);
     };
 
     loadAll();
+
+    const unsubscribeBanners = subscribePublicHeroBanners((nextBanners) => {
+      if (active) setHeroBanners(nextBanners);
+    });
 
     const refreshProjects = () => {
       getPublishedProjects()
@@ -157,6 +186,7 @@ export function HomePage() {
 
     return () => {
       active = false;
+      unsubscribeBanners();
       window.removeEventListener(PROJECTS_UPDATED_EVENT, refreshProjects);
     };
   }, []);
@@ -219,10 +249,10 @@ export function HomePage() {
     navigate(`/properties${params.toString() ? `?${params.toString()}` : ''}`);
   };
 
-  const heroHeadline = content.heroHeadline || 'Find the Right Land for Your Future.';
+  const heroHeadline = content.heroHeadline || 'Find Land That Builds Your Future.';
   const heroSubheadline =
     content.heroSubheadline ||
-    'Discover verified residential plots, villas, apartments, and plotted projects across Tamil Nadu.';
+    'Discover carefully selected residential plots, investment land, and commercial opportunities across Chennai and surrounding locations.';
 
   const displayedLatest = useMemo(
     () =>
@@ -254,97 +284,98 @@ export function HomePage() {
   const leadProject = publishedProjects[0] || null;
 
   return (
-    <div className="w-full min-w-0">
-      {/* 1. Hero Section + Integrated Search Bar */}
-      <section className="full-width-section on-dark relative bg-[#071A40] text-white overflow-hidden">
-        <div className="absolute inset-0">
-          <ResilientImage
-            src={ASSET_IMAGES.heroEstateImg}
-            alt="Panoramic landscape view of plotted residential estate"
-            loading="eager"
-            className="w-full h-full object-cover"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#071A40]/92 via-[#0C2D6B]/78 to-[#0C2D6B]/55" />
-        </div>
+    <div className="ph-home-motion w-full min-w-0">
+      {/* 1. Split Hero Section (Set 1 preserved + entrance sequence) */}
+      <HeroSplitSection
+        eyebrow={content.tagline || 'Trusted Real Estate & Land Advisory'}
+        headline={heroHeadline}
+        subheadline={heroSubheadline}
+        banners={heroBanners}
+        onEnquireNow={() => outletContext?.onEnquireNow?.()}
+      />
 
-        <div className="page-container relative pt-14 pb-12 sm:pt-18 sm:pb-16 lg:pt-22 lg:pb-20">
-          <div className="max-w-3xl mb-8 animate-fade-up">
-            <Eyebrow dark className="mb-3">
-              {content.tagline || 'Trusted Real Estate & Land Advisory'}
-            </Eyebrow>
-            <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.5rem] font-medium text-white tracking-tight leading-[1.08] text-balance mb-4">
-              {heroHeadline}
-            </h1>
-            <p className="text-base sm:text-lg text-[#E2E8F0] leading-relaxed max-w-2xl">
-              {heroSubheadline}
-            </p>
-          </div>
-
-          <div className="animate-fade-up">
-            <HeroSearch
-              locations={locationOptions}
-              categories={categories}
-              featuredProject={leadProject}
-              onSearch={handleHeroSearch}
-            />
+      {/* 2. Floating Property Search — exact 50:50 overlap across hero & trust bar boundary */}
+      <div className="full-width-section bg-[#FFF8F1] relative z-20">
+        <div className="page-container">
+          <div className="relative h-[88px] sm:h-[78px] lg:h-[74px]">
+            <div className="absolute inset-x-0 top-0 -translate-y-1/2 mx-auto w-full md:w-[88%] lg:w-[82%] max-w-[1180px]">
+              {/* Opacity-only entrance on inner wrapper so positioning transform is never overridden */}
+              <FadeIn immediate duration={480} delay={220}>
+                <HeroSearch
+                  floating
+                  locations={locationOptions}
+                  categories={categories}
+                  featuredProject={leadProject}
+                  onSearch={handleHeroSearch}
+                />
+              </FadeIn>
+            </div>
           </div>
         </div>
-      </section>
+      </div>
 
-      {/* 2. Property Verticals Showcase (#FFF8F1) */}
-      <PropertyCategoryShowcase properties={allPublished} />
+      {/* 3. Trust Indicators Strip (static 2013, animated counters 700+ & 3) */}
+      <TrustIndicatorsSection />
 
-      {/* 3. Buyer Guide & Investment FAQs (#FFF8F1) */}
-      <BuyerFaqSection />
+      {/* 4. Browse by Property Category (#FFF8F1) */}
+      <PropertyCategoryShowcase properties={allPublished} enableScrollAnimations />
 
-      {/* 4. Featured Projects Showcase (#FFFFFF) */}
-      <FeaturedProjects projects={publishedProjects} loading={loading} limit={3} />
+      {/* 5. Featured Approved Projects (split-content reveal for lead project) */}
+      <FeaturedProjects
+        projects={publishedProjects}
+        loading={loading}
+        limit={3}
+        enableScrollAnimations
+        featuredSplit
+      />
 
-      {/* 3. Featured Properties (#FFF8F1) */}
+      {/* 6. Featured Properties (#FFF8F1) */}
       <section className="full-width-section bg-[#FFF8F1] py-16 lg:py-20">
         <div className="page-container">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
-            <div className="max-w-2xl">
-              <Eyebrow>Curated Portfolio</Eyebrow>
-              <h2 className="mt-2 font-display text-3xl font-medium tracking-tight text-[#0C2D6B]">
-                Featured Properties
-              </h2>
-              <p className="mt-2 text-sm sm:text-base text-[#4B5563] leading-relaxed">
-                Selected residential plots, villas, apartments, and commercial parcels vetted for clear titles and growth potential.
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-              <div className="inline-flex p-1 rounded-lg bg-white border border-[#E7E0D8]">
-                <button
-                  type="button"
-                  onClick={() => setFeaturedTab('all')}
-                  className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer ${
-                    featuredTab === 'all' ? 'bg-[#0C2D6B] text-white' : 'text-[#4B5563] hover:text-[#0C2D6B]'
-                  }`}
-                >
-                  Featured
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setFeaturedTab('saved')}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer ${
-                    featuredTab === 'saved' ? 'bg-[#0C2D6B] text-white' : 'text-[#4B5563] hover:text-[#0C2D6B]'
-                  }`}
-                >
-                  <Heart className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Saved ({savedProperties.length})</span>
-                </button>
+          <FadeUp duration={550}>
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+              <div className="max-w-2xl">
+                <Eyebrow>Curated Portfolio</Eyebrow>
+                <h2 className="mt-2 font-display text-3xl font-medium tracking-tight text-[#0C2D6B]">
+                  Featured Properties
+                </h2>
+                <p className="mt-2 text-sm sm:text-base text-[#4B5563] leading-relaxed">
+                  Selected residential plots, villas, apartments, and commercial parcels vetted for clear titles and growth potential.
+                </p>
               </div>
-              <Link
-                to="/properties"
-                className="group inline-flex items-center gap-1.5 text-sm font-medium text-[#0F766E] hover:underline whitespace-nowrap"
-              >
-                <span>View all properties</span>
-                <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" />
-              </Link>
+
+              <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+                <div className="inline-flex p-1 rounded-lg bg-white border border-[#E7E0D8]">
+                  <button
+                    type="button"
+                    onClick={() => setFeaturedTab('all')}
+                    className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer ${
+                      featuredTab === 'all' ? 'bg-[#0C2D6B] text-white' : 'text-[#4B5563] hover:text-[#0C2D6B]'
+                    }`}
+                  >
+                    Featured
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setFeaturedTab('saved')}
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer ${
+                      featuredTab === 'saved' ? 'bg-[#0C2D6B] text-white' : 'text-[#4B5563] hover:text-[#0C2D6B]'
+                    }`}
+                  >
+                    <Heart className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Saved ({savedProperties.length})</span>
+                  </button>
+                </div>
+                <Link
+                  to="/properties"
+                  className="group inline-flex items-center gap-1.5 text-sm font-medium text-[#0F766E] hover:underline whitespace-nowrap"
+                >
+                  <span>View all properties</span>
+                  <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+                </Link>
+              </div>
             </div>
-          </div>
+          </FadeUp>
 
           {loadError ? (
             <div className="p-6 bg-red-50 border border-red-200 rounded-xl text-center text-sm text-red-700">
@@ -372,176 +403,175 @@ export function HomePage() {
               skeletonCount={8}
               columns={4}
               onEnquire={setEnquireProperty}
+              animateCards
             />
           )}
         </div>
       </section>
 
-      {/* 4. Regional Coverage (#FFFFFF) */}
+      {/* 7. Popular Locations (#FFFFFF) */}
       <section className="full-width-section bg-white border-y border-[#E7E0D8] py-16 lg:py-20">
         <div className="page-container">
-          <div className="mb-6">
-            <Eyebrow className="mb-1.5">Regional Coverage</Eyebrow>
-            <h2 className="font-display text-3xl font-medium text-[#0C2D6B] tracking-tight mb-2">
-              Popular Locations
-            </h2>
-            <p className="text-sm text-[#4B5563] leading-relaxed max-w-2xl">
-              Explore active plotted layouts and land parcels across key growth corridors.
-            </p>
-          </div>
+          <FadeUp duration={500}>
+            <div className="mb-6">
+              <Eyebrow className="mb-1.5">Regional Coverage</Eyebrow>
+              <h2 className="font-display text-3xl font-medium text-[#0C2D6B] tracking-tight mb-2">
+                Popular Locations
+              </h2>
+              <p className="text-sm text-[#4B5563] leading-relaxed max-w-2xl">
+                Explore active plotted layouts and land parcels across key growth corridors.
+              </p>
+            </div>
+          </FadeUp>
 
           {popularLocations.length === 0 ? (
             <div className="p-5 bg-[#FFF8F1] border border-[#E7E0D8] rounded-xl text-sm text-[#4B5563]">
               Locations will appear as verified listings are published.
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-              {popularLocations.map((loc) => (
-                <Link
-                  key={loc.name}
-                  to={`/properties?location=${encodeURIComponent(loc.name)}`}
-                  className="group flex items-center justify-between gap-3 px-4 py-3.5 rounded-xl bg-[#FFF8F1] border border-[#E7E0D8] hover:bg-white hover:border-[#0C2D6B]/45 transition-colors"
-                >
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <MapPin className="w-4 h-4 text-[#0F766E] shrink-0" aria-hidden="true" />
-                    <span className="text-sm font-medium text-[#1F2937] group-hover:text-[#0C2D6B] truncate">
-                      {loc.name}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2 shrink-0">
-                    {loc.count > 0 && (
-                      <span className="text-xs font-medium text-[#0F766E] bg-[#EBF7F5] px-2 py-0.5 rounded-full tabular-nums">
-                        {loc.count}
+            <StaggerContainer className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+              {popularLocations.map((loc, idx) => (
+                <FadeUp key={loc.name} delay={(idx % 4) * 55} duration={450}>
+                  <Link
+                    to={`/properties?location=${encodeURIComponent(loc.name)}`}
+                    className="group flex items-center justify-between gap-3 px-4 py-3.5 rounded-xl bg-[#FFF8F1] border border-[#E7E0D8] hover:bg-white hover:border-[#0C2D6B]/45 hover:-translate-y-0.5 hover:shadow-sm transition-all duration-200"
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <MapPin className="w-4 h-4 text-[#0F766E] shrink-0" aria-hidden="true" />
+                      <span className="text-sm font-medium text-[#1F2937] group-hover:text-[#0C2D6B] truncate">
+                        {loc.name}
                       </span>
-                    )}
-                    <ArrowRight className="w-3.5 h-3.5 text-[#4B5563] group-hover:text-[#0C2D6B] transition-transform group-hover:translate-x-0.5" />
-                  </div>
-                </Link>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      {loc.count > 0 && (
+                        <span className="text-xs font-medium text-[#0F766E] bg-[#EBF7F5] px-2 py-0.5 rounded-full tabular-nums">
+                          {loc.count}
+                        </span>
+                      )}
+                      <ArrowRight className="w-3.5 h-3.5 text-[#4B5563] group-hover:text-[#0C2D6B] transition-transform group-hover:translate-x-0.5" />
+                    </div>
+                  </Link>
+                </FadeUp>
               ))}
-            </div>
+            </StaggerContainer>
           )}
         </div>
       </section>
 
-      {/* 5. Recently Viewed (renders only when buyer has viewed listings) */}
-      <RecentlyViewed properties={allPublished} onEnquire={setEnquireProperty} />
+      {/* 8. Recently Viewed (renders only when buyer has valid browsing history) */}
+      <RecentlyViewed
+        properties={allPublished}
+        onEnquire={setEnquireProperty}
+        enableScrollAnimations
+      />
 
-      {/* 6. About, Leadership, Why Choose Us & Approval Verification Guide (#FFFFFF) */}
-      <section className="full-width-section bg-white border-t border-[#E7E0D8] py-16 lg:py-20">
-        <div className="page-container space-y-12">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-            <div className="lg:col-span-5 flex justify-center lg:justify-start">
-              <div className="w-full max-w-[380px] rounded-2xl overflow-hidden border border-[#E7E0D8] bg-[#FFF8F1] shadow-sm">
-                <div className="aspect-[4/4] bg-[#EEF3FA]">
-                  <ResilientImage
-                    src={ASSET_IMAGES.founderSenthilkumar}
-                    alt="Mr. M. Senthil Kumar (B.Tech) — Co-Founder, PRIME HOUSING & PROPERTIES"
-                    className="w-full h-full object-cover object-top"
-                  />
-                </div>
-                <div className="px-5 py-4 border-t border-[#E7E0D8] bg-[#FFF8F1] space-y-2">
-                  <div className="flex items-center justify-between gap-3">
-                    <div>
-                      <p className="font-display text-base font-medium text-[#0C2D6B]">
-                        Mr. M. Senthil Kumar (B.Tech)
-                      </p>
-                      <p className="font-display text-sm font-medium text-[#0C2D6B]">
-                        &amp; Mr. M. Thomas (MBA)
-                      </p>
-                      <p className="text-[11px] font-semibold uppercase tracking-wider text-[#0F766E] mt-0.5">
-                        Founders · Est. 2013
-                      </p>
-                    </div>
-                    <Link
-                      to="/about"
-                      className="text-xs font-semibold text-[#0C2D6B] hover:text-[#F47C1C] transition-colors whitespace-nowrap shrink-0"
-                    >
-                      Our Story →
-                    </Link>
-                  </div>
-                </div>
-              </div>
-            </div>
+      {/* 9. Our Services */}
+      <OurServicesSection />
 
-            <div className="lg:col-span-7 space-y-4">
-              <Eyebrow>About Prime Housing &amp; Properties · Est. 2013</Eyebrow>
-              <h2 className="font-display text-3xl sm:text-4xl font-medium text-[#0C2D6B] tracking-tight text-balance">
-                Building Trust. Creating Value. Shaping Your Future.
+      {/* 10. How It Works */}
+      <HowItWorksSection />
+
+      {/* 11. About Prime Housing (short intro only — no founder/co-founder profiles) */}
+      <AboutSummarySection aboutIntro={content.aboutIntro} />
+
+      {/* 12. Why Choose Us */}
+      <section className="full-width-section bg-[#FFF8F1] border-t border-[#E7E0D8] py-16 lg:py-20">
+        <div className="page-container">
+          <FadeUp duration={550}>
+            <div className="max-w-2xl mb-10">
+              <Eyebrow className="mb-1.5">Why Choose Us</Eyebrow>
+              <h2 className="font-display text-3xl font-medium text-[#0C2D6B] tracking-tight">
+                Trusted Guidance Since 2013
               </h2>
-              <p className="text-sm sm:text-base text-[#374151] leading-relaxed">
-                {content.aboutIntro ||
-                  'Established in 2013 and founded by Mr. M. Senthil Kumar (B.Tech) and Mr. M. Thomas (MBA), Prime Housing and Properties specializes in Land Aggregation, Layout Development, and Resale Plot Buying and Selling—having served 700+ satisfied clients with transparent transactions.'}
+              <p className="mt-2 text-sm sm:text-base text-[#4B5563] leading-relaxed">
+                Built on transparent documentation, specialized land expertise, and dedicated customer-first support.
               </p>
-              <p className="text-sm text-[#4B5563] leading-relaxed">
-                We understand that owning land is more than just a purchase; it represents a dream, a valuable investment, and a foundation for the future.
-              </p>
-              <div className="pt-2 flex flex-wrap items-center gap-3.5">
-                <Link
-                  to="/about"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-[#0C2D6B] bg-white border border-[#0C2D6B] hover:bg-[#EEF3FA] rounded-lg transition-colors"
-                >
-                  <span>Read Our Story</span>
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
-                <Link
-                  to="/contact"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#0C2D6B] hover:bg-[#092252] rounded-lg transition-colors"
-                >
-                  <span>Contact Our Team</span>
-                </Link>
-              </div>
             </div>
-          </div>
+          </FadeUp>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 pt-4 border-t border-[#E7E0D8]">
-            {WHY_CHOOSE_FEATURES.map((item) => {
+          <StaggerContainer className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {WHY_CHOOSE_FEATURES.map((item, idx) => {
               const Icon = item.icon;
               return (
-                <div
-                  key={item.title}
-                  className="p-6 rounded-xl bg-[#FFF8F1] border border-[#E7E0D8] hover:border-[#0C2D6B]/45 transition-colors"
-                >
-                  <div className="size-10 rounded-lg bg-[#EBF7F5] text-[#0F766E] grid place-items-center mb-4">
-                    <Icon className="w-5 h-5" aria-hidden="true" />
+                <FadeUp key={item.title} delay={idx * 90} duration={500} className="h-full">
+                  <div className="h-full p-6 rounded-xl bg-white border border-[#E7E0D8] hover:border-[#0C2D6B]/45 hover:shadow-sm transition-all duration-200">
+                    <div className="size-10 rounded-lg bg-[#EBF7F5] text-[#0F766E] grid place-items-center mb-4">
+                      <Icon className="w-5 h-5" aria-hidden="true" />
+                    </div>
+                    <h3 className="text-base font-semibold text-[#0C2D6B] mb-1.5">{item.title}</h3>
+                    <p className="text-xs sm:text-sm text-[#4B5563] leading-relaxed">
+                      {item.description}
+                    </p>
                   </div>
-                  <h3 className="text-base font-semibold text-[#0C2D6B] mb-1.5">{item.title}</h3>
-                  <p className="text-xs sm:text-sm text-[#4B5563] leading-relaxed">
-                    {item.description}
-                  </p>
-                </div>
+                </FadeUp>
               );
             })}
-          </div>
+          </StaggerContainer>
+        </div>
+      </section>
 
+      {/* 13. Documentation & Approval Verification */}
+      <section className="full-width-section bg-white border-t border-[#E7E0D8] py-16 lg:py-20">
+        <div className="page-container">
           <div className="p-6 sm:p-8 rounded-2xl bg-[#FFF8F1] border border-[#E7E0D8]">
-            <div className="flex items-center gap-2.5 mb-5">
-              <FileCheck2 className="w-5 h-5 text-[#0F766E]" aria-hidden="true" />
-              <h3 className="font-display text-xl sm:text-2xl font-medium text-[#0C2D6B]">
-                Our Documentation &amp; Approval Verification Checklist
-              </h3>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-              {VERIFICATION_GUIDE.map((step, idx) => (
-                <div key={step.title} className="p-5 rounded-xl bg-white border border-[#E7E0D8]">
-                  <span className="font-mono text-xs font-semibold text-[#0F766E]">
-                    0{idx + 1}
-                  </span>
-                  <h4 className="mt-1 text-sm font-semibold text-[#0C2D6B]">{step.title}</h4>
-                  <p className="mt-1.5 text-xs sm:text-sm text-[#4B5563] leading-relaxed">
-                    {step.detail}
+            <FadeUp duration={500}>
+              <div className="flex items-start gap-3 mb-6 max-w-3xl">
+                <FileCheck2 className="w-5 h-5 text-[#0F766E] shrink-0 mt-1" aria-hidden="true" />
+                <div>
+                  <h2 className="font-display text-2xl sm:text-3xl font-medium text-[#0C2D6B]">
+                    Documentation &amp; Approval Verification Checklist
+                  </h2>
+                  <p className="mt-1.5 text-sm text-[#4B5563] leading-relaxed">
+                    Key legal and layout records recommended for independent buyer review prior to booking or registration.
                   </p>
                 </div>
+              </div>
+            </FadeUp>
+
+            <StaggerContainer className="grid grid-cols-1 md:grid-cols-3 gap-5">
+              {VERIFICATION_GUIDE.map((step, idx) => (
+                <FadeUp key={step.title} delay={idx * 90} duration={500} className="h-full">
+                  <div className="h-full p-5 rounded-xl bg-white border border-[#E7E0D8]">
+                    <div className="flex items-center justify-between gap-2 mb-2">
+                      <span className="text-xs font-semibold text-[#0F766E] font-mono">
+                        0{idx + 1}
+                      </span>
+                      <ScrollReveal variant="scale" delay={idx * 90 + 120} duration={400}>
+                        <CheckCircle2
+                          className="w-4 h-4 text-[#0F766E]"
+                          aria-hidden="true"
+                        />
+                      </ScrollReveal>
+                    </div>
+                    <h3 className="text-sm font-semibold text-[#0C2D6B]">{step.title}</h3>
+                    <p className="mt-1.5 text-xs sm:text-sm text-[#4B5563] leading-relaxed">
+                      {step.detail}
+                    </p>
+                  </div>
+                </FadeUp>
               ))}
-            </div>
+            </StaggerContainer>
           </div>
         </div>
       </section>
 
-      {/* 9. Real CMS Testimonials (hidden cleanly unless published testimonials exist) */}
-      <TestimonialsSection testimonials={content.testimonials} />
+      {/* 14. Sell Your Land Split Banner */}
+      <SellYourLandSection />
 
-      {/* 10. Landowner CTA Banner (#0C2D6B) */}
-      <CtaBanner />
+      {/* 15. Frequently Asked Questions */}
+      <BuyerFaqSection enableScrollAnimations />
+
+      {/* 16. Final CTA Banner (Book Site Visit & Contact Our Team) */}
+      <CtaBanner
+        eyebrow="Plan Your Property Visit"
+        title="Ready to take the next step with confidence?"
+        description="Schedule a guided site visit to inspect approved layouts firsthand, or connect with our advisory team for property and documentation questions."
+        primaryTo="/projects"
+        primaryLabel="Book Site Visit"
+        secondaryTo="/contact"
+        secondaryLabel="Contact Our Team"
+        enableScrollAnimations
+      />
 
       <CompareProperties properties={allPublished} />
       <EnquiryModal property={enquireProperty} onClose={() => setEnquireProperty(null)} />

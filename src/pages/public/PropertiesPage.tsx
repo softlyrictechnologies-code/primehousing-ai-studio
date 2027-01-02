@@ -398,7 +398,7 @@ export function PropertiesPage() {
             <Breadcrumb items={[{ label: 'Home', to: '/' }, { label: 'Properties' }]} />
             <div className="max-w-3xl">
               <Eyebrow>Verified Catalogue</Eyebrow>
-              <h1 className="mt-2 font-display text-3xl sm:text-4xl font-medium text-[#0C2D6B] tracking-tight">
+              <h1 className="mt-2 font-display text-3xl sm:text-4xl font-semibold text-[#0C2D6B] tracking-tight">
                 Browse Available Properties &amp; Land
               </h1>
               <p className="mt-2.5 text-sm sm:text-base text-[#4B5563] leading-relaxed">

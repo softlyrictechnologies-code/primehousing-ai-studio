@@ -120,6 +120,43 @@ export interface MaintenanceModeConfig {
   updatedBy?: string;
 }
 
+export type HeroBannerStatus = 'draft' | 'published';
+
+export interface HeroBanner {
+  id: string;
+  title: string;
+  altText: string;
+  desktopImageUrl: string;
+  desktopStoragePath: string;
+  mobileImageUrl: string;
+  mobileStoragePath: string;
+  redirectUrl: string;
+  displayOrder: number;
+  enabled: boolean;
+  status: HeroBannerStatus;
+  startDate: string;
+  endDate: string;
+  createdAt: string;
+  updatedAt: string;
+  createdBy: string;
+  updatedBy: string;
+}
+
+export interface HeroBannerInput {
+  title: string;
+  altText: string;
+  desktopImageUrl: string;
+  desktopStoragePath?: string;
+  mobileImageUrl?: string;
+  mobileStoragePath?: string;
+  redirectUrl?: string;
+  displayOrder: number;
+  enabled: boolean;
+  status: HeroBannerStatus;
+  startDate?: string;
+  endDate?: string;
+}
+
 export interface WebsiteContent {
   companyName: string;
   tagline: string;

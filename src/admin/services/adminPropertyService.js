@@ -70,7 +70,10 @@ export async function getAllPropertiesAdmin() {
   try {
     const snap = await getDocs(collection(db, PROPERTIES_COLLECTION));
     return snap.docs
-      .filter((docSnap) => docSnap.data()?.entityType !== 'project')
+      .filter((docSnap) => {
+        const entityType = docSnap.data()?.entityType;
+        return entityType !== 'project' && entityType !== 'hero_banner';
+      })
       .map(mapPropertyDoc)
       .sort((a, b) => new Date(b.updatedAt || 0).getTime() - new Date(a.updatedAt || 0).getTime());
   } catch (error) {
@@ -109,7 +112,7 @@ export async function savePropertyAdmin(propertyInput, imageFiles = [], onProgre
     for (const snapDoc of allPropsSnap.docs) {
       if (snapDoc.id === propertyId) continue;
       const other = snapDoc.data() || {};
-      if (other.entityType === 'project') continue;
+      if (other.entityType === 'project' || other.entityType === 'hero_banner') continue;
 
       if (
         propertyInput.sourceSubmissionId &&

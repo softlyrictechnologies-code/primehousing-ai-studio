@@ -149,10 +149,23 @@ export function extractStorageAssetsFromRecord(
   };
 
   if (collection === 'properties' || collection === 'sellerSubmissions') {
-    (Array.isArray(data.storagePaths) ? data.storagePaths : []).forEach(push);
-    (Array.isArray(data.images) ? data.images : []).forEach(push);
-    (Array.isArray(data.imageUrls) ? data.imageUrls : []).forEach(push);
-    push(data.image);
+    if (data.entityType === 'hero_banner') {
+      const banner = data.bannerData && typeof data.bannerData === 'object' ? data.bannerData : data;
+      push(banner.desktopStoragePath);
+      push(banner.desktopImageUrl);
+      push(banner.mobileStoragePath);
+      push(banner.mobileImageUrl);
+    } else {
+      (Array.isArray(data.storagePaths) ? data.storagePaths : []).forEach(push);
+      (Array.isArray(data.images) ? data.images : []).forEach(push);
+      (Array.isArray(data.imageUrls) ? data.imageUrls : []).forEach(push);
+      push(data.image);
+    }
+  } else if (collection === 'heroBanners') {
+    push(data.desktopStoragePath);
+    push(data.desktopImageUrl);
+    push(data.mobileStoragePath);
+    push(data.mobileImageUrl);
   } else if (collection === 'projects') {
     const proj = data.projectData && typeof data.projectData === 'object' ? data.projectData : data;
     push(proj.images?.heroImage);
@@ -322,8 +335,10 @@ export function analyzeCollectionsForCleanup(
     duplicateGroups.push(group);
   };
 
-  // 1. Properties (excluding entityType === 'project' wrappers)
-  const rawProperties = (collections.properties || []).filter((p) => p.data.entityType !== 'project');
+  // 1. Properties (excluding entityType === 'project' and 'hero_banner' wrappers)
+  const rawProperties = (collections.properties || []).filter(
+    (p) => p.data.entityType !== 'project' && p.data.entityType !== 'hero_banner'
+  );
   const propLabel = (r: RawDocRecord) => ({
     label: r.data.title || r.id,
     subtitle: `${r.data.location || '—'} · ₹${Number(r.data.price || 0).toLocaleString('en-IN')} · ${r.data.areaSqFt || r.data.areaValue || 0} sq.ft`,

@@ -14,7 +14,7 @@ import {
   type User,
 } from 'firebase/auth';
 import { doc, getDoc } from 'firebase/firestore';
-import { auth, db } from '../../firebase';
+import { auth, db, FIREBASE_PROJECT_ID, FIRESTORE_DATABASE_ID } from '../../firebase';
 import {
   ADMIN_LOGOUT_STORAGE_KEY,
   evaluateAdminAuthorization,
@@ -58,7 +58,7 @@ async function verifyAdminClaimsAndDoc(
     adminDocReadErrorCode = (err as { code?: string })?.code || 'unknown';
   }
 
-  return evaluateAdminAuthorization({
+  const outcome = evaluateAdminAuthorization({
     uid: user.uid,
     email: user.email,
     displayName: user.displayName,
@@ -67,6 +67,17 @@ async function verifyAdminClaimsAndDoc(
     adminDocData,
     adminDocReadErrorCode,
   });
+
+  if (!outcome.authorized && !adminDocExists) {
+    const project = FIREBASE_PROJECT_ID || 'prime-housing-72330';
+    const databaseId = FIRESTORE_DATABASE_ID || '(default)';
+    return {
+      authorized: false,
+      reason: `${outcome.reason} Signed-in UID: ${user.uid} | Project: ${project} | Database: ${databaseId}. Create document admins/${user.uid} with role "admin" or "editor" and active: true.`,
+    };
+  }
+
+  return outcome;
 }
 
 function broadcastCrossTabLogout() {

@@ -54,7 +54,7 @@ export function ProjectsPage() {
           <Breadcrumb items={[{ label: 'Home', to: '/' }, { label: 'Projects' }]} />
           <div className="max-w-3xl">
             <Eyebrow className="mb-1.5">Approved Plotted Communities</Eyebrow>
-            <h1 className="font-display text-3xl sm:text-4xl font-medium text-[#0C2D6B] tracking-tight">
+            <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[#0C2D6B] tracking-tight">
               Plotted Developments &amp; Layouts
             </h1>
             <p className="mt-3 text-sm sm:text-base text-[#4B5563] leading-relaxed">
