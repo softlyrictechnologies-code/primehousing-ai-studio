@@ -21,7 +21,6 @@ import { sanitizeTelHref } from '../../utils/urlSecurity';
 import { useCompareProperties, useRecentlyViewed } from '../../hooks/useBuyerTools';
 import { ApprovalBadge } from '../../components/ApprovalBadge';
 import { CompareProperties } from '../../components/CompareProperties';
-import { EMICalculator } from '../../components/EMICalculator';
 import { EnquiryForm } from '../../components/EnquiryForm';
 import { FavouriteButton } from '../../components/FavouriteButton';
 import { LocationMap } from '../../components/LocationMap';
@@ -314,13 +313,6 @@ export function PropertyDetailsPage() {
               latitude={property.latitude}
               longitude={property.longitude}
             />
-
-            {property.price > 0 && (
-              <EMICalculator
-                initialPrice={property.price}
-                title="Estimate Monthly Loan EMI for This Property"
-              />
-            )}
           </div>
 
           {/* Right 4 Columns: Sticky Enquiry & Site Visit Desk */}
